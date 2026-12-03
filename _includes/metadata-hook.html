@@ -16,6 +16,19 @@
   }
   .post-tail-wrapper .post-tail-bottom.d-flex {
   display: none !important;
+  window.addEventListener('load', function () {
+    if (typeof tocbot !== 'undefined' && document.querySelector('#toc')) {
+      tocbot.refresh({
+        tocSelector: '#toc',
+        contentSelector: '.content',
+        ignoreSelector: '[data-toc-skip]',
+        headingSelector: 'h1, h2, h3, h4, h5, h6',
+        orderedList: false,
+        scrollSmooth: false,
+        collapseDepth: 6
+      });
+    }
+  });
 }
 </style>
 
