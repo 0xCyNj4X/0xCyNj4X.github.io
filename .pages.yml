@@ -6,7 +6,7 @@ media:
     extensions: [png, jpg, jpeg, webp, gif, svg]
 
 content:
-  - name: posts
+  - name: write-ups
     label: Blog Posts
     type: collection
     path: _posts
