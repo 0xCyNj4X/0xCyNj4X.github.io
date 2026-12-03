@@ -1,0 +1,95 @@
+media:
+  - name: images
+    label: Post Images
+    input: assets/img/posts
+    output: /assets/img/posts
+    extensions: [png, jpg, jpeg, webp, gif, svg]
+
+content:
+  - name: posts
+    label: Blog Posts
+    type: collection
+    path: _posts
+    format: yaml-frontmatter
+    filename: "{year}-{month}-{day}-{fields.title}.md"
+    media: images
+    view:
+      fields: [title, date, categories, pin]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Publish Date
+        type: date
+        required: true
+        options:
+          time: true
+          format: yyyy-MM-dd HH:mm:ss
+      - name: categories
+        label: Categories
+        type: string
+        list: true
+        description: "Up to 2 categories (e.g., Top Category, Sub Category)"
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+        description: "Lowercase tags for the post"
+      - name: description
+        label: Summary / Description
+        type: text
+        description: "Short preview shown on the homepage and in search results"
+      - name: image
+        label: Preview Image
+        type: object
+        fields:
+          - name: path
+            label: Image
+            type: image
+            options:
+              media: images
+          - name: alt
+            label: Alt Text
+            type: string
+      - name: pin
+        label: Pin to Top
+        type: boolean
+        default: false
+      - name: math
+        label: Enable Math (MathJax)
+        type: boolean
+        default: false
+      - name: mermaid
+        label: Enable Mermaid Diagrams
+        type: boolean
+        default: false
+      - name: body
+        label: Content
+        type: rich-text
+        options:
+          media: images
+
+  - name: about
+    label: About Page
+    type: file
+    path: _tabs/about.md
+    format: yaml-frontmatter
+    fields:
+      - name: icon
+        label: Icon Class
+        type: string
+        default: fas fa-info-circle
+      - name: order
+        label: Tab Order
+        type: number
+        default: 4
+      - name: body
+        label: Content
+        type: rich-text
+        options:
+          media: images
