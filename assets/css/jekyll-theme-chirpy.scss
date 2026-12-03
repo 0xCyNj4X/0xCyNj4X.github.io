@@ -2,6 +2,7 @@
 ---
 ---
 
+/* prettier-ignore */
 @use 'main
 {%- if jekyll.environment == 'production' -%}
   .bundle
@@ -9,18 +10,17 @@
 ';
 
 /* Lexend font */
-@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap');
-
-:root {
-  --content-font-family: 'Lexend', sans-serif;
-  --heading-font-family: 'Lexend', sans-serif;
-  --text-font-family: 'Lexend', sans-serif;
+@font-face {
+  font-family: 'Lexend';
+  src: url('https://fonts.gstatic.com/s/lexend/v25/wlptgwvFAVdoq2_F94zlCfv0bz1WCzsW_LBte6KuGEo.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
 }
 
 body,
-#main,
-.content,
+h1, h2, h3, h4, h5, h6,
 .post-content,
-h1, h2, h3, h4, h5, h6 {
+#main {
   font-family: 'Lexend', sans-serif !important;
 }
