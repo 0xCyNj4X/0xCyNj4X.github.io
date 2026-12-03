@@ -11,13 +11,16 @@
 /* Lexend font */
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap');
 
-body,
-input,
-button,
-textarea {
-  font-family: 'Lexend', sans-serif;
+:root {
+  --content-font-family: 'Lexend', sans-serif;
+  --heading-font-family: 'Lexend', sans-serif;
+  --text-font-family: 'Lexend', sans-serif;
 }
 
+body,
+#main,
+.content,
+.post-content,
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Lexend', sans-serif;
+  font-family: 'Lexend', sans-serif !important;
 }
