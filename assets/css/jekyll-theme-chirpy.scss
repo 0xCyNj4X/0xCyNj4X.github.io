@@ -24,3 +24,17 @@ h1, h2, h3, h4, h5, h6,
 #main {
   font-family: 'Lexend', sans-serif !important;
 }
+
+
+/* Hide the homepage right sidebar */
+.row:has(> #panel-wrapper .access) > #panel-wrapper {
+  display: none !important;
+}
+
+/* Expand the main content to use the available width */
+@media (min-width: 992px) {
+  .row:has(> #panel-wrapper .access) > main {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
