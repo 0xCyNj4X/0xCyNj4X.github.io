@@ -63,7 +63,7 @@ Mollit expedita distinctio excepturi reprehenderit proident est officia. Volupta
 ![Hello](/assets/img/posts/task11.jpeg)
 This is a caption
 
-```
+```bash
 sudo apt update
 ```
 
