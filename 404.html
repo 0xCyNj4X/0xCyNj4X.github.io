@@ -1,0 +1,127 @@
+---
+layout: page
+title: "404: File Not Found"
+permalink: /404.html
+---
+
+<style>
+  .term-404-box {
+    background-color: #0e1311;
+    border: 1px solid #1c2923;
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.7;
+  }
+
+  .term-404-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid #1c2923;
+    font-size: 0.85rem;
+    color: #6b7f75;
+  }
+
+  .term-404-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: #1c2923;
+  }
+
+  .term-404-dot.active {
+    background-color: #4ade80;
+  }
+
+  .term-404-line {
+    margin: 0.35rem 0;
+    word-break: break-all;
+  }
+
+  .term-404-user {
+    color: #4ade80;
+    font-weight: 700;
+  }
+
+  .term-404-err {
+    color: #f87171;
+    font-weight: 600;
+  }
+
+  .term-404-muted {
+    color: #6b7f75;
+  }
+
+  .term-404-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .term-404-btn {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    background-color: #0a0d0c;
+    border: 1px solid #1c2923;
+    border-radius: 4px;
+    color: #4ade80 !important;
+    text-decoration: none !important;
+    font-size: 0.9rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .term-404-btn:hover {
+    border-color: #4ade80;
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.15);
+    color: #86efac !important;
+  }
+</style>
+
+<div class="term-404-box">
+  <div class="term-404-header">
+    <span class="term-404-dot active"></span>
+    <span class="term-404-dot"></span>
+    <span class="term-404-dot"></span>
+    <span style="margin-left: 0.4rem;">bash — 0xCyNj4X@SOC</span>
+  </div>
+
+  <div class="term-404-line">
+    <span class="term-404-user">0xCyNj4X@SOC</span>:<span style="color:#86efac;">~</span>$
+    <span id="term-404-cmd">cat /unknown</span>
+  </div>
+
+  <div class="term-404-line term-404-err" id="term-404-err-msg">
+    bash: /unknown: No such file or directory
+  </div>
+
+  <div class="term-404-line term-404-muted">
+    [exit status: 404] — The requested write-up or directory does not exist, or it was moved.
+  </div>
+
+  <div class="term-404-line" style="margin-top: 1rem;">
+    <span class="term-404-user">0xCyNj4X@SOC</span>:<span style="color:#86efac;">~</span>$
+    <span class="term-404-muted"># Available recovery commands:</span>
+  </div>
+
+  <div class="term-404-actions">
+    <a href="{{ '/' | relative_url }}" class="term-404-btn">$ cd ~/home</a>
+    <a href="{{ '/archives/' | relative_url }}" class="term-404-btn">$ ls ~/archives</a>
+    <a href="{{ '/categories/' | relative_url }}" class="term-404-btn">$ ls ~/categories</a>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var badPath = decodeURIComponent(window.location.pathname || '/unknown');
+    var cmdEl = document.getElementById('term-404-cmd');
+    var errEl = document.getElementById('term-404-err-msg');
+    if (cmdEl) cmdEl.textContent = 'cat ' + badPath;
+    if (errEl) errEl.textContent = 'cat: ' + badPath + ': No such file or directory';
+  })();
+</script>
