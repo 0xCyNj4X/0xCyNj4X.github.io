@@ -9,7 +9,9 @@
   html[data-bs-theme="dark"] {
     --t-bg: #0a0d0c;
     --t-sidebar-bg: #060807;
-    --t-topbar-bg: rgba(10, 13, 12, 0.92);
+    --t-topbar-bg: #111815;
+    --t-topbar-border: #22352c;
+    --t-topbar-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
     --t-surface: #0e1311;
     --t-surface-hover: #131b18;
     --t-border: #1c2923;
@@ -19,9 +21,10 @@
     --t-accent-med: rgba(74, 222, 128, 0.13);
     --t-accent-border: rgba(74, 222, 128, 0.45);
     --t-accent-glow: rgba(74, 222, 128, 0.16);
+    --t-h1-underline: rgba(134, 239, 172, 0.45);
     --t-text: #d1d5db;
     --t-text-strong: #f3f4f6;
-    --t-desc: #b8c4be;
+    --t-desc: #a7e8c1;
     --t-text-muted: #6b7f75;
     --t-prompt-sep: #9ca3af;
     --t-prompt-path: #86efac;
@@ -77,7 +80,9 @@
     html:not([data-mode="dark"]):not([data-bs-theme="dark"]) {
       --t-bg: #f6f8f7;
       --t-sidebar-bg: #edf2ef;
-      --t-topbar-bg: rgba(246, 248, 247, 0.92);
+      --t-topbar-bg: #e6eee9;
+      --t-topbar-border: #c5d6cc;
+      --t-topbar-shadow: 0 4px 14px rgba(15, 23, 20, 0.08);
       --t-surface: #ffffff;
       --t-surface-hover: #f0f5f2;
       --t-border: #d1ddd6;
@@ -87,9 +92,10 @@
       --t-accent-med: rgba(21, 128, 61, 0.13);
       --t-accent-border: rgba(21, 128, 61, 0.4);
       --t-accent-glow: rgba(21, 128, 61, 0.16);
+      --t-h1-underline: rgba(21, 128, 61, 0.38);
       --t-text: #1f2937;
       --t-text-strong: #111827;
-      --t-desc: #4b5e55;
+      --t-desc: #2d6a45;
       --t-text-muted: #52665c;
       --t-prompt-sep: #6b7280;
       --t-prompt-path: #166534;
@@ -128,7 +134,9 @@
   html[data-bs-theme="light"] {
     --t-bg: #f6f8f7;
     --t-sidebar-bg: #edf2ef;
-    --t-topbar-bg: rgba(246, 248, 247, 0.92);
+    --t-topbar-bg: #e6eee9;
+    --t-topbar-border: #c5d6cc;
+    --t-topbar-shadow: 0 4px 14px rgba(15, 23, 20, 0.08);
     --t-surface: #ffffff;
     --t-surface-hover: #f0f5f2;
     --t-border: #d1ddd6;
@@ -138,9 +146,10 @@
     --t-accent-med: rgba(21, 128, 61, 0.13);
     --t-accent-border: rgba(21, 128, 61, 0.4);
     --t-accent-glow: rgba(21, 128, 61, 0.16);
+    --t-h1-underline: rgba(21, 128, 61, 0.38);
     --t-text: #1f2937;
     --t-text-strong: #111827;
-    --t-desc: #4b5e55;
+    --t-desc: #2d6a45;
     --t-text-muted: #52665c;
     --t-prompt-sep: #6b7280;
     --t-prompt-path: #166534;
@@ -233,12 +242,19 @@
     display: none !important;
   }
 
-  /* Auto-expanding topbar so wrapped terminal commands never clip or overlap */
-  #topbar-wrapper {
+  /* Sticky pinned topbar with distinct elevated background color */
+  #topbar-wrapper,
+  #topbar-wrapper.topbar-up,
+  #topbar-wrapper.topbar-down {
+    position: sticky !important;
+    top: 0 !important;
     height: auto !important;
     min-height: 3.1rem !important;
     padding-top: 0.45rem !important;
     padding-bottom: 0.45rem !important;
+    background-color: var(--t-topbar-bg) !important;
+    border-bottom: 1px solid var(--t-topbar-border) !important;
+    box-shadow: var(--t-topbar-shadow) !important;
     z-index: 1030 !important;
     transform: none !important;
     filter: none !important;
@@ -254,11 +270,11 @@
 
   article header h1,
   h1.dynamic-title {
-    margin-top: 0.6rem !important;
+    margin-top: 0.85rem !important;
     padding-top: 0 !important;
   }
 
-  /* Distinct light description color beneath post title */
+  /* Light green-tinted description beneath post title */
   article header .post-desc,
   article header p.post-desc {
     color: var(--t-desc) !important;
@@ -267,7 +283,7 @@
   }
 
   #post-list {
-    margin-top: 0.75rem !important;
+    margin-top: 1rem !important;
   }
 
   /* Terminal prompt breadcrumb with natural terminal line wrapping */
@@ -343,6 +359,22 @@
   article .content h6,
   #related-posts h3 {
     color: var(--t-accent) !important;
+  }
+
+  /* Keep TOC anchor jumps cleanly below the sticky topbar */
+  article .content h1,
+  article .content h2,
+  article .content h3,
+  article .content h4,
+  article .content h5,
+  article .content h6 {
+    scroll-margin-top: 5.5rem !important;
+  }
+
+  /* Light green-tinted dashed underline on in-post H1 main headings */
+  article .content h1 {
+    padding-bottom: 0.4rem !important;
+    border-bottom: 2px dashed var(--t-h1-underline) !important;
   }
 
   /* Hide Chirpy's trailing '#' anchor link on headings */
@@ -499,6 +531,29 @@
   .post-tail-wrapper,
   .post-tail-wrapper .post-tags {
     border-bottom: none !important;
+  }
+
+  /* Slightly larger Category and Tag display */
+  .post-tail-wrapper .post-meta {
+    font-size: 1.02rem !important;
+    line-height: 1.7 !important;
+  }
+
+  .post-tail-wrapper .post-meta i,
+  .post-tail-wrapper .post-tags i {
+    font-size: 1rem !important;
+  }
+
+  .post-tail-wrapper .post-tags {
+    font-size: 0.98rem !important;
+  }
+
+  .post-tail-wrapper .post-tags .post-tag,
+  .post-tag {
+    font-size: 0.92rem !important;
+    padding: 0.28rem 0.72rem !important;
+    line-height: 1.45 !important;
+    border-radius: 6px !important;
   }
 
   /* Post navigation: independent 4-sided cards so Older & Newer both get full 4-side hover */
@@ -888,7 +943,7 @@
     border: 1px solid var(--t-border) !important;
     color: var(--t-text) !important;
     border-radius: 5px !important;
-    font-size: 0.78rem !important;
+    font-size: 0.85rem !important;
     transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
   }
 
@@ -898,7 +953,7 @@
     background-color: var(--t-accent-soft) !important;
   }
 
-  /* Desktop layout: equal left/right margins + full-width main & bottom tail sections */
+  /* Desktop layout: equal left/right margins + edge-to-edge sticky topbar + full-width main & tail */
   @media (min-width: 850px) {
     #main-wrapper > .container {
       max-width: 100% !important;
@@ -906,7 +961,14 @@
       padding-right: 4rem !important;
     }
 
-    #topbar-wrapper,
+    #topbar-wrapper {
+      width: auto !important;
+      margin-left: -4rem !important;
+      margin-right: -4rem !important;
+      padding-left: 4rem !important;
+      padding-right: 4rem !important;
+    }
+
     #topbar {
       padding-left: 0 !important;
       padding-right: 0 !important;
@@ -1721,7 +1783,7 @@
 
       var currentId = headings[0].id;
       for (var i = 0; i < headings.length; i++) {
-        if (headings[i].getBoundingClientRect().top <= 140) {
+        if (headings[i].getBoundingClientRect().top <= 160) {
           currentId = headings[i].id;
         } else {
           break;
