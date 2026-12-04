@@ -16,6 +16,8 @@ description: >-
   description to the post This is a description to the post This is a
   description to the post  This is a description to the post Thank you. This is
   a description to the post
+image:
+  path: /assets/img/posts/task1.jpeg
 pin: true
 math: true
 mermaid: true
