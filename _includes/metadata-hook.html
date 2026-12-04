@@ -304,6 +304,26 @@
     margin-bottom: 1.2rem;
     color: var(--text-muted-color, #6b7f75);
   }
+
+  /* Justify post body text for a uniform block look */
+  article .content p,
+  article .content li {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
+
+  /* Keep code blocks and captions unaffected by justification */
+  article .content pre,
+  article .content code {
+    text-align: left;
+    hyphens: none;
+  }
+
+  article .content .auto-img-caption {
+    text-align: center;
+    hyphens: none;
+  }
 </style>
 
 <script>
