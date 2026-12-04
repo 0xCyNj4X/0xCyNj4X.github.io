@@ -160,6 +160,803 @@
 
   #search-wrapper:focus-within,
   search:focus-within {
+    border-color: #4ade8```html
+<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+<link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+<link href="[https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap](https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap)" rel="stylesheet">
+
+<style>
+  /* Full Terminal Theme Variables */
+  :root,
+  [data-mode="dark"],
+  [data-mode="light"] {
+    --bs-body-font-family: 'JetBrains Mono', monospace;
+    --main-bg: #0a0d0c !important;
+    --sidebar-bg: #060807 !important;
+    --topbar-bg: rgba(10, 13, 12, 0.92) !important;
+    --card-bg: #0e1311 !important;
+    --card-hovor-bg: #131b18 !important;
+    --sidebar-active-color: #4ade80 !important;
+    --sidebar-hover-bg: rgba(74, 222, 128, 0.08) !important;
+    --main-border-color: #1c2923 !important;
+    --link-color: #4ade80 !important;
+    --link-underline-color: rgba(74, 222, 128, 0.45) !important;
+    --bs-link-color: #4ade80 !important;
+    --bs-link-hover-color: #86efac !important;
+    --toc-highlight: #4ade80 !important;
+    --text-color: #d1d5db !important;
+    --text-muted-color: #6b7f75 !important;
+    --heading-color: #4ade80 !important;
+  }
+
+  /* Apply monospace everywhere for true terminal output feel */
+  html, body,
+  h1, h2, h3, h4, h5, h6,
+  p, li, a, span, div, input, button,
+  .post-content,
+  #sidebar,
+  #main {
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+
+  body {
+    background-color: #0a0d0c !important;
+    color: #d1d5db !important;
+  }
+
+  #sidebar {
+    background-color: #060807 !important;
+    border-right: 1px solid #1c2923 !important;
+  }
+
+  /* Terminal prompt breadcrumb (strip Chirpy's injected '>' arrows) */
+  #breadcrumb span::after,
+  #breadcrumb span::before,
+  #breadcrumb a::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  #breadcrumb {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #breadcrumb .term-prompt-user {
+    color: #4ade80 !important;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  #breadcrumb .term-prompt-sep {
+    color: #9ca3af !important;
+  }
+
+  #breadcrumb .term-prompt-path {
+    color: #86efac !important;
+    font-weight: 600;
+  }
+
+  #breadcrumb .term-prompt-dollar {
+    color: #9ca3af !important;
+    margin-right: 0.45rem;
+  }
+
+  #breadcrumb .term-prompt-cmd {
+    color: #f3f4f6 !important;
+  }
+
+  #breadcrumb .term-cursor {
+    display: inline-block;
+    width: 0.5rem;
+    height: 1.05em;
+    background-color: #4ade80;
+    margin-left: 0.25rem;
+    vertical-align: text-bottom;
+    animation: term-blink 1s step-end infinite;
+  }
+
+  @keyframes term-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Page title and all headings in terminal green */
+  article header h1,
+  h1.dynamic-title,
+  article .content h1,
+  article .content h2,
+  article .content h3,
+  article .content h4,
+  article .content h5,
+  article .content h6,
+  #related-posts h3 {
+    color: #4ade80 !important;
+  }
+
+  /* Markdown/terminal '#' prefixes on in-post headings */
+  article .content h1::before { content: "# "; opacity: 0.55; }
+  article .content h2::before { content: "## "; opacity: 0.55; }
+  article .content h3::before { content: "### "; opacity: 0.55; }
+
+  /* Hide Chirpy's trailing '#' anchor link on headings */
+  article .content h1 .anchor,
+  article .content h2 .anchor,
+  article .content h3 .anchor,
+  article .content h4 .anchor,
+  article .content h5 .anchor,
+  article .content h6 .anchor {
+    display: none !important;
+  }
+
+  /* Posted date, Updated date, and Read time values in terminal green */
+  article header .post-meta time```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+  /* Full Terminal Theme Variables */
+  :root,
+  [data-mode="dark"],
+  [data-mode="light"] {
+    --bs-body-font-family: 'JetBrains Mono', monospace;
+    --main-bg: #0a0d0c !important;
+    --sidebar-bg: #060807 !important;
+    --topbar-bg: rgba(10, 13, 12, 0.92) !important;
+    --card-bg: #0e1311 !important;
+    --card-hovor-bg: #131b18 !important;
+    --sidebar-active-color: #4ade80 !important;
+    --sidebar-hover-bg: rgba(74, 222, 128, 0.08) !important;
+    --main-border-color: #1c2923 !important;
+    --link-color: #4ade80 !important;
+    --link-underline-color: rgba(74, 222, 128, 0.45) !important;
+    --bs-link-color: #4ade80 !important;
+    --bs-link-hover-color: #86efac !important;
+    --toc-highlight: #4ade80 !important;
+    --text-color: #d1d5db !important;
+    --text-muted-color: #6b7f75 !important;
+    --heading-color: #4ade80 !important;
+  }
+
+  /* Apply monospace everywhere for true terminal output feel */
+  html, body,
+  h1, h2, h3, h4, h5, h6,
+  p, li, a, span, div, input, button,
+  .post-content,
+  #sidebar,
+  #main {
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+
+  body {
+    background-color: #0a0d0c !important;
+    color: #d1d5db !important;
+  }
+
+  #sidebar {
+    background-color: #060807 !important;
+    border-right: 1px solid #1c2923 !important;
+  }
+
+  /* Terminal prompt breadcrumb (strip Chirpy's injected '>' arrows) */
+  #breadcrumb span::after,
+  #breadcrumb span::before,
+  #breadcrumb a::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  #breadcrumb {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #breadcrumb .term-prompt-user {
+    color: #4ade80 !important;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  #breadcrumb .term-prompt-sep {
+    color: #9ca3af !important;
+  }
+
+  #breadcrumb .term-prompt-path {
+    color: #86efac !important;
+    font-weight: 600;
+  }
+
+  #breadcrumb .term-prompt-dollar {
+    color: #9ca3af !important;
+    margin-right: 0.45rem;
+  }
+
+  #breadcrumb .term-prompt-cmd {
+    color: #f3f4f6 !important;
+  }
+
+  #breadcrumb .term-cursor {
+    display: inline-block;
+    width: 0.5rem;
+    height: 1.05em;
+    background-color: #4ade80;
+    margin-left: 0.25rem;
+    vertical-align: text-bottom;
+    animation: term-blink 1s step-end infinite;
+  }
+
+  @keyframes term-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Page title and all headings in terminal green */
+  article header h1,
+  h1.dynamic-title,
+  article .content h1,
+  article .content h2,
+  article .content h3,
+  article .content h4,
+  article .content h5,
+  article .content h6,
+  #related-posts h3 {
+    color: #4ade80 !important;
+  }
+
+  /* Markdown/terminal '#' prefixes on in-post headings */
+  article .content h1::before { content: "# "; opacity: 0.55; }
+  article .content h2::before { content: "## "; opacity: 0.55; }
+  article .content h3::before { content: "### "; opacity: 0.55; }
+
+  /* Hide Chirpy's trailing '#' anchor link on headings */
+  article .content h1 .anchor,
+  article .content h2 .anchor,
+  article .content h3 .anchor,
+  article .content h4 .anchor,
+  article .content h5 .anchor,
+  article .content h6 .anchor {
+    display: none !important;
+  }
+
+  /* Posted date, Updated date, and Read time values in terminal green */
+  article header .post-meta time,
+  article header .post-meta .readtime em {
+    color: #4ade80 !important;
+  }
+
+  /* Crisp terminal borders on cards, search bar, and navigation */
+  .card,
+  #post-list .card-wrapper {
+    background-color: #0e1311 !important;
+    border: 1px solid #1c2923 !important;
+    border-radius: 4px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #post-list .card-wrapper:hover,
+  #related-posts .card:hover {
+    border-color: #4ade80 !important;
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.12) !important;
+  }
+
+  #search-wrapper,
+  search {
+    border: 1px solid #1c2923 !important;
+    border-radius: 4px !important;
+    background-color: #0e1311 !important;
+  }
+
+  #search-wrapper:focus-within,
+  search:focus-within {
+    border-color: #4ade80 !important;
+  }
+
+  /* Ensure links, breadcrumbs, and category links use terminal green */
+  a:hover,
+  #breadcrumb a,
+  .post-meta a,
+  .content a,
+  .post-tail-wrapper .post-meta a {
+    color: #4ade80 !important;
+  }
+
+  .post-meta a:hover,
+  .content a:hover,
+  #breadcrumb a:hover {
+    color: #86efac !important;
+    border-bottom-color: #4ade80 !important;
+  }
+
+  /* Hide license notice and share buttons at the bottom of posts */
+  .post-tail-wrapper .post-tail-bottom.d-flex {
+    display: none !important;
+  }
+
+  /* Remove the horizontal line under the tags section */
+  .post-tail-wrapper,
+  .post-tail-wrapper .post-tags {
+    border-bottom: none !important;
+  }
+
+  /* Remove top border and lift Older/Newer buttons up from the bottom */
+  .post-navigation {
+    border-top: none !important;
+    margin-bottom: 2.5rem !important;
+  }
+
+  .post-navigation .btn {
+    border-color: #1c2923 !important;
+    border-radius: 4px !important;
+    background-color: #0e1311 !important;
+  }
+
+  .post-navigation .btn:hover {
+    border-color: #4ade80 !important;
+  }
+
+  /* Hide Recently Updated and Trending Tags in the right sidebar */
+  #panel-wrapper .access {
+    display: none !important;
+  }
+
+  /* Expand main content & post cards to full width on pages without a TOC */
+  @media (min-width: 1200px) {
+    #panel-wrapper:not(:has(#toc-wrapper)) {
+      display: none !important;
+    }
+
+    .row:not(:has(#toc-wrapper)) > main {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+  }
+
+  /* Align the search bar cleanly to the top right */
+  #topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  #topbar search,
+  #topbar #search-wrapper {
+    margin-left: auto !important;
+    margin-right: 0 !important;
+  }
+
+  /* Align Posted (left) and Updated (right) on post pages */
+  article header .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  /* Keep the preview image and author/read-time row full width */
+  article header .post-meta > div {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  /* Remove the bullet dot between Posted and Updated */
+  article header .post-meta > span + span::before {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* Custom TOC styling */
+  #toc .custom-toc-list {
+    list-style: none !important;
+    padding-left: 1rem !important;
+    margin: 0 !important;
+  }
+
+  #toc-popup-content .custom-toc-list {
+    list-style: none !important;
+    padding-left: 0.5rem !important;
+    margin: 0 !important;
+  }
+
+  #toc .custom-toc-item,
+  #toc-popup-content .custom-toc-item {
+    list-style: none !important;
+    margin: 0.35rem 0;
+  }
+
+  #toc .custom-toc-link,
+  #toc-popup-content .custom-toc-link {
+    display: block;
+    color: var(--text-muted-color, #6b7f75) !important;
+    font-weight: 400 !important;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  #toc .custom-toc-link:hover,
+  #toc-popup-content .custom-toc-link:hover {
+    color: #ffffff !important;
+  }
+
+  /* Active heading highlight with terminal '>' pointer */
+  #toc .custom-toc-link.custom-toc-active,
+  #toc-popup-content .custom-toc-link.custom-toc-active {
+    color: #4ade80 !important;
+    font-weight: 600 !important;
+  }
+
+  #toc .custom-toc-link.custom-toc-active::before,
+  #toc-popup-content .custom-toc-link.custom-toc-active::before {
+    content: "> ";
+  }
+
+  /* Auto-generated caption from image alt text */
+  .auto-img-caption {
+    display: block;
+    text-align: center;
+    font-size: 82%;
+    margin-top: 0.4rem;
+    margin-bottom: 1.2rem;
+    color: var(--text-muted-color, #6b7f75);
+  }
+
+  /* Justify post body text for a uniform block look */
+  article .content p,
+  article .content li {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
+
+  /* Keep code blocks and captions unaffected by justification */
+  article .content pre,
+  article .content code {
+    text-align: left;
+    hyphens: none;
+  }
+
+  article .content .auto-img-caption {
+    text-align: center;
+    hyphens: none;
+  }
+</style>
+
+<script>
+  (function () {
+    var headings = [];
+
+    function renameTocTitle() {
+      var targets = document.querySelectorAll('#toc-wrapper h2, #toc-wrapper .panel-heading, #toc-bar .label, #toc-popup-header .label');
+      targets.forEach(function (el) {
+        if (el.textContent.trim().toLowerCase() === 'contents') {
+          el.textContent = 'Table of Contents';
+        }
+      });
+    }
+
+    function updateActiveHeading() {
+      if (!headings.length) return;
+
+      var currentId = headings[0].id;
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].getBoundingClientRect().top <= 140) {
+          currentId = headings[i].id;
+        } else {
+          break;
+        }
+      }
+
+      document.querySelectorAll('#toc .custom-toc-link, #toc-popup-content .custom-toc-link').forEach(function (link) {
+        if (link.getAttribute('href') === '#' + currentId) {
+          link.classList.add('custom-toc-active');
+        } else {
+          link.classList.remove('custom-toc-active');
+        }
+      });
+    }
+
+    function buildToc() {
+      try {
+        renameTocTitle();
+
+        var selector = [
+          'article .content h1:not([data-toc-skip])',
+          'article .content h2:not([data-toc-skip])',
+          'article .content h3:not([data-toc-skip])',
+          'article .content h4:not([data-toc-skip])',
+          'article .content h5:not([data-toc-skip])',
+          'article .content h6:not([data-toc-skip])'
+        ].join(', ');
+
+        headings = Array.prototype.slice.call(document.querySelectorAll(selector));
+        if (!headings.length) return;
+
+        function createList() {
+          var ol = document.createElement('ol');
+          ol.className = 'custom-toc-list';
+
+          headings.forEach(function (h, i) {
+            if (!h.id) {
+              h.id = 'heading-' + i;
+            }
+
+            var level = parseInt(h.tagName.substring(1), 10);
+            var li = document.createElement('li');
+            li.className = 'custom-toc-item';
+            li.style.paddingLeft = ((level - 1) * 14) + 'px';
+
+            var a = document.createElement('a');
+            a.href = '#' + h.id;
+            a.className = 'custom-toc-link';
+            a.textContent = h.textContent.trim();
+
+            li.appendChild(a);
+            ol.appendChild(li);
+          });
+
+          return ol;
+        }
+
+        var desktopToc = document.querySelector('#toc');
+        var mobileToc = document.querySelector('#toc-popup-content');
+
+        if (desktopToc && !desktopToc.querySelector('.custom-toc-list')) {
+          desktopToc.innerHTML = '';
+          desktopToc.appendChild(createList());
+        }
+
+        if (mobileToc && !mobileToc.querySelector('.custom-toc-list')) {
+          mobileToc.innerHTML = '';
+          mobileToc.appendChild(createList());
+        }
+
+        updateActiveHeading();
+      } catch (e) {
+        console.error('TOC build error:', e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', buildToc);
+    window.addEventListener('load', function () {
+      buildToc();
+      setTimeout(buildToc, 500);
+      setTimeout(buildToc, 1200);
+    });
+
+    window.addEventListener('scroll', updateActiveHeading, { passive: true });
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('#toc-solo-trigger, #toc-bar')) {
+        setTimeout(buildToc, 50);
+      }
+    });
+  })();
+</script>
+
+<script>
+  (function () {
+    function renderAltCaptions() {
+      try {
+        var imgs = document.querySelectorAll('article .content img[alt]');
+        imgs.forEach(function (img) {
+          var text = (img.getAttribute('alt') || '').trim();
+          if (!text || img.closest('header')) return;
+
+          var target = img.closest('a.popup, a.img-link') || img;
+          var next = target.nextElementSibling;
+
+          if (next && (next.tagName === 'EM' || next.classList.contains('auto-img-caption'))) {
+            return;
+          }
+
+          var caption = document.createElement('span');
+          caption.className = 'auto-img-caption';
+          caption.textContent = text;
+          target.insertAdjacentElement('afterend', caption);
+        });
+      } catch (e) {
+        console.error('Caption error:', e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAltCaptions);
+    window.addEventListener('load', renderAltCaptions);
+  })();
+</script>
+
+<script>
+  (function () {
+    function renderTerminalPrompt() {
+      try {
+        var breadcrumb = document.querySelector('#breadcrumb');
+        if (!breadcrumb) return;
+
+        var path = window.location.pathname.replace(/\/+$/, '');
+        var segments = path.split('/').filter(Boolean);
+        var isPost = !!document.querySelector('article header .post-meta');
+        var cmd = 'ls ~/write-ups/';
+
+        if (isPost && segments.length) {
+          var slug = decodeURIComponent(segments[segments.length - 1]);
+          cmd = 'cat ~/write-ups/' + slug + '.md';
+        } else if (segments.length) {
+          var section = decodeURIComponent(segments[segments.length - 1]);
+          cmd = 'cd ~/' + section;
+        }```html
+<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+<link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+<link href="[https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap](https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap)" rel="stylesheet">
+
+<style>
+  /* Full Terminal Theme Variables */
+  :root,
+  [data-mode="dark"],
+  [data-mode="light"] {
+    --bs-body-font-family: 'JetBrains Mono', monospace;
+    --main-bg: #0a0d0c !important;
+    --sidebar-bg: #060807 !important;
+    --topbar-bg: rgba(10, 13, 12, 0.92) !important;
+    --card-bg: #0e1311 !important;
+    --card-hovor-bg: #131b18 !important;
+    --sidebar-active-color: #4ade80 !important;
+    --sidebar-hover-bg: rgba(74, 222, 128, 0.08) !important;
+    --main-border-color: #1c2923 !important;
+    --link-color: #4ade80 !important;
+    --link-underline-color: rgba(74, 222, 128, 0.45) !important;
+    --bs-link-color: #4ade80 !important;
+    --bs-link-hover-color: #86efac !important;
+    --toc-highlight: #4ade80 !important;
+    --text-color: #d1d5db !important;
+    --text-muted-color: #6b7f75 !important;
+    --heading-color: #4ade80 !important;
+  }
+
+  /* Apply monospace everywhere for true terminal output feel */
+  html, body,
+  h1, h2, h3, h4, h5, h6,
+  p, li, a, span, div, input, button,
+  .post-content,
+  #sidebar,
+  #main {
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+
+  body {
+    background-color: #0a0d0c !important;
+    color: #d1d5db !important;
+  }
+
+  #sidebar {
+    background-color: #060807 !important;
+    border-right: 1px solid #1c2923 !important;
+  }
+
+  /* Terminal prompt breadcrumb (strip Chirpy's injected '>' arrows) */
+  #breadcrumb span::after,
+  #breadcrumb span::before,
+  #breadcrumb a::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  #breadcrumb {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #breadcrumb .term-prompt-user {
+    color: #4ade80 !important;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  #breadcrumb .term-prompt-sep {
+    color: #9ca3af !important;
+  }
+
+  #breadcrumb .term-prompt-path {
+    color: #86efac !important;
+    font-weight: 600;
+  }
+
+  #breadcrumb .term-prompt-dollar {
+    color: #9ca3af !important;
+    margin-right: 0.45rem;
+  }
+
+  #breadcrumb .term-prompt-cmd {
+    color: #f3f4f6 !important;
+  }
+
+  #breadcrumb .term-cursor {
+    display: inline-block;
+    width: 0.5rem;
+    height: 1.05em;
+    background-color: #4ade80;
+    margin-left: 0.25rem;
+    vertical-align: text-bottom;
+    animation: term-blink 1s step-end infinite;
+  }
+
+  @keyframes term-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Page title and all headings in terminal green */
+  article header h1,
+  h1.dynamic-title,
+  article .content h1,
+  article .content h2,
+  article .content h3,
+  article .content h4,
+  article .content h5,
+  article .content h6,
+  #related-posts h3 {
+    color: #4ade80 !important;
+  }
+
+  /* Markdown/terminal '#' prefixes on in-post headings */
+  article .content h1::before { content: "# "; opacity: 0.55; }
+  article .content h2::before { content: "## "; opacity: 0.55; }
+  article .content h3::before { content: "### "; opacity: 0.55; }
+
+  /* Hide Chirpy's trailing '#' anchor link on headings */
+  article .content h1 .anchor,
+  article .content h2 .anchor,
+  article .content h3 .anchor,
+  article .content h4 .anchor,
+  article .content h5 .anchor,
+  article .content h6 .anchor {
+    display: none !important;
+  }
+
+  /* Posted date, Updated date, and Read time values in terminal green */
+  article header .post-meta time,
+  article header .post-meta .readtime em {
+    color: #4ade80 !important;
+  }
+
+  /* Crisp terminal borders on cards, search bar, and navigation */
+  .card,
+  #post-list .card-wrapper {
+    background-color: #0e1311 !important;
+    border: 1px solid #1c2923 !important;
+    border-radius: 4px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #post-list .card-wrapper:hover,
+  #related-posts .card:hover {
+    border-color: #4ade80 !important;
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.12) !important;
+  }
+
+  #search-wrapper,
+  search {
+    border: 1px solid #1c2923 !important;
+    border-radius: 4px !important;
+    background-color: #0e1311 !important;
+  }
+
+  #search-wrapper:focus-within,
+  search:focus-within {
     border-color: #4ade80 !important;
   }
 
@@ -519,30 +1316,13 @@
 
 <script>
   (function () {
-    function applyTabAndFavicon() {
-      // Set browser tab title (keeps sidebar name as 0xCyNj4X)
-      document.title = "CyNj4X's_Write-Up's";
-
-      // Replace Chirpy's default favicons with your site avatar
-      var avatarUrl = "{{ site.avatar | relative_url }}";
-      if (!avatarUrl) return;
-
-      document.querySelectorAll('link[rel*="icon"]').forEach(function (el) {
-        el.remove();
-      });
-
-      var icon = document.createElement('link');
-      icon.rel = 'icon';
-      icon.href = avatarUrl;
-      document.head.appendChild(icon);
-
-      var appleIcon = document.createElement('link');
-      appleIcon.rel = 'apple-touch-icon';
-      appleIcon.href = avatarUrl;
-      document.head.appendChild(appleIcon);
+    function setSidebarName() {
+      var el = document.querySelector('#sidebar .site-title a, #sidebar a.site-title');
+      if (el) {
+        el.textContent = '0xCyNj4X';
+      }
     }
 
-    applyTabAndFavicon();
-    document.addEventListener('DOMContentLoaded', applyTabAndFavicon);
+    document.addEventListener('DOMContentLoaded', setSidebarName);
   })();
 </script>
