@@ -349,7 +349,7 @@
     padding: 0 !important;
   }
 
-  /* Phosphor shimmer sheen + soft glow effect on sidebar title (replaces typing cursor) */
+  /* Phosphor shimmer sheen + soft glow effect on sidebar title */
   #sidebar .term-title-fx {
     display: inline-block !important;
     font-weight: 700 !important;
@@ -390,7 +390,7 @@
     padding: 0 !important;
   }
 
-  /* Equal top and bottom gap (1.15rem) around the dotted Categories box */
+  /* Vertically centered dotted Categories box with equal top and bottom gaps */
   #sidebar nav {
     flex: 1 1 auto !important;
     min-height: 0 !important;
@@ -399,6 +399,7 @@
     margin: 0 !important;
     display: flex !important;
     flex-direction: column !important;
+    justify-content: center !important;
     overflow: hidden !important;
   }
 
@@ -406,13 +407,13 @@
     display: none !important;
   }
 
-  /* Dotted Categories Box with Internal Scrollbar */
+  /* Dotted Categories Box with Internal Scrollbar (shows up to 8 rows cleanly) */
   #sidebar-categories-box {
     display: flex;
     flex-direction: column;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-height: 0;
-    height: 100%;
+    max-height: 100%;
     width: 100%;
     background-color: var(--t-surface);
     border: 2px dotted var(--t-accent-border);
@@ -441,14 +442,15 @@
   }
 
   .sidebar-cat-list {
-    flex: 1 1 auto;
+    position: relative;
+    flex: 0 1 auto;
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
     padding: 0.45rem;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.3rem;
     scrollbar-width: thin;
     scrollbar-color: var(--t-scroll-thumb) transparent;
   }
@@ -475,7 +477,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.42rem 0.6rem;
+    padding: 0.44rem 0.62rem;
     border-radius: 5px;
     font-size: 0.8rem;
     line-height: 1.35;
@@ -2113,11 +2115,139 @@
 
 <script>
   (function () {
+    var CAT_CTX_KEY = 'cynj4x-cat-ctx';
+    var MAX_VISIBLE_CAT_ROWS = 8;
+
     function normalizePath(p) {
       try {
         return decodeURIComponent(p || '/').replace(/\/+$/, '') || '/';
       } catch (e) {
         return (p || '/').replace(/\/+$/, '') || '/';
+      }
+    }
+
+    function getCategoriesData() {
+      var dataEl = document.getElementById('sidebar-categories-data');
+      var data = { total: 0, homeUrl: '/', aboutUrl: '/about/', categories: [] };
+      if (dataEl) {
+        try {
+          data = JSON.parse(dataEl.textContent);
+        } catch (err) {
+          console.error('Categories JSON parse error:', err);
+        }
+      }
+      return data;
+    }
+
+    function getPostsData() {
+      var postsEl = document.getElementById('sidebar-posts-data');
+      if (!postsEl) return [];
+      try {
+        return JSON.parse(postsEl.textContent);
+      } catch (err) {
+        console.error('Posts JSON parse error:', err);
+        return [];
+      }
+    }
+
+    function resolveCategoryFromPath(catPath, catData) {
+      var norm = normalizePath(catPath);
+      var segments = norm.split('/').filter(Boolean);
+      if (segments[0] !== 'categories' || segments.length < 2) return null;
+
+      if (catData && Array.isArray(catData.categories)) {
+        for (var i = 0; i < catData.categories.length; i++) {
+          if (normalizePath(catData.categories[i].url) === norm) {
+            return { name: catData.categories[i].name, url: norm };
+          }
+        }
+      }
+
+      return {
+        name: decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' '),
+        url: norm
+      };
+    }
+
+    function postBelongsToCategory(postPath, catName) {
+      var posts = getPostsData();
+      if (!posts.length) return true;
+      var lower = String(catName || '').toLowerCase();
+      for (var i = 0; i < posts.length; i++) {
+        if (normalizePath(posts[i].url) === postPath) {
+          return Array.isArray(posts[i].categories) && posts[i].categories.some(function (c) {
+            return String(c).toLowerCase() === lower;
+          });
+        }
+      }
+      return true;
+    }
+
+    function clearCategoryContext() {
+      try {
+        sessionStorage.removeItem(CAT_CTX_KEY);
+      } catch (e) {}
+    }
+
+    function saveCategoryContext(catName, catUrl, postUrl) {
+      try {
+        sessionStorage.setItem(CAT_CTX_KEY, JSON.stringify({
+          cat: catName,
+          catUrl: normalizePath(catUrl),
+          postUrl: normalizePath(postUrl)
+        }));
+      } catch (e) {}
+    }
+
+    function getPostCategoryContext(catData, currentPath) {
+      var ref = document.referrer || '';
+      if (ref) {
+        try {
+          var refUrl = new URL(ref);
+          if (refUrl.origin === window.location.origin) {
+            var refPath = normalizePath(refUrl.pathname);
+            var fromCat = resolveCategoryFromPath(refPath, catData);
+            if (fromCat && postBelongsToCategory(currentPath, fromCat.name)) {
+              saveCategoryContext(fromCat.name, fromCat.url, currentPath);
+              return fromCat;
+            }
+            if (refPath !== currentPath) {
+              clearCategoryContext();
+              return null;
+            }
+          }
+        } catch (e) {}
+      }
+
+      try {
+        var raw = sessionStorage.getItem(CAT_CTX_KEY);
+        if (raw) {
+          var saved = JSON.parse(raw);
+          if (saved && saved.cat && normalizePath(saved.postUrl) === currentPath && postBelongsToCategory(currentPath, saved.cat)) {
+            return { name: saved.cat, url: normalizePath(saved.catUrl || '') };
+          }
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    function syncCategoryBoxHeight() {
+      var list = document.querySelector('#sidebar-categories-box .sidebar-cat-list');
+      if (!list) return;
+
+      var items = list.querySelectorAll('.sidebar-cat-item');
+      if (items.length <= MAX_VISIBLE_CAT_ROWS) {
+        list.style.maxHeight = '';
+        return;
+      }
+
+      var lastVisible = items[MAX_VISIBLE_CAT_ROWS - 1];
+      var cs = window.getComputedStyle(list);
+      var padBottom = parseFloat(cs.paddingBottom) || 0;
+      var exactHeight = Math.ceil(lastVisible.offsetTop + lastVisible.offsetHeight + padBottom);
+      if (exactHeight > 0) {
+        list.style.maxHeight = exactHeight + 'px';
       }
     }
 
@@ -2138,32 +2268,82 @@
       }
     }
 
-    function buildSidebarTerminalUI() {
+    function renderTerminalPrompt(catData, currentPath, postCatCtx) {
       try {
-        /* 1. Sidebar title with phosphor sheen effect (no typing cursor) */
+        var breadcrumb = document.querySelector('#breadcrumb');
+        if (!breadcrumb) return;
+
+        var segments = currentPath.split('/').filter(Boolean);
+        var isPost = !!document.querySelector('article:not(.card-wrapper) header .post-meta');
+        var cmd = 'ls ~/write-ups/';
+
+        if (isPost) {
+          var titleEl = document.querySelector('article:not(.card-wrapper) header h1');
+          var postTitle = titleEl ? titleEl.textContent.trim() : '';
+          if (!postTitle && segments.length) {
+            postTitle = decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
+          }
+          if (postCatCtx && postCatCtx.name) {
+            cmd = 'cat ~/write-ups/"' + postCatCtx.name + '"/"' + postTitle + '"';
+          } else {
+            cmd = 'cat ~/write-ups/"' + postTitle + '"';
+          }
+        } else if (segments[0] === 'categories' && segments.length >= 2) {
+          var resolved = resolveCategoryFromPath(currentPath, catData);
+          var catLabel = resolved ? resolved.name : decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
+          cmd = 'ls ~/write-ups/"' + catLabel + '"/';
+        } else if (segments.length && !/^page\d+$/.test(segments[0])) {
+          var section = decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
+          cmd = section.indexOf(' ') !== -1 ? 'cd ~/"' + section + '"' : 'cd ~/' + section;
+        }
+
+        breadcrumb.innerHTML =
+          '<a href="/" class="term-prompt-user">0xCyNj4X@SOC</a>' +
+          '<span class="term-prompt-sep">:</span>' +
+          '<span class="term-prompt-path">~</span>' +
+          '<span class="term-prompt-dollar">$</span>' +
+          '<span class="term-prompt-cmd"></span>' +
+          '<span class="term-cursor" aria-hidden="true"></span>';
+
+        breadcrumb.querySelector('.term-prompt-cmd').textContent = cmd;
+      } catch (e) {
+        console.error('Terminal prompt error:', e);
+      }
+    }
+
+    function buildSidebarAndPageUI() {
+      try {
+        /* 1. Sidebar title with phosphor sheen effect */
         var titleEl = document.querySelector('#sidebar .site-title a, #sidebar a.site-title');
         if (titleEl) {
           titleEl.textContent = '0xCyNj4X';
           titleEl.classList.add('term-title-fx');
         }
 
-        /* 2. Parse Jekyll categories data */
-        var dataEl = document.getElementById('sidebar-categories-data');
-        var data = { total: 0, homeUrl: '/', aboutUrl: '/about/', categories: [] };
-        if (dataEl) {
-          try {
-            data = JSON.parse(dataEl.textContent);
-          } catch (err) {
-            console.error('Categories JSON parse error:', err);
-          }
-        }
-
+        var data = getCategoriesData();
         var currentPath = normalizePath(window.location.pathname);
         var homePath = normalizePath(data.homeUrl);
         var aboutPath = normalizePath(data.aboutUrl);
         var isHomeOrPaginated = currentPath === homePath || /^\/page\d+$/.test(currentPath);
+        var isPost = !!document.querySelector('article:not(.card-wrapper) header .post-meta');
 
-        /* 3. Mount dotted scrollable Categories box */
+        /* Clear stored category context when on homepage or clicking a homepage post card */
+        if (isHomeOrPaginated) {
+          clearCategoryContext();
+          var homeList = document.getElementById('post-list');
+          if (homeList && !homeList.getAttribute('data-home-ctx-bound')) {
+            homeList.setAttribute('data-home-ctx-bound', '1');
+            homeList.addEventListener('click', clearCategoryContext);
+            homeList.addEventListener('auxclick', clearCategoryContext);
+          }
+        }
+
+        var postCatCtx = isPost ? getPostCategoryContext(data, currentPath) : null;
+
+        /* 2. Render Topbar Terminal Prompt (includes category name if opened from a category) */
+        renderTerminalPrompt(data, currentPath, postCatCtx);
+
+        /* 3. Mount dotted scrollable Categories box (capped to 8 visible rows) */
         var nav = document.querySelector('#sidebar nav');
         if (nav && !document.getElementById('sidebar-categories-box')) {
           var box = document.createElement('div');
@@ -2215,7 +2395,7 @@
           if (cats.length) {
             cats.forEach(function (cat) {
               var catPath = normalizePath(cat.url);
-              var isActive = currentPath === catPath;
+              var isActive = currentPath === catPath || (postCatCtx && (postCatCtx.url === catPath || String(postCatCtx.name).toLowerCase() === String(cat.name).toLowerCase()));
               list.appendChild(makeCatRow(cat.name, cat.count, cat.url, isActive));
             });
           } else {
@@ -2228,6 +2408,15 @@
           box.appendChild(header);
           box.appendChild(list);
           nav.appendChild(box);
+        }
+
+        syncCategoryBoxHeight();
+
+        var activeCatItem = document.querySelector('#sidebar-categories-box .sidebar-cat-item.is-active');
+        if (activeCatItem) {
+          try {
+            activeCatItem.scrollIntoView({ block: 'nearest' });
+          } catch (e) {}
         }
 
         /* 4. Mount prominent terminal whoami CTA button at bottom of sidebar */
@@ -2259,26 +2448,9 @@
       var pageCat = document.getElementById('page-category');
       if (!pageCat || document.getElementById('post-list')) return;
 
-      var postsEl = document.getElementById('sidebar-posts-data');
-      var allPosts = [];
-      if (postsEl) {
-        try {
-          allPosts = JSON.parse(postsEl.textContent);
-        } catch (err) {
-          console.error('Posts JSON parse error:', err);
-        }
-      }
-
-      /* Match category name from URL first, fallback to page heading */
-      var catName = '';
-      if (catData && Array.isArray(catData.categories)) {
-        for (var i = 0; i < catData.categories.length; i++) {
-          if (normalizePath(catData.categories[i].url) === currentPath) {
-            catName = catData.categories[i].name;
-            break;
-          }
-        }
-      }
+      var allPosts = getPostsData();
+      var resolvedCat = resolveCategoryFromPath(currentPath, catData);
+      var catName = resolvedCat ? resolvedCat.name : '';
 
       if (!catName) {
         var h1 = pageCat.querySelector('h1');
@@ -2331,6 +2503,12 @@
         var link = document.createElement('a');
         link.href = post.url;
         link.className = 'post-preview row g-0 flex-md-row-reverse';
+
+        function recordCatClick() {
+          saveCategoryContext(catName, currentPath, post.url);
+        }
+        link.addEventListener('click', recordCatClick);
+        link.addEventListener('auxclick', recordCatClick);
 
         var hasImage = !!(post.image && post.image.trim());
         if (hasImage) {
@@ -2481,15 +2659,38 @@
     }
 
     if (document.readyState !== 'loading') {
-      buildSidebarTerminalUI();
+      buildSidebarAndPageUI();
     } else {
-      document.addEventListener('DOMContentLoaded', buildSidebarTerminalUI);
+      document.addEventListener('DOMContentLoaded', buildSidebarAndPageUI);
     }
+
     window.addEventListener('load', function () {
-      buildSidebarTerminalUI();
+      buildSidebarAndPageUI();
+      syncCategoryBoxHeight();
       syncFixedPaginationLayout();
     });
-    window.addEventListener('resize', syncFixedPaginationLayout, { passive: true });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncCategoryBoxHeight);
+    }
+
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) {
+        var currentPath = normalizePath(window.location.pathname);
+        var data = getCategoriesData();
+        var homePath = normalizePath(data.homeUrl);
+        if (currentPath === homePath || /^\/page\d+$/.test(currentPath)) {
+          clearCategoryContext();
+        }
+      }
+      syncCategoryBoxHeight();
+      syncFixedPaginationLayout();
+    });
+
+    window.addEventListener('resize', function () {
+      syncCategoryBoxHeight();
+      syncFixedPaginationLayout();
+    }, { passive: true });
   })();
 </script>
 
@@ -3150,72 +3351,5 @@
 
     document.addEventListener('DOMContentLoaded', renderAltCaptions);
     window.addEventListener('load', renderAltCaptions);
-  })();
-</script>
-
-<script>
-  (function () {
-    function normalizePath(p) {
-      try {
-        return decodeURIComponent(p || '/').replace(/\/+$/, '') || '/';
-      } catch (e) {
-        return (p || '/').replace(/\/+$/, '') || '/';
-      }
-    }
-
-    function renderTerminalPrompt() {
-      try {
-        var breadcrumb = document.querySelector('#breadcrumb');
-        if (!breadcrumb) return;
-
-        var path = normalizePath(window.location.pathname);
-        var segments = path.split('/').filter(Boolean);
-        var isPost = !!document.querySelector('article:not(.card-wrapper) header .post-meta');
-        var cmd = 'ls ~/write-ups/';
-
-        if (isPost) {
-          var titleEl = document.querySelector('article:not(.card-wrapper) header h1');
-          var postTitle = titleEl ? titleEl.textContent.trim() : '';
-          if (!postTitle && segments.length) {
-            postTitle = decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
-          }
-          cmd = 'cat ~/write-ups/"' + postTitle + '"';
-        } else if (segments[0] === 'categories' && segments.length >= 2) {
-          var catLabel = decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
-          var dataEl = document.getElementById('sidebar-categories-data');
-          if (dataEl) {
-            try {
-              var catData = JSON.parse(dataEl.textContent);
-              if (catData && Array.isArray(catData.categories)) {
-                for (var i = 0; i < catData.categories.length; i++) {
-                  if (normalizePath(catData.categories[i].url) === path) {
-                    catLabel = catData.categories[i].name;
-                    break;
-                  }
-                }
-              }
-            } catch (err) {}
-          }
-          cmd = 'ls ~/write-ups/"' + catLabel + '"/';
-        } else if (segments.length && !/^page\d+$/.test(segments[0])) {
-          var section = decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
-          cmd = section.indexOf(' ') !== -1 ? 'cd ~/"' + section + '"' : 'cd ~/' + section;
-        }
-
-        breadcrumb.innerHTML =
-          '<a href="/" class="term-prompt-user">0xCyNj4X@SOC</a>' +
-          '<span class="term-prompt-sep">:</span>' +
-          '<span class="term-prompt-path">~</span>' +
-          '<span class="term-prompt-dollar">$</span>' +
-          '<span class="term-prompt-cmd"></span>' +
-          '<span class="term-cursor" aria-hidden="true"></span>';
-
-        breadcrumb.querySelector('.term-prompt-cmd').textContent = cmd;
-      } catch (e) {
-        console.error('Terminal prompt error:', e);
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', renderTerminalPrompt);
   })();
 </script>
