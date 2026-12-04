@@ -79,17 +79,6 @@
     display: none !important;
   }
 
-  /* Auto-generated image caption styling */
-  .custom-img-caption {
-    display: block;
-    text-align: center;
-    font-style: normal;
-    font-size: 85%;
-    margin-top: 0.5rem;
-    margin-bottom: 1rem;
-    color: var(--text-muted-color, #868686);
-  }
-
   /* Clean up custom TOC styling and add space from the vertical line */
   #toc .custom-toc-list {
     list-style: none !important;
@@ -136,28 +125,6 @@
   (function () {
     var headings = [];
 
-    // Automatically render alt text as a centered caption for in-post images
-    function buildImageCaptions() {
-      var images = document.querySelectorAll('article .content img');
-      images.forEach(function (img) {
-        var altText = (img.getAttribute('alt') || '').trim();
-        if (!altText) return;
-
-        var container = img.closest('a.img-link') || img;
-        var next = container.nextElementSibling;
-
-        // Skip if a Chirpy <em> caption or our custom caption already exists
-        if (next && (next.tagName === 'EM' || next.classList.contains('custom-img-caption'))) {
-          return;
-        }
-
-        var caption = document.createElement('span');
-        caption.className = 'custom-img-caption';
-        caption.textContent = altText;
-        container.insertAdjacentElement('afterend', caption);
-      });
-    }
-
     function renameTocTitle() {
       var targets = document.querySelectorAll('#toc-wrapper h2, #toc-wrapper .panel-heading, #toc-bar .label, #toc-popup-header .label');
       targets.forEach(function (el) {
@@ -189,64 +156,68 @@
     }
 
     function buildToc() {
-      renameTocTitle();
+      try {
+        renameTocTitle();
 
-      var selector = [
-        'article .content h1:not([data-toc-skip])',
-        'article .content h2:not([data-toc-skip])',
-        'article .content h3:not([data-toc-skip])',
-        'article .content h4:not([data-toc-skip])',
-        'article .content h5:not([data-toc-skip])',
-        'article .content h6:not([data-toc-skip])'
-      ].join(', ');
+        var selector = [
+          'article .content h1:not([data-toc-skip])',
+          'article .content h2:not([data-toc-skip])',
+          'article .content h3:not([data-toc-skip])',
+          'article .content h4:not([data-toc-skip])',
+          'article .content h5:not([data-toc-skip])',
+          'article .content h6:not([data-toc-skip])'
+        ].join(', ');
 
-      headings = Array.prototype.slice.call(document.querySelectorAll(selector));
-      if (!headings.length) return;
+        headings = Array.prototype.slice.call(document.querySelectorAll(selector));
+        if (!headings.length) return;
 
-      function createList() {
-        var ol = document.createElement('ol');
-        ol.className = 'custom-toc-list';
+        function createList() {
+          var ol = document.createElement('ol');
+          ol.className = 'custom-toc-list';
 
-        headings.forEach(function (h, i) {
-          if (!h.id) {
-            h.id = 'heading-' + i;
-          }
+          headings.forEach(function (h, i) {
+            if (!h.id) {
+              h.id = 'heading-' + i;
+            }
 
-          var level = parseInt(h.tagName.substring(1), 10);
-          var li = document.createElement('li');
-          li.className = 'custom-toc-item';
-          li.style.paddingLeft = ((level - 1) * 14) + 'px';
+            var level = parseInt(h.tagName.substring(1), 10);
+            var li = document.createElement('li');
+            li.className = 'custom-toc-item';
+            li.style.paddingLeft = ((level - 1) * 14) + 'px';
 
-          var a = document.createElement('a');
-          a.href = '#' + h.id;
-          a.className = 'custom-toc-link';
-          a.textContent = h.textContent.trim();
+            var a = document.createElement('a');
+            a.href = '#' + h.id;
+            a.className = 'custom-toc-link';
+            a.textContent = h.textContent.trim();
 
-          li.appendChild(a);
-          ol.appendChild(li);
-        });
+            li.appendChild(a);
+            ol.appendChild(li);
+          });
 
-        return ol;
+          return ol;
+        }
+
+        var desktopToc = document.querySelector('#toc');
+        var mobileToc = document.querySelector('#toc-popup-content');
+
+        if (desktopToc && !desktopToc.querySelector('.custom-toc-list')) {
+          desktopToc.innerHTML = '';
+          desktopToc.appendChild(createList());
+        }
+
+        if (mobileToc && !mobileToc.querySelector('.custom-toc-list')) {
+          mobileToc.innerHTML = '';
+          mobileToc.appendChild(createList());
+        }
+
+        updateActiveHeading();
+      } catch (e) {
+        console.error('TOC build error:', e);
       }
-
-      var desktopToc = document.querySelector('#toc');
-      var mobileToc = document.querySelector('#toc-popup-content');
-
-      if (desktopToc && !desktopToc.querySelector('.custom-toc-list')) {
-        desktopToc.innerHTML = '';
-        desktopToc.appendChild(createList());
-      }
-
-      if (mobileToc && !mobileToc.querySelector('.custom-toc-list')) {
-        mobileToc.innerHTML = '';
-        mobileToc.appendChild(createList());
-      }
-
-      updateActiveHeading();
     }
 
+    document.addEventListener('DOMContentLoaded', buildToc);
     window.addEventListener('load', function () {
-      buildImageCaptions();
       buildToc();
       setTimeout(buildToc, 500);
       setTimeout(buildToc, 1200);
