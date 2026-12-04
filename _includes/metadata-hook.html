@@ -211,39 +211,152 @@
     display: none !important;
   }
 
-  /* Desktop layout: full width on non-TOC pages, wider TOC column on post pages */
+  /* Desktop layout: reclaim right-side free space & auto-hide TOC into floating minimap */
   @media (min-width: 1200px) {
     #main-wrapper > .container {
-      max-width: 1420px !important;
+      max-width: 100% !important;
+      padding-left: 2rem !important;
+      padding-right: 3.25rem !important;
     }
 
     #panel-wrapper:not(:has(#toc-wrapper)) {
       display: none !important;
     }
 
-    .row:not(:has(#toc-wrapper)) > main {
+    .row > main {
       flex: 0 0 100% !important;
       max-width: 100% !important;
       width: 100% !important;
     }
 
-    .row:has(#toc-wrapper) > main {
-      flex: 0 0 70% !important;
-      max-width: 70% !important;
-      width: 70% !important;
-    }
-
+    /* Float TOC container on the right edge without taking up layout width */
     #panel-wrapper:has(#toc-wrapper) {
-      flex: 0 0 30% !important;
-      max-width: 30% !important;
-      width: 30% !important;
-      padding-left: 1rem !important;
-      padding-right: 0.5rem !important;
+      position: fixed !important;
+      right: 0.75rem !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      width: auto !important;
+      max-width: none !important;
+      flex: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      z-index: 1050 !important;
+      pointer-events: none;
     }
 
     #toc-wrapper {
-      width: 100% !important;
-      max-width: 100% !important;
+      position: relative !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      pointer-events: auto;
+    }
+
+    /* Hide default static heading; title is rendered inside the floating card */
+    #toc-wrapper > h2,
+    #toc-wrapper > .panel-heading {
+      display: none !important;
+    }
+
+    /* Horizontal-line minimap shown when TOC is collapsed */
+    .toc-minimap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+      padding: 14px 8px 14px 14px;
+      background: rgba(10, 13, 12, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(28, 41, 35, 0.85);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    #toc-wrapper:hover .toc-minimap {
+      border-color: rgba(74, 222, 128, 0.45);
+      background: rgba(14, 19, 17, 0.9);
+    }
+
+    .toc-minimap-bar {
+      display: block;
+      height: 2.5px;
+      border-radius: 2px;
+      background-color: #4b5e55;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .toc-minimap-bar.custom-toc-active {
+      background-color: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+    }
+
+    /* Floating blurred TOC overlay shown on hover */
+    .toc-flyout {
+      position: absolute;
+      right: 100%;
+      top: 50%;
+      transform: translateY(-50%) translateX(8px);
+      padding: 1rem 1.35rem 1rem 1.15rem;
+      width: max-content;
+      max-width: calc(100vw - 340px);
+      max-height: 75vh;
+      overflow-y: auto;
+      overflow-x: auto;
+      background: rgba(10, 14, 12, 0.76);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 6px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72), 0 0 20px rgba(74, 222, 128, 0.08);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    }
+
+    /* Invisible hover bridge so moving from the bars onto the TOC never closes it */
+    .toc-flyout::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -14px;
+      width: 14px;
+      height: 100%;
+    }
+
+    #toc-wrapper:hover .toc-flyout,
+    .toc-flyout:hover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(-50%) translateX(-10px);
+    }
+
+    .toc-flyout-title {
+      color: #4ade80;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid #1c2923;
+      white-space: nowrap;
+    }
+
+    .toc-flyout .custom-toc-list {
+      padding-left: 0 !important;
+    }
+
+    .toc-flyout .custom-toc-link {
+      white-space: nowrap !important;
+      font-size: 0.85rem !important;
     }
   }
 
@@ -281,17 +394,15 @@
     display: none !important;
   }
 
-  /* Custom TOC styling */
-  #toc .custom-toc-list {
+  /* Custom TOC list & link styling (shared between desktop flyout & mobile popup) */
+  #toc .custom-toc-list,
+  #toc-popup-content .custom-toc-list {
     list-style: none !important;
-    padding-left: 0.85rem !important;
     margin: 0 !important;
   }
 
   #toc-popup-content .custom-toc-list {
-    list-style: none !important;
     padding-left: 0.5rem !important;
-    margin: 0 !important;
   }
 
   #toc .custom-toc-item,
@@ -397,6 +508,14 @@
           link.classList.remove('custom-toc-active');
         }
       });
+
+      document.querySelectorAll('.toc-minimap-bar').forEach(function (bar) {
+        if (bar.getAttribute('data-target') === currentId) {
+          bar.classList.add('custom-toc-active');
+        } else {
+          bar.classList.remove('custom-toc-active');
+        }
+      });
     }
 
     function buildToc() {
@@ -415,6 +534,12 @@
         headings = Array.prototype.slice.call(document.querySelectorAll(selector));
         if (!headings.length) return;
 
+        var minLevel = 6;
+        headings.forEach(function (h) {
+          var lvl = parseInt(h.tagName.substring(1), 10);
+          if (lvl < minLevel) minLevel = lvl;
+        });
+
         function createList() {
           var ol = document.createElement('ol');
           ol.className = 'custom-toc-list';
@@ -425,9 +550,10 @@
             }
 
             var level = parseInt(h.tagName.substring(1), 10);
+            var depth = Math.max(0, level - minLevel);
             var li = document.createElement('li');
             li.className = 'custom-toc-item';
-            li.style.paddingLeft = ((level - 1) * 10) + 'px';
+            li.style.paddingLeft = (depth * 14) + 'px';
 
             var a = document.createElement('a');
             a.href = '#' + h.id;
@@ -441,12 +567,50 @@
           return ol;
         }
 
+        function createMinimap() {
+          var map = document.createElement('div');
+          map.className = 'toc-minimap';
+          map.setAttribute('aria-label', 'Table of Contents');
+
+          headings.forEach(function (h, i) {
+            if (!h.id) {
+              h.id = 'heading-' + i;
+            }
+
+            var level = parseInt(h.tagName.substring(1), 10);
+            var depth = Math.max(0, level - minLevel);
+            var bar = document.createElement('span');
+            bar.className = 'toc-minimap-bar';
+            bar.setAttribute('data-target', h.id);
+
+            // Longer line for top headings, shorter lines for sub-headings
+            var barWidth = depth === 0 ? 26 : (depth === 1 ? 18 : 12);
+            bar.style.width = barWidth + 'px';
+
+            map.appendChild(bar);
+          });
+
+          return map;
+        }
+
         var desktopToc = document.querySelector('#toc');
         var mobileToc = document.querySelector('#toc-popup-content');
 
-        if (desktopToc && !desktopToc.querySelector('.custom-toc-list')) {
+        if (desktopToc && !desktopToc.querySelector('.toc-minimap')) {
           desktopToc.innerHTML = '';
-          desktopToc.appendChild(createList());
+
+          var flyout = document.createElement('div');
+          flyout.className = 'toc-flyout';
+
+          var title = document.createElement('div');
+          title.className = 'toc-flyout-title';
+          title.textContent = '// Table of Contents';
+
+          flyout.appendChild(title);
+          flyout.appendChild(createList());
+
+          desktopToc.appendChild(flyout);
+          desktopToc.appendChild(createMinimap());
         }
 
         if (mobileToc && !mobileToc.querySelector('.custom-toc-list')) {
