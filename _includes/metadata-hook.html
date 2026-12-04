@@ -211,8 +211,12 @@
     display: none !important;
   }
 
-  /* Expand main content & post cards to full width on pages without a TOC */
+  /* Desktop layout: full width on non-TOC pages, wider TOC column on post pages */
   @media (min-width: 1200px) {
+    #main-wrapper > .container {
+      max-width: 1420px !important;
+    }
+
     #panel-wrapper:not(:has(#toc-wrapper)) {
       display: none !important;
     }
@@ -221,6 +225,25 @@
       flex: 0 0 100% !important;
       max-width: 100% !important;
       width: 100% !important;
+    }
+
+    .row:has(#toc-wrapper) > main {
+      flex: 0 0 70% !important;
+      max-width: 70% !important;
+      width: 70% !important;
+    }
+
+    #panel-wrapper:has(#toc-wrapper) {
+      flex: 0 0 30% !important;
+      max-width: 30% !important;
+      width: 30% !important;
+      padding-left: 1rem !important;
+      padding-right: 0.5rem !important;
+    }
+
+    #toc-wrapper {
+      width: 100% !important;
+      max-width: 100% !important;
     }
   }
 
@@ -261,7 +284,7 @@
   /* Custom TOC styling */
   #toc .custom-toc-list {
     list-style: none !important;
-    padding-left: 1rem !important;
+    padding-left: 0.85rem !important;
     margin: 0 !important;
   }
 
@@ -315,24 +338,30 @@
     color: var(--text-muted-color, #6b7f75);
   }
 
-  /* Justify post body text for a uniform block look */
+  /* Justify post body text without hyphenating words */
   article .content p,
   article .content li {
     text-align: justify;
     text-justify: inter-word;
-    hyphens: auto;
+    -webkit-hyphens: none !important;
+    -ms-hyphens: none !important;
+    hyphens: none !important;
+    word-break: normal !important;
+    overflow-wrap: break-word;
   }
 
-  /* Keep code blocks and captions unaffected by justification */
+  /* Keep code blocks and captions left/center aligned without hyphens */
   article .content pre,
   article .content code {
     text-align: left;
-    hyphens: none;
+    -webkit-hyphens: none !important;
+    hyphens: none !important;
   }
 
   article .content .auto-img-caption {
     text-align: center;
-    hyphens: none;
+    -webkit-hyphens: none !important;
+    hyphens: none !important;
   }
 </style>
 
@@ -398,7 +427,7 @@
             var level = parseInt(h.tagName.substring(1), 10);
             var li = document.createElement('li');
             li.className = 'custom-toc-item';
-            li.style.paddingLeft = ((level - 1) * 14) + 'px';
+            li.style.paddingLeft = ((level - 1) * 10) + 'px';
 
             var a = document.createElement('a');
             a.href = '#' + h.id;
