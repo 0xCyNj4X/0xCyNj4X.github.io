@@ -231,6 +231,10 @@
   #topbar-wrapper {
     height: 3.1rem !important;
     min-height: 3.1rem !important;
+    z-index: 1030 !important;
+    transform: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
   }
 
   main,
@@ -416,7 +420,7 @@
     box-shadow: 0 0 12px var(--t-accent-glow) !important;
   }
 
-  /* Topbar alignment, upgraded terminal search bar, and Light/Dark toggle */
+  /* Topbar alignment and upgraded terminal search bar */
   #topbar {
     display: flex !important;
     align-items: center !important;
@@ -533,7 +537,7 @@
     padding: 0 0.25rem !important;
   }
 
-  /* Compact Light / Dark Theme Switch (top-right, next to search bar) */
+  /* Compact Light / Dark Theme Switch (horizontal in topbar on mobile, floating right-margin rail on desktop) */
   #custom-theme-switch {
     display: inline-flex !important;
     align-items: center;
@@ -544,7 +548,7 @@
     border: 1px solid var(--t-border);
     border-radius: 6px;
     flex-shrink: 0;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   #custom-theme-switch:hover {
@@ -582,6 +586,29 @@
     height: 14px;
     display: block;
     pointer-events: none;
+  }
+
+  /* Desktop: float theme switch in the right margin rail aligned with TOC minimap & back-to-top button */
+  @media (min-width: 850px) {
+    #custom-theme-switch {
+      position: fixed !important;
+      top: 0.55rem !important;
+      right: 13px !important;
+      z-index: 9999 !important;
+      flex-direction: column !important;
+      width: 38px !important;
+      height: auto !important;
+      padding: 3px !important;
+      gap: 3px !important;
+      border-radius: 8px !important;
+      box-shadow: var(--t-btt-shadow) !important;
+    }
+
+    #custom-theme-switch .term-theme-btn {
+      width: 30px !important;
+      height: 28px !important;
+      border-radius: 5px !important;
+    }
   }
 
   /* On mobile only, hide theme switch while search bar is actively expanded */
@@ -815,7 +842,7 @@
     }
   }
 
-  /* Back-to-top button: moved into right margin, green arrow, circular reading-progress ring */
+  /* Back-to-top button: centered in right margin rail, green arrow, circular reading-progress ring */
   #back-to-top {
     position: fixed !important;
     bottom: 1.5rem !important;
@@ -834,7 +861,7 @@
 
   @media (min-width: 850px) {
     #back-to-top {
-      right: 10px !important;
+      right: 11px !important;
     }
   }
 
@@ -907,7 +934,7 @@
       flex-direction: column;
       align-items: flex-end;
       gap: 10px;
-      padding: 20px 10px 20px 24px;
+      padding: 20px 14px 20px 24px;
       background: transparent;
       border: none;
       cursor: pointer;
