@@ -206,12 +206,12 @@
     border-color: #4ade80 !important;
   }
 
-  /* Hide Chirpy's right panel so main content uses all available horizontal width */
+  /* Hide Chirpy's right panel so main content uses full horizontal width */
   @media (min-width: 850px) {
     #main-wrapper > .container {
       max-width: 100% !important;
       padding-left: 2.25rem !important;
-      padding-right: 3.5rem !important;
+      padding-right: 3.75rem !important;
     }
 
     #panel-wrapper {
@@ -247,27 +247,27 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 8px;
-      padding: 14px 9px 14px 16px;
-      background: rgba(10, 13, 12, 0.65);
+      gap: 9px;
+      padding: 14px 9px 14px 14px;
+      background: rgba(14, 19, 17, 0.8);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(28, 41, 35, 0.9);
+      border: 1px solid #1c2923;
       border-radius: 6px;
       cursor: pointer;
       transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
     #custom-floating-toc:hover .toc-minimap {
-      border-color: rgba(74, 222, 128, 0.55);
-      background: rgba(14, 19, 17, 0.92);
+      border-color: rgba(74, 222, 128, 0.6);
+      background: rgba(14, 19, 17, 0.95);
     }
 
     .toc-minimap-bar {
       display: block;
-      height: 2.5px;
+      height: 3px;
       border-radius: 2px;
-      background-color: #4b5e55;
+      background-color: #5c7368;
       transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
     }
 
@@ -278,49 +278,44 @@
 
     .toc-minimap-bar.custom-toc-active {
       background-color: #4ade80;
-      box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
     }
 
-    /* Expanded state on hover: blurred floating overlay with single-line headings */
-    .toc-flyout {
+    /* Unclipped wrapper providing a seamless hover bridge to the flyout */
+    .toc-flyout-wrap {
       position: absolute;
       right: 100%;
       top: 50%;
       transform: translateY(-50%) translateX(8px);
-      padding: 1rem 1.4rem 1rem 1.2rem;
-      width: max-content;
-      max-width: calc(100vw - 320px);
-      max-height: 75vh;
-      overflow-y: auto;
-      overflow-x: auto;
-      background: rgba(10, 14, 12, 0.75);
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      border-radius: 6px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78), 0 0 24px rgba(74, 222, 128, 0.1);
+      padding-right: 12px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
     }
 
-    /* Invisible hover bridge between minimap bars and floating TOC */
-    .toc-flyout::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      right: -16px;
-      width: 16px;
-      height: 100%;
-    }
-
-    #custom-floating-toc:hover .toc-flyout,
-    .toc-flyout:hover {
+    #custom-floating-toc:hover .toc-flyout-wrap,
+    .toc-flyout-wrap:hover {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transform: translateY(-50%) translateX(-10px);
+      transform: translateY(-50%) translateX(0);
+    }
+
+    /* Expanded state on hover: blurred floating overlay with single-line headings */
+    .toc-flyout {
+      padding: 1rem 1.4rem 1rem 1.2rem;
+      width: max-content;
+      max-width: calc(100vw - 320px);
+      max-height: 75vh;
+      overflow-y: auto;
+      overflow-x: auto;
+      background: rgba(10, 14, 12, 0.78);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 6px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78), 0 0 24px rgba(74, 222, 128, 0.1);
     }
 
     .toc-flyout-title {
@@ -562,8 +557,7 @@
             bar.setAttribute('data-target', h.id);
             bar.setAttribute('title', h.textContent.trim());
 
-            // Longer bar for main headings, shorter bars for sub-headings
-            var barWidth = depth === 0 ? 28 : (depth === 1 ? 18 : 11);
+            var barWidth = depth === 0 ? 28 : (depth === 1 ? 18 : 12);
             bar.style.width = barWidth + 'px';
 
             map.appendChild(bar);
@@ -572,28 +566,30 @@
           return map;
         }
 
-        // Standalone floating TOC on document.body (immune to Chirpy's d-none and overflow clipping)
         if (!document.getElementById('custom-floating-toc')) {
           var container = document.createElement('div');
           container.id = 'custom-floating-toc';
+
+          var flyoutWrap = document.createElement('div');
+          flyoutWrap.className = 'toc-flyout-wrap';
 
           var flyout = document.createElement('div');
           flyout.className = 'toc-flyout';
 
           var title = document.createElement('div');
           title.className = 'toc-flyout-title';
-          title.textContent = '// Table of Contents';
+          title.textContent = '# Table of Contents';
 
           flyout.appendChild(title);
           flyout.appendChild(createList());
+          flyoutWrap.appendChild(flyout);
 
-          container.appendChild(flyout);
+          container.appendChild(flyoutWrap);
           container.appendChild(createMinimap());
 
           document.body.appendChild(container);
         }
 
-        // Also populate mobile popup TOC for narrow screens
         var mobileToc = document.querySelector('#toc-popup-content');
         if (mobileToc && !mobileToc.querySelector('.custom-toc-list')) {
           mobileToc.innerHTML = '';
@@ -606,7 +602,12 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', buildToc);
+    if (document.readyState !== 'loading') {
+      buildToc();
+    } else {
+      document.addEventListener('DOMContentLoaded', buildToc);
+    }
+
     window.addEventListener('load', function () {
       buildToc();
       setTimeout(buildToc, 400);
