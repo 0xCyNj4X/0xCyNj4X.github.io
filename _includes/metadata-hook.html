@@ -79,6 +79,17 @@
     display: none !important;
   }
 
+  /* Auto-generated image caption styling */
+  .custom-img-caption {
+    display: block;
+    text-align: center;
+    font-style: normal;
+    font-size: 85%;
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+    color: var(--text-muted-color, #868686);
+  }
+
   /* Clean up custom TOC styling and add space from the vertical line */
   #toc .custom-toc-list {
     list-style: none !important;
@@ -124,6 +135,28 @@
 <script>
   (function () {
     var headings = [];
+
+    // Automatically render alt text as a centered caption for in-post images
+    function buildImageCaptions() {
+      var images = document.querySelectorAll('article .content img');
+      images.forEach(function (img) {
+        var altText = (img.getAttribute('alt') || '').trim();
+        if (!altText) return;
+
+        var container = img.closest('a.img-link') || img;
+        var next = container.nextElementSibling;
+
+        // Skip if a Chirpy <em> caption or our custom caption already exists
+        if (next && (next.tagName === 'EM' || next.classList.contains('custom-img-caption'))) {
+          return;
+        }
+
+        var caption = document.createElement('span');
+        caption.className = 'custom-img-caption';
+        caption.textContent = altText;
+        container.insertAdjacentElement('afterend', caption);
+      });
+    }
 
     function renameTocTitle() {
       var targets = document.querySelectorAll('#toc-wrapper h2, #toc-wrapper .panel-heading, #toc-bar .label, #toc-popup-header .label');
@@ -213,6 +246,7 @@
     }
 
     window.addEventListener('load', function () {
+      buildImageCaptions();
       buildToc();
       setTimeout(buildToc, 500);
       setTimeout(buildToc, 1200);
