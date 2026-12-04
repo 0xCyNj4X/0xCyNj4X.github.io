@@ -88,13 +88,13 @@
 </style>
 
 <script>
-  window.addEventListener('load', function () {
+  (function () {
     var headings = [];
 
-    // Rename "Contents" to "Table of Contents" on desktop and mobile
     function renameTocTitle() {
-      document.querySelectorAll('#toc-wrapper .panel-heading, #toc-bar .label, #toc-popup-header .label').forEach(function (el) {
-        if (el.textContent.trim() === 'Contents') {
+      var targets = document.querySelectorAll('#toc-wrapper h2, #toc-wrapper .panel-heading, #toc-bar .label, #toc-popup-header .label');
+      targets.forEach(function (el) {
+        if (el.textContent.trim().toLowerCase() === 'contents') {
           el.textContent = 'Table of Contents';
         }
       });
@@ -165,12 +165,12 @@
       var desktopToc = document.querySelector('#toc');
       var mobileToc = document.querySelector('#toc-popup-content');
 
-      if (desktopToc) {
+      if (desktopToc && !desktopToc.querySelector('.custom-toc-list')) {
         desktopToc.innerHTML = '';
         desktopToc.appendChild(createList());
       }
 
-      if (mobileToc) {
+      if (mobileToc && !mobileToc.querySelector('.custom-toc-list')) {
         mobileToc.innerHTML = '';
         mobileToc.appendChild(createList());
       }
@@ -178,7 +178,12 @@
       updateActiveHeading();
     }
 
-    setTimeout(buildToc, 300);
+    window.addEventListener('load', function () {
+      buildToc();
+      setTimeout(buildToc, 500);
+      setTimeout(buildToc, 1200);
+    });
+
     window.addEventListener('scroll', updateActiveHeading, { passive: true });
 
     document.addEventListener('click', function (e) {
@@ -186,5 +191,5 @@
         setTimeout(buildToc, 50);
       }
     });
-  });
+  })();
 </script>
