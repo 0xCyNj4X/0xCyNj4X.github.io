@@ -44,12 +44,49 @@
     content: none !important;
     display: none !important;
   }
+
+  /* Clean up custom TOC styling (removes dots and overlapping bar) */
+  #toc .toc-list,
+  #toc-popup-content .toc-list {
+    list-style: none !important;
+    padding-left: 0 !important;
+    margin: 0 !important;
+  }
+
+  #toc .toc-list-item,
+  #toc-popup-content .toc-list-item {
+    list-style: none !important;
+    margin: 0.35rem 0;
+  }
+
+  #toc .toc-link::before,
+  #toc-popup-content .toc-link::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  #toc .toc-link,
+  #toc-popup-content .toc-link {
+    display: block;
+    font-weight: 400;
+    line-height: 1.4;
+    text-decoration: none;
+  }
 </style>
 
 <script>
   window.addEventListener('load', function () {
     function buildToc() {
-      var headings = document.querySelectorAll('.content h1, .content h2, .content h3, .content h4, .content h5, .content h6');
+      var selector = [
+        'article .content h1:not([data-toc-skip])',
+        'article .content h2:not([data-toc-skip])',
+        'article .content h3:not([data-toc-skip])',
+        'article .content h4:not([data-toc-skip])',
+        'article .content h5:not([data-toc-skip])',
+        'article .content h6:not([data-toc-skip])'
+      ].join(', ');
+
+      var headings = document.querySelectorAll(selector);
       if (!headings.length) return;
 
       function createList() {
@@ -64,11 +101,11 @@
           var level = parseInt(h.tagName.substring(1), 10);
           var li = document.createElement('li');
           li.className = 'toc-list-item';
-          li.style.paddingLeft = ((level - 1) * 12) + 'px';
+          li.style.paddingLeft = ((level - 1) * 14) + 'px';
 
           var a = document.createElement('a');
           a.href = '#' + h.id;
-          a.className = 'toc-link node-name--' + h.tagName;
+          a.className = 'toc-link';
           a.textContent = h.textContent.trim();
 
           li.appendChild(a);
