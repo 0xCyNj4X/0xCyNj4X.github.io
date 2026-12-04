@@ -26,6 +26,38 @@
     --heading-color: #4ade80 !important;
   }
 
+  /* Custom terminal green scrollbar (Chromium, Edge, Vivaldi, Safari) */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0a0d0c;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(74, 222, 128, 0.35);
+    border-radius: 999px;
+    border: 2px solid #0a0d0c;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #4ade80;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: #0a0d0c;
+  }
+
+  /* Custom terminal green scrollbar fallback (Firefox) */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(74, 222, 128, 0.45) #0a0d0c;
+    }
+  }
+
   /* Apply monospace everywhere for true terminal output feel */
   html, body,
   h1, h2, h3, h4, h5, h6,
@@ -44,6 +76,29 @@
   #sidebar {
     background-color: #060807 !important;
     border-right: 1px solid #1c2923 !important;
+  }
+
+  /* Trim excess vertical whitespace at the top of pages and posts */
+  #topbar-wrapper {
+    height: 2.75rem !important;
+    min-height: 2.75rem !important;
+  }
+
+  main,
+  main > article,
+  article.px-1 {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  article header h1,
+  h1.dynamic-title {
+    margin-top: 0.6rem !important;
+    padding-top: 0 !important;
+  }
+
+  #post-list {
+    margin-top: 0.75rem !important;
   }
 
   /* Terminal prompt breadcrumb (strip Chirpy's injected '>' arrows) */
@@ -206,23 +261,115 @@
     border-color: #4ade80 !important;
   }
 
-  /* Hide Chirpy's right panel so main content uses full horizontal width */
+  /* Desktop layout: equal left/right margins + full-width main & bottom tail sections */
   @media (min-width: 850px) {
     #main-wrapper > .container {
       max-width: 100% !important;
-      padding-left: 2.25rem !important;
-      padding-right: 3.5rem !important;
+      padding-left: 4rem !important;
+      padding-right: 4rem !important;
+    }
+
+    #topbar-wrapper,
+    #topbar {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    #main-wrapper > .container > .row {
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      --bs-gutter-x: 0 !important;
     }
 
     #panel-wrapper {
       display: none !important;
     }
 
-    .row > main {
+    #main-wrapper > .container > .row > main,
+    #main-wrapper > .container > .row > #tail-wrapper,
+    #tail-wrapper {
       flex: 0 0 100% !important;
       max-width: 100% !important;
       width: 100% !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
     }
+
+    article.px-1,
+    #tail-wrapper > footer {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+  }
+
+  /* Back-to-top button: moved into right margin, green arrow, circular reading-progress ring */
+  #back-to-top {
+    position: fixed !important;
+    bottom: 1.5rem !important;
+    right: 0.75rem !important;
+    width: 42px !important;
+    height: 42px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background-color: #0e1311 !important;
+    border: none !important;
+    color: #4ade80 !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65) !important;
+    z-index: 9998 !important;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease !important;
+  }
+
+  @media (min-width: 850px) {
+    #back-to-top {
+      right: 10px !important;
+    }
+  }
+
+  #back-to-top:hover {
+    background-color: #131d18 !important;
+    box-shadow: 0 0 16px rgba(74, 222, 128, 0.28) !important;
+    transform: translateY(-2px);
+  }
+
+  #back-to-top i,
+  #back-to-top svg:not(.btt-progress-ring) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #4ade80 !important;
+    font-size: 1rem;
+    line-height: 1;
+    pointer-events: none;
+    transition: color 0.2s ease;
+  }
+
+  #back-to-top:hover i {
+    color: #86efac !important;
+  }
+
+  #back-to-top .btt-progress-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+
+  #back-to-top .btt-progress-track {
+    fill: none;
+    stroke: #1c2923;
+    stroke-width: 2.5;
+  }
+
+  #back-to-top .btt-progress-bar {
+    fill: none;
+    stroke: #4ade80;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 3px rgba(74, 222, 128, 0.55));
+    transition: stroke-dashoffset 0.08s linear;
   }
 
   /* Standalone Floating Minimap & Hover TOC (Desktop/Tablet) */
@@ -890,6 +1037,69 @@
         setTimeout(buildToc, 50);
       }
     });
+  })();
+</script>
+
+<script>
+  (function () {
+    var progressBar = null;
+    var circumference = 2 * Math.PI * 20;
+
+    function updateBackToTopProgress() {
+      if (!progressBar) return;
+      var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      var ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      progressBar.style.strokeDashoffset = (circumference * (1 - ratio)).toFixed(2);
+    }
+
+    function initBackToTopProgress() {
+      try {
+        var btn = document.getElementById('back-to-top');
+        if (!btn) return;
+
+        if (!btn.querySelector('.btt-progress-ring')) {
+          var svgNS = 'http://www.w3.org/2000/svg';
+          var svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('class', 'btt-progress-ring');
+          svg.setAttribute('viewBox', '0 0 44 44');
+          svg.setAttribute('aria-hidden', 'true');
+
+          var track = document.createElementNS(svgNS, 'circle');
+          track.setAttribute('class', 'btt-progress-track');
+          track.setAttribute('cx', '22');
+          track.setAttribute('cy', '22');
+          track.setAttribute('r', '20');
+
+          var bar = document.createElementNS(svgNS, 'circle');
+          bar.setAttribute('class', 'btt-progress-bar');
+          bar.setAttribute('cx', '22');
+          bar.setAttribute('cy', '22');
+          bar.setAttribute('r', '20');
+          bar.style.strokeDasharray = circumference.toFixed(2);
+          bar.style.strokeDashoffset = circumference.toFixed(2);
+
+          svg.appendChild(track);
+          svg.appendChild(bar);
+          btn.appendChild(svg);
+          progressBar = bar;
+        } else {
+          progressBar = btn.querySelector('.btt-progress-bar');
+        }
+
+        updateBackToTopProgress();
+      } catch (e) {
+        console.error('Back-to-top progress error:', e);
+      }
+    }
+
+    if (document.readyState !== 'loading') {
+      initBackToTopProgress();
+    } else {
+      document.addEventListener('DOMContentLoaded', initBackToTopProgress);
+    }
+    window.addEventListener('load', initBackToTopProgress);
+    window.addEventListener('scroll', updateBackToTopProgress, { passive: true });
+    window.addEventListener('resize', updateBackToTopProgress, { passive: true });
   })();
 </script>
 
