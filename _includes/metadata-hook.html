@@ -15,11 +15,32 @@
     font-family: 'Lexend', sans-serif !important;
   }
 
+  /* Hide license notice and share buttons at the bottom of posts */
   .post-tail-wrapper .post-tail-bottom.d-flex {
     display: none !important;
   }
 
+  /* Hide Recently Updated and Trending Tags in the right sidebar */
   #panel-wrapper .access {
+    display: none !important;
+  }
+
+  /* Align Posted (left) and Updated (right) on post pages */
+  article header .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  /* Keep the preview image and author/read-time row full width */
+  article header .post-meta > div {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  /* Remove the bullet dot between Posted and Updated */
+  article header .post-meta > span + span::before {
+    content: none !important;
     display: none !important;
   }
 </style>
