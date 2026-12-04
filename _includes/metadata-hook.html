@@ -437,7 +437,7 @@
   }
 
   .term-spoiler-inline .term-spoiler-text {
-    opacity: 0;
+    opacity: 0 !important;
     user-select: none;
     pointer-events: none;
     transition: opacity 0.2s ease;
@@ -450,7 +450,7 @@
   }
 
   .term-spoiler-inline.is-revealed .term-spoiler-text {
-    opacity: 1;
+    opacity: 1 !important;
     user-select: auto;
     pointer-events: auto;
   }
@@ -872,8 +872,8 @@
       return clone.textContent || '';
     }
 
-    function countPipes(text) {
-      var m = text.match(/\|\|/g);
+    function countMarkers(text) {
+      var m = text.match(/%%/g);
       return m ? m.length : 0;
     }
 
@@ -891,14 +891,14 @@
       return list;
     }
 
-    function stripEdgePipes(el, fromEnd) {
+    function stripEdgeMarkers(el, fromEnd) {
       var nodes = getTextNodes(el);
       if (!nodes.length) return;
       var target = fromEnd ? nodes[nodes.length - 1] : nodes[0];
       if (fromEnd) {
-        target.nodeValue = target.nodeValue.replace(/\s?\|\|\s*$/, '');
+        target.nodeValue = target.nodeValue.replace(/\s?%%\s*$/, '');
       } else {
-        target.nodeValue = target.nodeValue.replace(/^\s*\|\|\s?/, '');
+        target.nodeValue = target.nodeValue.replace(/^\s*%%\s?/, '');
       }
     }
 
@@ -912,17 +912,17 @@
         if (!content || content.getAttribute('data-spoilers-ready')) return;
         content.setAttribute('data-spoilers-ready', '1');
 
-        /* Pass 1: Multi-paragraph / block spoilers delimited by || ... || */
+        /* Pass 1: Multi-paragraph / block spoilers delimited by %% ... %% */
         var children = Array.prototype.slice.call(content.children);
         for (var i = 0; i < children.length; i++) {
           var startEl = children[i];
           if (startEl.tagName !== 'P') continue;
           var startTxt = getNonCodeText(startEl).trim();
-          if (startTxt.indexOf('||') === 0 && countPipes(startTxt) % 2 === 1) {
+          if (startTxt.indexOf('%%') === 0 && countMarkers(startTxt) % 2 === 1) {
             var endIdx = -1;
             for (var j = i + 1; j < children.length; j++) {
               var endTxt = getNonCodeText(children[j]).trim();
-              if (endTxt.slice(-2) === '||' && countPipes(endTxt) % 2 === 1) {
+              if (endTxt.slice(-2) === '%%' && countMarkers(endTxt) % 2 === 1) {
                 endIdx = j;
                 break;
               }
@@ -955,8 +955,8 @@
 
               for (var k = i; k <= endIdx; k++) {
                 var item = children[k];
-                if (k === i) stripEdgePipes(item, false);
-                if (k === endIdx) stripEdgePipes(item, true);
+                if (k === i) stripEdgeMarkers(item, false);
+                if (k === endIdx) stripEdgeMarkers(item, true);
                 if (isVisuallyEmpty(item)) {
                   item.remove();
                 } else {
@@ -973,7 +973,7 @@
         var targets = content.querySelectorAll('p, li, td, th');
         targets.forEach(function (el) {
           if (!el.isConnected) return;
-          if (getNonCodeText(el).indexOf('||') === -1) return;
+          if (getNonCodeText(el).indexOf('%%') === -1) return;
 
           var saved = [];
           var tmp = el.cloneNode(true);
@@ -984,9 +984,9 @@
           });
 
           var html = tmp.innerHTML;
-          if (html.indexOf('||') === -1) return;
+          if (html.indexOf('%%') === -1) return;
 
-          var replaced = html.replace(/\|\|([\s\S]+?)\|\|/g, function (_, innerHtml) {
+          var replaced = html.replace(/%%([\s\S]+?)%%/g, function (_, innerHtml) {
             return '<span class="term-spoiler term-spoiler-inline" tabindex="0" role="button" aria-label="Reveal spoiler"><span class="term-spoiler-text">' + innerHtml + '</span></span>';
           });
 
