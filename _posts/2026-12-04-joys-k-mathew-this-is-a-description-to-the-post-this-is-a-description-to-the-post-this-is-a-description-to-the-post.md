@@ -16,8 +16,6 @@ description: >-
   description to the post This is a description to the post This is a
   description to the post  This is a description to the post Thank you. This is
   a description to the post
-image:
-  path: /assets/img/posts/task11.jpeg
 pin: true
 math: true
 mermaid: true
@@ -116,7 +114,7 @@ Why do Americans have so many different types of towels? We have beach towels, h
 
 > Hello World to You all
 
-**Don't forget that gifts** often come with costs that go beyond their purchase price. When you purchase a child the latest smartphone, you're also *committing to a monthly phone bill*. When you purchase the latest gaming system, you're likely not going to be ~~satisfied with the games~~ that come with it for long and ++want to purchase++ new titles to play. When you buy gifts it's important to remember that some come with additional costs down the road that can be much more expensive than the initial gift itself.
+**Don't forget that gifts** often come with costs that go beyond their purchase price. When you purchase a child the [latest smartphone](https://app.pagescms.org/github/0xCyNj4X/0xcynj4x.github.io/main/collection/write-ups/entry/_posts/2026-12-04-joys-k-mathew-this-is-a-description-to-the-post-this-is-a-description-to-the-post-this-is-a-description-to-the-post.md), you're also *committing to a monthly phone bill*. When you purchase the latest gaming system, you're likely not going to be ~~satisfied with the games~~ that come with it for long and ++want to purchase++ new titles to play. When you buy gifts it's important to remember that some come with additional costs down the road that can be much more expensive than the initial gift itself.
 
 They needed to find a place to eat. The kids were beginning to get grumpy in the back seat and if they didn't find them food soon, it was just a matter of time before they were faced with a complete meltdown. Even knowing this, the solution wasn't easy. Everyone in the car had a different opinion on where the best place to eat would be with nobody agreeing with the suggestions of the others. It seemed to be an impossible no-win situation where not everyone would be happy no matter where they decided to eat which in itself would lead to a meltdown. Yet a decision needed to be made and it needed to be made quickly.
 
