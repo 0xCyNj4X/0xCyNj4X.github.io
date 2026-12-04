@@ -1,6 +1,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lexend:wght@300..800&display=swap" rel="stylesheet">
 
 <style>
   /* Terminal green accent theme (replaces Chirpy's default blue) */
@@ -22,6 +22,47 @@
   #sidebar,
   #main {
     font-family: 'Lexend', sans-serif !important;
+  }
+
+  /* Page title and all headings in terminal green */
+  article header h1,
+  h1.dynamic-title,
+  article .content h1,
+  article .content h2,
+  article .content h3,
+  article .content h4,
+  article .content h5,
+  article .content h6,
+  #related-posts h3 {
+    color: #4ade80 !important;
+  }
+
+  /* Posted date, Updated date, and Read time values in terminal green */
+  article header .post-meta time,
+  article header .post-meta .readtime em {
+    color: #4ade80 !important;
+  }
+
+  /* Terminal prompt breadcrumb styling */
+  #breadcrumb,
+  #breadcrumb * {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.9rem;
+  }
+
+  #breadcrumb .term-prompt-user {
+    color: #4ade80 !important;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  #breadcrumb .term-prompt-sep,
+  #breadcrumb .term-prompt-tilde {
+    color: var(--text-muted-color, #868686) !important;
+  }
+
+  #breadcrumb .term-prompt-cmd {
+    color: #e5e7eb !important;
   }
 
   /* Ensure links, breadcrumbs, and category links use terminal green */
@@ -301,5 +342,41 @@
 
     document.addEventListener('DOMContentLoaded', renderAltCaptions);
     window.addEventListener('load', renderAltCaptions);
+  })();
+</script>
+
+<script>
+  (function () {
+    function renderTerminalPrompt() {
+      try {
+        var breadcrumb = document.querySelector('#breadcrumb');
+        if (!breadcrumb) return;
+
+        var path = window.location.pathname.replace(/\/+$/, '');
+        var segments = path.split('/').filter(Boolean);
+        var isPost = !!document.querySelector('article header .post-meta');
+        var cmd = 'ls ~/write-ups/';
+
+        if (isPost && segments.length) {
+          var slug = decodeURIComponent(segments[segments.length - 1]);
+          cmd = 'cat ~/write-ups/' + slug + '.md';
+        } else if (segments.length) {
+          var section = decodeURIComponent(segments[segments.length - 1]);
+          cmd = 'cd ~/' + section;
+        }
+
+        breadcrumb.innerHTML =
+          '<a href="/" class="term-prompt-user">0xCyNj4X@SOC</a>' +
+          '<span class="term-prompt-sep">: </span>' +
+          '<span class="term-prompt-tilde">~$ </span>' +
+          '<span class="term-prompt-cmd"></span>';
+
+        breadcrumb.querySelector('.term-prompt-cmd').textContent = cmd;
+      } catch (e) {
+        console.error('Terminal prompt error:', e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderTerminalPrompt);
   })();
 </script>
