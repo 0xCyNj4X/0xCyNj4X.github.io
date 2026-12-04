@@ -46,8 +46,22 @@
 </style>
 
 <script>
+  // Change "Post" to "Write-Ups" in the mobile top bar
+  document.addEventListener('DOMContentLoaded', function () {
+    var topbarTitle = document.querySelector('#topbar-title');
+    if (topbarTitle && topbarTitle.textContent.trim() === 'Post') {
+      topbarTitle.textContent = 'Write-Ups';
+    }
+  });
+
+  // Generate TOC for H1/H2 and sync it to the mobile Contents popup
   window.addEventListener('load', function () {
-    if (typeof tocbot !== 'undefined' && document.querySelector('#toc')) {
+    if (typeof tocbot === 'undefined') return;
+
+    var desktopToc = document.querySelector('#toc');
+    var mobileToc = document.querySelector('#toc-popup-content');
+
+    if (desktopToc) {
       tocbot.refresh({
         tocSelector: '#toc',
         contentSelector: '.content',
@@ -57,5 +71,19 @@
         scrollSmooth: false
       });
     }
+
+    function syncMobileToc() {
+      if (desktopToc && mobileToc && desktopToc.innerHTML.trim() !== '') {
+        mobileToc.innerHTML = desktopToc.innerHTML;
+      }
+    }
+
+    syncMobileToc();
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('#toc-solo-trigger, #toc-bar')) {
+        setTimeout(syncMobileToc, 50);
+      }
+    });
   });
 </script>
