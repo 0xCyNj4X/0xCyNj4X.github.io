@@ -1,50 +1,3 @@
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&display=swap" rel="stylesheet">
-
-<style>
-  :root {
-    --bs-body-font-family: 'Lexend', sans-serif;
-  }
-
-  body,
-  h1, h2, h3, h4, h5, h6,
-  .post-content,
-  #sidebar,
-  #main {
-    font-family: 'Lexend', sans-serif !important;
-  }
-
-  /* Hide license notice and share buttons at the bottom of posts */
-  .post-tail-wrapper .post-tail-bottom.d-flex {
-    display: none !important;
-  }
-
-  /* Hide Recently Updated and Trending Tags in the right sidebar */
-  #panel-wrapper .access {
-    display: none !important;
-  }
-
-  /* Align Posted (left) and Updated (right) on post pages */
-  article header .post-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-
-  /* Keep the preview image and author/read-time row full width */
-  article header .post-meta > div {
-    flex: 0 0 100%;
-    width: 100%;
-  }
-
-  /* Remove the bullet dot between Posted and Updated */
-  article header .post-meta > span + span::before {
-    content: none !important;
-    display: none !important;
-  }
-</style>
-
 <script>
   // Change "Post" to "Write-Ups" in the mobile top bar
   document.addEventListener('DOMContentLoaded', function () {
@@ -54,36 +7,47 @@
     }
   });
 
-  // Generate TOC for H1/H2 and sync it to the mobile Contents popup
+  // Rebuild TOC for all heading levels (H1-H6) and sync to mobile popup
   window.addEventListener('load', function () {
-    if (typeof tocbot === 'undefined') return;
+    setTimeout(function () {
+      if (typeof tocbot === 'undefined') return;
 
-    var desktopToc = document.querySelector('#toc');
-    var mobileToc = document.querySelector('#toc-popup-content');
+      var desktopToc = document.querySelector('#toc');
+      var mobileToc = document.querySelector('#toc-popup-content');
 
-    if (desktopToc) {
-      tocbot.refresh({
-        tocSelector: '#toc',
-        contentSelector: '.content',
-        ignoreSelector: '[data-toc-skip]',
-        headingSelector: 'h1, h2',
-        orderedList: false,
-        scrollSmooth: false
+      // Ensure every heading inside the post body has an ID for Tocbot
+      document.querySelectorAll('.content h1, .content h2, .content h3, .content h4, .content h5, .content h6').forEach(function (h, i) {
+        if (!h.id) {
+          h.id = 'heading-' + i;
+        }
       });
-    }
 
-    function syncMobileToc() {
-      if (desktopToc && mobileToc && desktopToc.innerHTML.trim() !== '') {
-        mobileToc.innerHTML = desktopToc.innerHTML;
+      if (desktopToc) {
+        tocbot.destroy();
+        tocbot.init({
+          tocSelector: '#toc',
+          contentSelector: '.content',
+          ignoreSelector: '[data-toc-skip]',
+          headingSelector: 'h1, h2, h3, h4, h5, h6',
+          orderedList: false,
+          scrollSmooth: false,
+          collapseDepth: 6
+        });
       }
-    }
 
-    syncMobileToc();
-
-    document.addEventListener('click', function (e) {
-      if (e.target.closest('#toc-solo-trigger, #toc-bar')) {
-        setTimeout(syncMobileToc, 50);
+      function syncMobileToc() {
+        if (desktopToc && mobileToc && desktopToc.innerHTML.trim() !== '') {
+          mobileToc.innerHTML = desktopToc.innerHTML;
+        }
       }
-    });
+
+      syncMobileToc();
+
+      document.addEventListener('click', function (e) {
+        if (e.target.closest('#toc-solo-trigger, #toc-bar')) {
+          setTimeout(syncMobileToc, 50);
+        }
+      });
+    }, 200);
   });
 </script>
