@@ -120,6 +120,16 @@
   article .content h2::before { content: "## "; opacity: 0.55; }
   article .content h3::before { content: "### "; opacity: 0.55; }
 
+  /* Hide Chirpy's trailing '#' anchor link on headings */
+  article .content h1 .anchor,
+  article .content h2 .anchor,
+  article .content h3 .anchor,
+  article .content h4 .anchor,
+  article .content h5 .anchor,
+  article .content h6 .anchor {
+    display: none !important;
+  }
+
   /* Posted date, Updated date, and Read time values in terminal green */
   article header .post-meta time,
   article header .post-meta .readtime em {
