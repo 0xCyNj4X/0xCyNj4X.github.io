@@ -1,53 +1,103 @@
-<script>
-  // Change "Post" to "Write-Ups" in the mobile top bar
-  document.addEventListener('DOMContentLoaded', function () {
-    var topbarTitle = document.querySelector('#topbar-title');
-    if (topbarTitle && topbarTitle.textContent.trim() === 'Post') {
-      topbarTitle.textContent = 'Write-Ups';
-    }
-  });
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&display=swap" rel="stylesheet">
 
-  // Rebuild TOC for all heading levels (H1-H6) and sync to mobile popup
+<style>
+  :root {
+    --bs-body-font-family: 'Lexend', sans-serif;
+  }
+
+  html, body,
+  h1, h2, h3, h4, h5, h6,
+  p, li, a,
+  .post-content,
+  #sidebar,
+  #main {
+    font-family: 'Lexend', sans-serif !important;
+  }
+
+  /* Hide license notice and share buttons at the bottom of posts */
+  .post-tail-wrapper .post-tail-bottom.d-flex {
+    display: none !important;
+  }
+
+  /* Hide Recently Updated and Trending Tags in the right sidebar */
+  #panel-wrapper .access {
+    display: none !important;
+  }
+
+  /* Align Posted (left) and Updated (right) on post pages */
+  article header .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  /* Keep the preview image and author/read-time row full width */
+  article header .post-meta > div {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  /* Remove the bullet dot between Posted and Updated */
+  article header .post-meta > span + span::before {
+    content: none !important;
+    display: none !important;
+  }
+</style>
+
+<script>
   window.addEventListener('load', function () {
-    setTimeout(function () {
-      if (typeof tocbot === 'undefined') return;
+    function buildToc() {
+      var headings = document.querySelectorAll('.content h1, .content h2, .content h3, .content h4, .content h5, .content h6');
+      if (!headings.length) return;
+
+      function createList() {
+        var ol = document.createElement('ol');
+        ol.className = 'toc-list';
+
+        headings.forEach(function (h, i) {
+          if (!h.id) {
+            h.id = 'heading-' + i;
+          }
+
+          var level = parseInt(h.tagName.substring(1), 10);
+          var li = document.createElement('li');
+          li.className = 'toc-list-item';
+          li.style.paddingLeft = ((level - 1) * 12) + 'px';
+
+          var a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.className = 'toc-link node-name--' + h.tagName;
+          a.textContent = h.textContent.trim();
+
+          li.appendChild(a);
+          ol.appendChild(li);
+        });
+
+        return ol;
+      }
 
       var desktopToc = document.querySelector('#toc');
       var mobileToc = document.querySelector('#toc-popup-content');
 
-      // Ensure every heading inside the post body has an ID for Tocbot
-      document.querySelectorAll('.content h1, .content h2, .content h3, .content h4, .content h5, .content h6').forEach(function (h, i) {
-        if (!h.id) {
-          h.id = 'heading-' + i;
-        }
-      });
-
       if (desktopToc) {
-        tocbot.destroy();
-        tocbot.init({
-          tocSelector: '#toc',
-          contentSelector: '.content',
-          ignoreSelector: '[data-toc-skip]',
-          headingSelector: 'h1, h2, h3, h4, h5, h6',
-          orderedList: false,
-          scrollSmooth: false,
-          collapseDepth: 6
-        });
+        desktopToc.innerHTML = '';
+        desktopToc.appendChild(createList());
       }
 
-      function syncMobileToc() {
-        if (desktopToc && mobileToc && desktopToc.innerHTML.trim() !== '') {
-          mobileToc.innerHTML = desktopToc.innerHTML;
-        }
+      if (mobileToc) {
+        mobileToc.innerHTML = '';
+        mobileToc.appendChild(createList());
       }
+    }
 
-      syncMobileToc();
+    setTimeout(buildToc, 300);
 
-      document.addEventListener('click', function (e) {
-        if (e.target.closest('#toc-solo-trigger, #toc-bar')) {
-          setTimeout(syncMobileToc, 50);
-        }
-      });
-    }, 200);
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('#toc-solo-trigger, #toc-bar')) {
+        setTimeout(buildToc, 50);
+      }
+    });
   });
 </script>
