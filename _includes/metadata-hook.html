@@ -1,27 +1,105 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lexend:wght@300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
 <style>
-  /* Terminal green accent theme (replaces Chirpy's default blue) */
+  /* Full Terminal Theme Variables */
   :root,
   [data-mode="dark"],
   [data-mode="light"] {
-    --bs-body-font-family: 'Lexend', sans-serif;
+    --bs-body-font-family: 'JetBrains Mono', monospace;
+    --main-bg: #0a0d0c !important;
+    --sidebar-bg: #060807 !important;
+    --topbar-bg: rgba(10, 13, 12, 0.92) !important;
+    --card-bg: #0e1311 !important;
+    --card-hovor-bg: #131b18 !important;
+    --sidebar-active-color: #4ade80 !important;
+    --sidebar-hover-bg: rgba(74, 222, 128, 0.08) !important;
+    --main-border-color: #1c2923 !important;
     --link-color: #4ade80 !important;
     --link-underline-color: rgba(74, 222, 128, 0.45) !important;
     --bs-link-color: #4ade80 !important;
     --bs-link-hover-color: #86efac !important;
     --toc-highlight: #4ade80 !important;
+    --text-color: #d1d5db !important;
+    --text-muted-color: #6b7f75 !important;
+    --heading-color: #4ade80 !important;
   }
 
+  /* Apply monospace everywhere for true terminal output feel */
   html, body,
   h1, h2, h3, h4, h5, h6,
-  p, li, a,
+  p, li, a, span, div, input, button,
   .post-content,
   #sidebar,
   #main {
-    font-family: 'Lexend', sans-serif !important;
+    font-family: 'JetBrains Mono', monospace !important;
+  }
+
+  body {
+    background-color: #0a0d0c !important;
+    color: #d1d5db !important;
+  }
+
+  #sidebar {
+    background-color: #060807 !important;
+    border-right: 1px solid #1c2923 !important;
+  }
+
+  /* Terminal prompt breadcrumb (strip Chirpy's injected '>' arrows) */
+  #breadcrumb span::after,
+  #breadcrumb span::before,
+  #breadcrumb a::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  #breadcrumb {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #breadcrumb .term-prompt-user {
+    color: #4ade80 !important;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  #breadcrumb .term-prompt-sep {
+    color: #9ca3af !important;
+  }
+
+  #breadcrumb .term-prompt-path {
+    color: #86efac !important;
+    font-weight: 600;
+  }
+
+  #breadcrumb .term-prompt-dollar {
+    color: #9ca3af !important;
+    margin-right: 0.45rem;
+  }
+
+  #breadcrumb .term-prompt-cmd {
+    color: #f3f4f6 !important;
+  }
+
+  #breadcrumb .term-cursor {
+    display: inline-block;
+    width: 0.5rem;
+    height: 1.05em;
+    background-color: #4ade80;
+    margin-left: 0.25rem;
+    vertical-align: text-bottom;
+    animation: term-blink 1s step-end infinite;
+  }
+
+  @keyframes term-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
   }
 
   /* Page title and all headings in terminal green */
@@ -37,32 +115,42 @@
     color: #4ade80 !important;
   }
 
+  /* Markdown/terminal '#' prefixes on in-post headings */
+  article .content h1::before { content: "# "; opacity: 0.55; }
+  article .content h2::before { content: "## "; opacity: 0.55; }
+  article .content h3::before { content: "### "; opacity: 0.55; }
+
   /* Posted date, Updated date, and Read time values in terminal green */
   article header .post-meta time,
   article header .post-meta .readtime em {
     color: #4ade80 !important;
   }
 
-  /* Terminal prompt breadcrumb styling */
-  #breadcrumb,
-  #breadcrumb * {
-    font-family: 'JetBrains Mono', monospace !important;
-    font-size: 0.9rem;
+  /* Crisp terminal borders on cards, search bar, and navigation */
+  .card,
+  #post-list .card-wrapper {
+    background-color: #0e1311 !important;
+    border: 1px solid #1c2923 !important;
+    border-radius: 4px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
-  #breadcrumb .term-prompt-user {
-    color: #4ade80 !important;
-    font-weight: 600;
-    text-decoration: none;
+  #post-list .card-wrapper:hover,
+  #related-posts .card:hover {
+    border-color: #4ade80 !important;
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.12) !important;
   }
 
-  #breadcrumb .term-prompt-sep,
-  #breadcrumb .term-prompt-tilde {
-    color: var(--text-muted-color, #868686) !important;
+  #search-wrapper,
+  search {
+    border: 1px solid #1c2923 !important;
+    border-radius: 4px !important;
+    background-color: #0e1311 !important;
   }
 
-  #breadcrumb .term-prompt-cmd {
-    color: #e5e7eb !important;
+  #search-wrapper:focus-within,
+  search:focus-within {
+    border-color: #4ade80 !important;
   }
 
   /* Ensure links, breadcrumbs, and category links use terminal green */
@@ -96,6 +184,16 @@
   .post-navigation {
     border-top: none !important;
     margin-bottom: 2.5rem !important;
+  }
+
+  .post-navigation .btn {
+    border-color: #1c2923 !important;
+    border-radius: 4px !important;
+    background-color: #0e1311 !important;
+  }
+
+  .post-navigation .btn:hover {
+    border-color: #4ade80 !important;
   }
 
   /* Hide Recently Updated and Trending Tags in the right sidebar */
@@ -150,7 +248,7 @@
     display: none !important;
   }
 
-  /* Clean up custom TOC styling and add space from the vertical line */
+  /* Custom TOC styling */
   #toc .custom-toc-list {
     list-style: none !important;
     padding-left: 1rem !important;
@@ -172,8 +270,9 @@
   #toc .custom-toc-link,
   #toc-popup-content .custom-toc-link {
     display: block;
-    color: var(--text-muted-color, #868686) !important;
+    color: var(--text-muted-color, #6b7f75) !important;
     font-weight: 400 !important;
+    font-size: 0.85rem;
     line-height: 1.4;
     text-decoration: none;
     transition: color 0.15s ease;
@@ -184,21 +283,26 @@
     color: #ffffff !important;
   }
 
-  /* Active heading highlight */
+  /* Active heading highlight with terminal '>' pointer */
   #toc .custom-toc-link.custom-toc-active,
   #toc-popup-content .custom-toc-link.custom-toc-active {
     color: #4ade80 !important;
     font-weight: 600 !important;
   }
 
+  #toc .custom-toc-link.custom-toc-active::before,
+  #toc-popup-content .custom-toc-link.custom-toc-active::before {
+    content: "> ";
+  }
+
   /* Auto-generated caption from image alt text */
   .auto-img-caption {
     display: block;
     text-align: center;
-    font-size: 85%;
+    font-size: 82%;
     margin-top: 0.4rem;
     margin-bottom: 1.2rem;
-    color: var(--text-muted-color, #868686);
+    color: var(--text-muted-color, #6b7f75);
   }
 </style>
 
@@ -367,9 +471,11 @@
 
         breadcrumb.innerHTML =
           '<a href="/" class="term-prompt-user">0xCyNj4X@SOC</a>' +
-          '<span class="term-prompt-sep">: </span>' +
-          '<span class="term-prompt-tilde">~$ </span>' +
-          '<span class="term-prompt-cmd"></span>';
+          '<span class="term-prompt-sep">:</span>' +
+          '<span class="term-prompt-path">~</span>' +
+          '<span class="term-prompt-dollar">$</span>' +
+          '<span class="term-prompt-cmd"></span>' +
+          '<span class="term-cursor" aria-hidden="true"></span>';
 
         breadcrumb.querySelector('.term-prompt-cmd').textContent = cmd;
       } catch (e) {
