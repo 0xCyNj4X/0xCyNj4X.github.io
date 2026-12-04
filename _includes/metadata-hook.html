@@ -3,8 +3,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&display=swap" rel="stylesheet">
 
 <style>
-  :root {
+  /* Terminal green accent theme (replaces Chirpy's default blue) */
+  :root,
+  [data-mode="dark"],
+  [data-mode="light"] {
     --bs-body-font-family: 'Lexend', sans-serif;
+    --link-color: #4ade80 !important;
+    --link-underline-color: rgba(74, 222, 128, 0.45) !important;
+    --bs-link-color: #4ade80 !important;
+    --bs-link-hover-color: #86efac !important;
+    --toc-highlight: #4ade80 !important;
   }
 
   html, body,
@@ -16,9 +24,35 @@
     font-family: 'Lexend', sans-serif !important;
   }
 
+  /* Ensure links, breadcrumbs, and category links use terminal green */
+  a:hover,
+  #breadcrumb a,
+  .post-meta a,
+  .content a,
+  .post-tail-wrapper .post-meta a {
+    color: #4ade80 !important;
+  }
+
+  .post-meta a:hover,
+  .content a:hover,
+  #breadcrumb a:hover {
+    color: #86efac !important;
+    border-bottom-color: #4ade80 !important;
+  }
+
   /* Hide license notice and share buttons at the bottom of posts */
   .post-tail-wrapper .post-tail-bottom.d-flex {
     display: none !important;
+  }
+
+  /* Remove the horizontal line under the tags section */
+  .post-tail-wrapper,
+  .post-tail-wrapper .post-tags {
+    border-bottom: none !important;
+  }
+
+  .post-navigation {
+    border-top: none !important;
   }
 
   /* Hide Recently Updated and Trending Tags in the right sidebar */
@@ -79,7 +113,7 @@
     color: #ffffff !important;
   }
 
-  /* Active heading highlight (change #4ade80 to #ffffff for bright white) */
+  /* Active heading highlight */
   #toc .custom-toc-link.custom-toc-active,
   #toc-popup-content .custom-toc-link.custom-toc-active {
     color: #4ade80 !important;
