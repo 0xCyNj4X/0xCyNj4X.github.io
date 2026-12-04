@@ -54,8 +54,9 @@ content:
             options:
               media: images
           - name: alt
-            label: Alt Text
+            label: Caption (Alt Text)
             type: string
+            description: "Displayed as the caption below the header image"
       - name: pin
         label: Pin to Top
         type: boolean
