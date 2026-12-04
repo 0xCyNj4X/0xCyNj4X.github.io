@@ -119,6 +119,16 @@
     color: #4ade80 !important;
     font-weight: 600 !important;
   }
+
+  /* Auto-generated caption from image alt text */
+  .auto-img-caption {
+    display: block;
+    text-align: center;
+    font-size: 85%;
+    margin-top: 0.4rem;
+    margin-bottom: 1.2rem;
+    color: var(--text-muted-color, #868686);
+  }
 </style>
 
 <script>
@@ -230,5 +240,36 @@
         setTimeout(buildToc, 50);
       }
     });
+  })();
+</script>
+
+<script>
+  (function () {
+    function renderAltCaptions() {
+      try {
+        var imgs = document.querySelectorAll('article .content img[alt]');
+        imgs.forEach(function (img) {
+          var text = (img.getAttribute('alt') || '').trim();
+          if (!text || img.closest('header')) return;
+
+          var target = img.closest('a.popup, a.img-link') || img;
+          var next = target.nextElementSibling;
+
+          if (next && (next.tagName === 'EM' || next.classList.contains('auto-img-caption'))) {
+            return;
+          }
+
+          var caption = document.createElement('span');
+          caption.className = 'auto-img-caption';
+          caption.textContent = text;
+          target.insertAdjacentElement('afterend', caption);
+        });
+      } catch (e) {
+        console.error('Caption error:', e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAltCaptions);
+    window.addEventListener('load', renderAltCaptions);
   })();
 </script>
