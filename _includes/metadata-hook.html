@@ -211,7 +211,7 @@
     #main-wrapper > .container {
       max-width: 100% !important;
       padding-left: 2.25rem !important;
-      padding-right: 3.75rem !important;
+      padding-right: 3.5rem !important;
     }
 
     #panel-wrapper {
@@ -233,7 +233,7 @@
   @media (min-width: 850px) {
     #custom-floating-toc {
       position: fixed;
-      right: 12px;
+      right: 6px;
       top: 50%;
       transform: translateY(-50%);
       z-index: 9999;
@@ -242,56 +242,52 @@
       justify-content: flex-end;
     }
 
-    /* Collapsed state: horizontal lines representing headings & subheadings */
+    /* Borderless floating minimap lines with generous invisible hover hit area */
     .toc-minimap {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 9px;
-      padding: 14px 9px 14px 14px;
-      background: rgba(14, 19, 17, 0.8);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid #1c2923;
-      border-radius: 6px;
+      gap: 10px;
+      padding: 20px 10px 20px 24px;
+      background: transparent;
+      border: none;
       cursor: pointer;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    #custom-floating-toc:hover .toc-minimap {
-      border-color: rgba(74, 222, 128, 0.6);
-      background: rgba(14, 19, 17, 0.95);
     }
 
     .toc-minimap-bar {
       display: block;
-      height: 3px;
-      border-radius: 2px;
-      background-color: #5c7368;
-      transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+      height: 2.5px;
+      border-radius: 999px;
+      background-color: rgba(156, 175, 165, 0.38);
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, width 0.2s ease, opacity 0.2s ease;
+    }
+
+    #custom-floating-toc:hover .toc-minimap-bar {
+      background-color: rgba(156, 175, 165, 0.6);
     }
 
     .toc-minimap-bar:hover {
-      background-color: #86efac;
-      transform: scaleX(1.1);
+      background-color: #86efac !important;
     }
 
     .toc-minimap-bar.custom-toc-active {
-      background-color: #4ade80;
-      box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
+      background-color: #4ade80 !important;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.75);
     }
 
-    /* Unclipped wrapper providing a seamless hover bridge to the flyout */
+    /* Unclipped hover bridge wrapping the floating overlay */
     .toc-flyout-wrap {
       position: absolute;
       right: 100%;
       top: 50%;
-      transform: translateY(-50%) translateX(8px);
-      padding-right: 12px;
+      transform: translateY(-50%) translateX(10px) scale(0.98);
+      padding-right: 10px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+      transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0.22s ease;
     }
 
     #custom-floating-toc:hover .toc-flyout-wrap,
@@ -299,42 +295,130 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transform: translateY(-50%) translateX(0);
+      transform: translateY(-50%) translateX(0) scale(1);
     }
 
-    /* Expanded state on hover: blurred floating overlay with single-line headings */
+    /* High-contrast frosted glass terminal TOC card */
     .toc-flyout {
-      padding: 1rem 1.4rem 1rem 1.2rem;
+      min-width: 240px;
       width: max-content;
       max-width: calc(100vw - 320px);
-      max-height: 75vh;
-      overflow-y: auto;
-      overflow-x: auto;
-      background: rgba(10, 14, 12, 0.78);
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      border-radius: 6px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78), 0 0 24px rgba(74, 222, 128, 0.1);
+      overflow: hidden;
+      background: rgba(9, 13, 11, 0.88);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(74, 222, 128, 0.26);
+      border-radius: 10px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.82),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 0 28px rgba(74, 222, 128, 0.08);
+    }
+
+    .toc-flyout-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 0.7rem 0.95rem;
+      background: rgba(18, 27, 22, 0.72);
+      border-bottom: 1px solid rgba(74, 222, 128, 0.14);
+      white-space: nowrap;
+    }
+
+    .toc-flyout-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toc-flyout-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
+      flex-shrink: 0;
     }
 
     .toc-flyout-title {
-      color: #4ade80;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 0.65rem;
-      padding-bottom: 0.45rem;
-      border-bottom: 1px solid #1c2923;
-      white-space: nowrap;
+      color: #86efac;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .toc-flyout-count {
+      color: #6b7f75;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    .toc-flyout-body {
+      padding: 0.5rem;
+      max-height: 68vh;
+      overflow-y: auto;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(74, 222, 128, 0.3) transparent;
+    }
+
+    .toc-flyout-body::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    .toc-flyout-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .toc-flyout-body::-webkit-scrollbar-thumb {
+      background: rgba(74, 222, 128, 0.28);
+      border-radius: 999px;
+    }
+
+    .toc-flyout-body::-webkit-scrollbar-thumb:hover {
+      background: rgba(74, 222, 128, 0.55);
     }
 
     .toc-flyout .custom-toc-list {
       padding-left: 0 !important;
     }
 
+    .toc-flyout .custom-toc-item {
+      margin: 2px 0;
+    }
+
     .toc-flyout .custom-toc-link {
       white-space: nowrap !important;
-      font-size: 0.85rem !important;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.82rem !important;
+      color: #a3b3aa !important;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .toc-flyout .custom-toc-link:hover {
+      background-color: rgba(74, 222, 128, 0.08);
+      color: #f9fafb !important;
+    }
+
+    .toc-flyout .custom-toc-link.custom-toc-active {
+      background-color: rgba(74, 222, 128, 0.13);
+      color: #4ade80 !important;
+      font-weight: 600 !important;
+      box-shadow: inset 2.5px 0 0 #4ade80;
+    }
+
+    .toc-flyout .custom-toc-sub-prefix {
+      color: #4b5e55;
+      margin-right: 0.35rem;
+      user-select: none;
+    }
+
+    .toc-flyout .custom-toc-link.custom-toc-active .custom-toc-sub-prefix {
+      color: rgba(74, 222, 128, 0.7);
     }
   }
 
@@ -372,43 +456,42 @@
     display: none !important;
   }
 
-  /* Custom TOC list & link styling */
+  /* Shared TOC list styling (including mobile popup TOC) */
   .custom-toc-list {
     list-style: none !important;
     margin: 0 !important;
   }
 
   #toc-popup-content .custom-toc-list {
-    padding-left: 0.5rem !important;
+    padding-left: 0.35rem !important;
   }
 
   .custom-toc-item {
     list-style: none !important;
-    margin: 0.35rem 0;
+    margin: 0.25rem 0;
   }
 
   .custom-toc-link {
     display: block;
-    color: var(--text-muted-color, #6b7f75) !important;
+    color: #a3b3aa !important;
     font-weight: 400 !important;
     font-size: 0.85rem;
-    line-height: 1.4;
+    line-height: 1.45;
     text-decoration: none;
-    transition: color 0.15s ease;
+    padding: 0.3rem 0.55rem;
+    border-radius: 5px;
+    transition: color 0.15s ease, background-color 0.15s ease;
   }
 
   .custom-toc-link:hover {
     color: #ffffff !important;
   }
 
-  /* Active heading highlight with terminal '>' pointer */
-  .custom-toc-link.custom-toc-active {
+  #toc-popup-content .custom-toc-link.custom-toc-active {
     color: #4ade80 !important;
     font-weight: 600 !important;
-  }
-
-  .custom-toc-link.custom-toc-active::before {
-    content: "> ";
+    background-color: rgba(74, 222, 128, 0.12);
+    box-shadow: inset 2.5px 0 0 #4ade80;
   }
 
   /* Auto-generated caption from image alt text */
@@ -525,12 +608,20 @@
             var depth = Math.max(0, level - minLevel);
             var li = document.createElement('li');
             li.className = 'custom-toc-item';
-            li.style.paddingLeft = (depth * 14) + 'px';
 
             var a = document.createElement('a');
             a.href = '#' + h.id;
             a.className = 'custom-toc-link';
-            a.textContent = h.textContent.trim();
+            a.style.paddingLeft = (14 + depth * 16) + 'px';
+
+            if (depth > 0) {
+              var prefix = document.createElement('span');
+              prefix.className = 'custom-toc-sub-prefix';
+              prefix.textContent = '└';
+              a.appendChild(prefix);
+            }
+
+            a.appendChild(document.createTextNode(h.textContent.trim()));
 
             li.appendChild(a);
             ol.appendChild(li);
@@ -557,7 +648,7 @@
             bar.setAttribute('data-target', h.id);
             bar.setAttribute('title', h.textContent.trim());
 
-            var barWidth = depth === 0 ? 28 : (depth === 1 ? 18 : 12);
+            var barWidth = depth === 0 ? 24 : (depth === 1 ? 15 : 9);
             bar.style.width = barWidth + 'px';
 
             map.appendChild(bar);
@@ -576,12 +667,35 @@
           var flyout = document.createElement('div');
           flyout.className = 'toc-flyout';
 
-          var title = document.createElement('div');
-          title.className = 'toc-flyout-title';
-          title.textContent = '# Table of Contents';
+          var header = document.createElement('div');
+          header.className = 'toc-flyout-header';
 
-          flyout.appendChild(title);
-          flyout.appendChild(createList());
+          var headerLeft = document.createElement('div');
+          headerLeft.className = 'toc-flyout-header-left';
+
+          var dot = document.createElement('span');
+          dot.className = 'toc-flyout-dot';
+
+          var title = document.createElement('span');
+          title.className = 'toc-flyout-title';
+          title.textContent = 'Table of Contents';
+
+          headerLeft.appendChild(dot);
+          headerLeft.appendChild(title);
+
+          var count = document.createElement('span');
+          count.className = 'toc-flyout-count';
+          count.textContent = headings.length + (headings.length === 1 ? ' section' : ' sections');
+
+          header.appendChild(headerLeft);
+          header.appendChild(count);
+
+          var body = document.createElement('div');
+          body.className = 'toc-flyout-body';
+          body.appendChild(createList());
+
+          flyout.appendChild(header);
+          flyout.appendChild(body);
           flyoutWrap.appendChild(flyout);
 
           container.appendChild(flyoutWrap);
