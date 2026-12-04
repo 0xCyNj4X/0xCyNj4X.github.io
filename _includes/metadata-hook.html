@@ -62,6 +62,34 @@
     display: none !important;
   }
 
+  /* Expand main content & post cards to full width on pages without a TOC */
+  @media (min-width: 1200px) {
+    #panel-wrapper:not(:has(#toc-wrapper)) {
+      display: none !important;
+    }
+
+    .row:not(:has(#toc-wrapper)) > main {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+  }
+
+  /* Align the search bar cleanly to the top right */
+  #topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  #topbar search,
+  #topbar #search-wrapper {
+    margin-left: auto !important;
+    margin-right: 0 !important;
+  }
+
   /* Align Posted (left) and Updated (right) on post pages */
   article header .post-meta {
     display: flex;
