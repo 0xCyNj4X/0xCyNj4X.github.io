@@ -1,3 +1,4 @@
+
 media:
   - name: images
     label: Post Images
@@ -23,6 +24,7 @@ content:
         label: Title
         type: string
         required: true
+
       - name: date
         label: Publish Date
         type: date
@@ -30,20 +32,24 @@ content:
         options:
           time: true
           format: yyyy-MM-dd HH:mm:ss
+
       - name: categories
         label: Categories
         type: string
         list: true
         description: "Up to 2 categories (e.g., Top Category, Sub Category)"
+
       - name: tags
         label: Tags
         type: string
         list: true
         description: "Lowercase tags for the post"
+
       - name: description
         label: Summary / Description
         type: text
         description: "Short preview shown on the homepage and in search results"
+
       - name: image
         label: Preview Image
         type: object
@@ -57,23 +63,42 @@ content:
             label: Caption (Alt Text)
             type: string
             description: "Displayed as the caption below the header image"
+
       - name: pin
         label: Pin to Top
         type: boolean
         default: false
+
       - name: math
         label: Enable Math (MathJax)
         type: boolean
         default: false
+
       - name: mermaid
         label: Enable Mermaid Diagrams
         type: boolean
         default: false
+
       - name: body
         label: Content
         type: rich-text
         options:
           media: images
+          html:
+            keep:
+              - details
+              - summary
+              - div.spoiler-content
+          snippets:
+            - label: Spoiler
+              source: |
+                <details class="spoiler">
+                  <summary>🔒 Click to reveal</summary>
+
+                  <div class="spoiler-content">
+                    Replace this with your hidden content.
+                  </div>
+                </details>
 
   - name: about
     label: About Page
@@ -85,10 +110,12 @@ content:
         label: Icon Class
         type: string
         default: fas fa-info-circle
+
       - name: order
         label: Tab Order
         type: number
         default: 4
+
       - name: body
         label: Content
         type: rich-text
