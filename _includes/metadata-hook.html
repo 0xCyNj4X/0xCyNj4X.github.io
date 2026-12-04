@@ -421,22 +421,52 @@
 
   /* Discord/Reddit-style inline & multi-line spoilers */
   .term-spoiler-inline {
+    position: relative;
     background-color: #18261f;
     border: 1px solid #263d32;
     border-radius: 4px;
-    padding: 0.05em 0.35em;
+    padding: 0.05em 0.45em;
     cursor: pointer;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     transition: background-color 0.2s ease, border-color 0.2s ease;
   }
 
-  .term-spoiler-inline:hover {
+  .term-spoiler-inline:not(.is-revealed) {
+    display: inline-grid;
+    align-items: baseline;
+    justify-items: center;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .term-spoiler-inline:not(.is-revealed)::after {
+    content: "Click to reveal";
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: center;
+    color: #4ade80;
+    font-size: 0.78em;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+  }
+
+  .term-spoiler-inline:not(.is-revealed):hover {
     background-color: #21362c;
     border-color: rgba(74, 222, 128, 0.55);
   }
 
-  .term-spoiler-inline .term-spoiler-text {
+  .term-spoiler-inline:not(.is-revealed):hover::after {
+    color: #86efac;
+    text-shadow: 0 0 8px rgba(74, 222, 128, 0.45);
+  }
+
+  .term-spoiler-inline:not(.is-revealed) .term-spoiler-text {
+    grid-area: 1 / 1;
     opacity: 0 !important;
     user-select: none;
     pointer-events: none;
@@ -444,6 +474,7 @@
   }
 
   .term-spoiler-inline.is-revealed {
+    display: inline;
     background-color: rgba(74, 222, 128, 0.09);
     border-color: rgba(74, 222, 128, 0.25);
     cursor: text;
