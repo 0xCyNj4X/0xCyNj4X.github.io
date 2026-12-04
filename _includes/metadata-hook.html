@@ -8,7 +8,8 @@
   html[data-mode="dark"],
   html[data-bs-theme="dark"] {
     --t-bg: #0a0d0c;
-    --t-sidebar-bg: #060807;
+    --t-sidebar-bg: #0d110f;
+    --t-sidebar-border: #16201b;
     --t-topbar-bg: #0d110f;
     --t-topbar-border: #16201b;
     --t-topbar-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
@@ -80,6 +81,7 @@
     html:not([data-mode="dark"]):not([data-bs-theme="dark"]) {
       --t-bg: #f6f8f7;
       --t-sidebar-bg: #edf2ef;
+      --t-sidebar-border: #d1ddd6;
       --t-topbar-bg: #e6eee9;
       --t-topbar-border: #c5d6cc;
       --t-topbar-shadow: 0 4px 14px rgba(15, 23, 20, 0.08);
@@ -134,6 +136,7 @@
   html[data-bs-theme="light"] {
     --t-bg: #f6f8f7;
     --t-sidebar-bg: #edf2ef;
+    --t-sidebar-border: #d1ddd6;
     --t-topbar-bg: #e6eee9;
     --t-topbar-border: #c5d6cc;
     --t-topbar-shadow: 0 4px 14px rgba(15, 23, 20, 0.08);
@@ -231,7 +234,7 @@
 
   #sidebar {
     background-color: var(--t-sidebar-bg) !important;
-    border-right: 1px solid var(--t-border) !important;
+    border-right: 1px solid var(--t-sidebar-border) !important;
   }
 
   /* Hide Chirpy's default sidebar theme button (and its separator dot) */
@@ -242,7 +245,7 @@
     display: none !important;
   }
 
-  /* Sticky pinned topbar with distinct elevated background color */
+  /* Sticky pinned topbar with subtle elevated background color */
   #topbar-wrapper,
   #topbar-wrapper.topbar-up,
   #topbar-wrapper.topbar-down {
@@ -527,14 +530,33 @@
     display: none !important;
   }
 
-  /* Remove the horizontal line under the tags section */
-  .post-tail-wrapper,
-  .post-tail-wrapper .post-tags {
+  /* Equal spacing above and below Categories & Tags (matching Further Reading gap) */
+  #main-wrapper:has(.post-tail-wrapper) main,
+  #main-wrapper:has(.post-tail-wrapper) main > article {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  article .content {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  article .content > :last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .post-tail-wrapper {
+    margin-top: 2rem !important;
+    margin-bottom: 2rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
     border-bottom: none !important;
   }
 
-  /* Slightly larger Category and Tag display */
   .post-tail-wrapper .post-meta {
+    margin-top: 0 !important;
+    margin-bottom: 0.65rem !important;
     font-size: 1.02rem !important;
     line-height: 1.7 !important;
   }
@@ -545,6 +567,10 @@
   }
 
   .post-tail-wrapper .post-tags {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
     font-size: 0.98rem !important;
   }
 
@@ -554,6 +580,14 @@
     padding: 0.28rem 0.72rem !important;
     line-height: 1.45 !important;
     border-radius: 6px !important;
+  }
+
+  #main-wrapper:has(.post-tail-wrapper) #tail-wrapper,
+  #main-wrapper:has(.post-tail-wrapper) #tail-wrapper > :first-child,
+  #related-posts,
+  #related-posts > h3 {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
   }
 
   /* Post navigation: independent 4-sided cards so Older & Newer both get full 4-side hover */
