@@ -429,12 +429,9 @@
   #topbar search,
   #topbar #search-wrapper {
     position: relative;
-    display: flex !important;
     align-items: center !important;
     height: 34px !important;
     padding: 0 0.7rem !important;
-    margin-left: auto !important;
-    margin-right: 0 !important;
     border: 1px solid var(--t-border) !important;
     border-radius: 6px !important;
     background-color: var(--t-surface) !important;
@@ -445,6 +442,9 @@
   @media (min-width: 850px) {
     #topbar search,
     #topbar #search-wrapper {
+      display: flex !important;
+      margin-left: auto !important;
+      margin-right: 0 !important;
       width: 245px !important;
       max-width: 340px !important;
     }
@@ -535,7 +535,7 @@
 
   /* Compact Light / Dark Theme Switch (top-right, next to search bar) */
   #custom-theme-switch {
-    display: inline-flex;
+    display: inline-flex !important;
     align-items: center;
     gap: 2px;
     height: 34px;
@@ -584,9 +584,13 @@
     pointer-events: none;
   }
 
-  /* Hide theme switch while mobile search cancel button is open */
-  #topbar:has(#search-cancel:not(.d-none)) #custom-theme-switch {
-    display: none !important;
+  /* On mobile only, hide theme switch while search bar is actively expanded */
+  @media (max-width: 849px) {
+    #topbar:has(search.d-flex) #custom-theme-switch,
+    #topbar:has(#search-wrapper.d-flex) #custom-theme-switch,
+    #topbar:has(.input-focus) #custom-theme-switch {
+      display: none !important;
+    }
   }
 
   /* Upgraded Search Results UI */
@@ -1562,7 +1566,7 @@
             input.value = '';
             input.dispatchEvent(new Event('input', { bubbles: true }));
             var cancelBtn = document.getElementById('search-cancel');
-            if (cancelBtn && !cancelBtn.classList.contains('d-none')) {
+            if (cancelBtn && window.getComputedStyle(cancelBtn).display !== 'none') {
               cancelBtn.click();
             }
             input.blur();
