@@ -8,11 +8,12 @@
   html[data-mode="dark"],
   html[data-bs-theme="dark"] {
     --t-bg: #0a0d0c;
-    --t-sidebar-bg: #0d110f;
-    --t-sidebar-border: #16201b;
-    --t-topbar-bg: #0d110f;
-    --t-topbar-border: #16201b;
-    --t-topbar-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    --t-sidebar-bg: #080a09;
+    --t-sidebar-border: #151e19;
+    --t-topbar-bg: #0d1210;
+    --t-topbar-border: #18231e;
+    --t-topbar-control-bg: #090d0b;
+    --t-topbar-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
     --t-surface: #0e1311;
     --t-surface-hover: #131b18;
     --t-border: #1c2923;
@@ -84,6 +85,7 @@
       --t-sidebar-border: #d1ddd6;
       --t-topbar-bg: #e6eee9;
       --t-topbar-border: #c5d6cc;
+      --t-topbar-control-bg: #ffffff;
       --t-topbar-shadow: 0 4px 14px rgba(15, 23, 20, 0.08);
       --t-surface: #ffffff;
       --t-surface-hover: #f0f5f2;
@@ -139,6 +141,7 @@
     --t-sidebar-border: #d1ddd6;
     --t-topbar-bg: #e6eee9;
     --t-topbar-border: #c5d6cc;
+    --t-topbar-control-bg: #ffffff;
     --t-topbar-shadow: 0 4px 14px rgba(15, 23, 20, 0.08);
     --t-surface: #ffffff;
     --t-surface-hover: #f0f5f2;
@@ -652,7 +655,7 @@
     flex-shrink: 0 !important;
     border: 1px solid var(--t-border) !important;
     border-radius: 6px !important;
-    background-color: var(--t-surface) !important;
+    background-color: var(--t-topbar-control-bg) !important;
     box-shadow: none !important;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, width 0.22s ease, background-color 0.2s ease;
   }
@@ -682,7 +685,7 @@
   #topbar #search-wrapper:focus-within {
     border-color: var(--t-accent) !important;
     box-shadow: 0 0 0 3px var(--t-accent-soft), 0 0 14px var(--t-accent-glow) !important;
-    background-color: var(--t-surface) !important;
+    background-color: var(--t-topbar-control-bg) !important;
   }
 
   #topbar search i,
@@ -759,7 +762,7 @@
     width: 34px;
     height: 34px;
     padding: 0;
-    background-color: var(--t-surface);
+    background-color: var(--t-topbar-control-bg);
     border: 1px solid var(--t-border);
     border-radius: 6px;
     color: var(--t-accent);
