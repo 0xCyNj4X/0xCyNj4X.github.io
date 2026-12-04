@@ -516,3 +516,33 @@
     document.addEventListener('DOMContentLoaded', renderTerminalPrompt);
   })();
 </script>
+
+<script>
+  (function () {
+    function applyTabAndFavicon() {
+      // Set browser tab title (keeps sidebar name as 0xCyNj4X)
+      document.title = "CyNj4X's_Write-Up's";
+
+      // Replace Chirpy's default favicons with your site avatar
+      var avatarUrl = "{{ site.avatar | relative_url }}";
+      if (!avatarUrl) return;
+
+      document.querySelectorAll('link[rel*="icon"]').forEach(function (el) {
+        el.remove();
+      });
+
+      var icon = document.createElement('link');
+      icon.rel = 'icon';
+      icon.href = avatarUrl;
+      document.head.appendChild(icon);
+
+      var appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = avatarUrl;
+      document.head.appendChild(appleIcon);
+    }
+
+    applyTabAndFavicon();
+    document.addEventListener('DOMContentLoaded', applyTabAndFavicon);
+  })();
+</script>
