@@ -45,11 +45,16 @@
     display: none !important;
   }
 
-  /* Clean up custom TOC styling (removes dots and overlapping bar) */
-  #toc .toc-list,
+  /* Clean up custom TOC styling and add space from the vertical line */
+  #toc .toc-list {
+    list-style: none !important;
+    padding-left: 1rem !important;
+    margin: 0 !important;
+  }
+
   #toc-popup-content .toc-list {
     list-style: none !important;
-    padding-left: 0 !important;
+    padding-left: 0.5rem !important;
     margin: 0 !important;
   }
 
@@ -71,11 +76,42 @@
     font-weight: 400;
     line-height: 1.4;
     text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  /* Active heading highlight (change #4ade80 to #ffffff for bright white) */
+  #toc .toc-link.is-active-link,
+  #toc-popup-content .toc-link.is-active-link {
+    color: #4ade80 !important;
+    font-weight: 600 !important;
   }
 </style>
 
 <script>
   window.addEventListener('load', function () {
+    var headings = [];
+
+    function updateActiveHeading() {
+      if (!headings.length) return;
+
+      var currentId = headings[0].id;
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].getBoundingClientRect().top <= 120) {
+          currentId = headings[i].id;
+        } else {
+          break;
+        }
+      }
+
+      document.querySelectorAll('#toc .toc-link, #toc-popup-content .toc-link').forEach(function (link) {
+        if (link.getAttribute('href') === '#' + currentId) {
+          link.classList.add('is-active-link');
+        } else {
+          link.classList.remove('is-active-link');
+        }
+      });
+    }
+
     function buildToc() {
       var selector = [
         'article .content h1:not([data-toc-skip])',
@@ -86,7 +122,7 @@
         'article .content h6:not([data-toc-skip])'
       ].join(', ');
 
-      var headings = document.querySelectorAll(selector);
+      headings = Array.prototype.slice.call(document.querySelectorAll(selector));
       if (!headings.length) return;
 
       function createList() {
@@ -127,9 +163,12 @@
         mobileToc.innerHTML = '';
         mobileToc.appendChild(createList());
       }
+
+      updateActiveHeading();
     }
 
     setTimeout(buildToc, 300);
+    window.addEventListener('scroll', updateActiveHeading, { passive: true });
 
     document.addEventListener('click', function (e) {
       if (e.target.closest('#toc-solo-trigger, #toc-bar')) {
