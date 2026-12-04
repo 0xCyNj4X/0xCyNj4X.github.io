@@ -2,6 +2,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
+<script type="application/json" id="sidebar-categories-data">
+{
+  "total": {{ site.posts.size }},
+  "homeUrl": {{ '/' | relative_url | jsonify }},
+  "aboutUrl": {{ '/about/' | relative_url | jsonify }},
+  "categories": [
+    {% for cat in site.categories %}
+      {% capture cat_url %}/categories/{{ cat[0] | slugify | url_encode }}/{% endcapture %}
+      {"name": {{ cat[0] | jsonify }}, "count": {{ cat[1].size }}, "url": {{ cat_url | relative_url | jsonify }}}{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
+</script>
+
 <style>
   /* Dark Terminal Theme Variables (Default) */
   :root,
@@ -235,17 +249,259 @@
     color: var(--t-text) !important;
   }
 
+  /* Sidebar Overhaul: centered elevated profile, dotted scrollable categories box, bottom whoami */
   #sidebar {
     background-color: var(--t-sidebar-bg) !important;
     border-right: 1px solid var(--t-sidebar-border) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    overflow: hidden !important;
   }
 
-  /* Hide Chirpy's default sidebar theme button (and its separator dot) */
-  #sidebar #mode-toggle,
-  #sidebar .mode-toggle,
-  #sidebar [aria-label="Switch Mode"],
-  #sidebar .sidebar-bottom .icon-border {
+  #sidebar .profile-wrapper {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    margin-top: 1.45rem !important;
+    margin-bottom: 1.25rem !important;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  #sidebar #avatar {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  #sidebar .site-title {
+    width: 100% !important;
+    text-align: center !important;
+    margin-top: 0.85rem !important;
+    margin-bottom: 0.3rem !important;
+  }
+
+  #sidebar .site-title a,
+  #sidebar a.site-title {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  #sidebar .sidebar-title-cursor {
+    display: inline-block;
+    width: 0.52em;
+    height: 0.92em;
+    background-color: var(--t-accent);
+    margin-left: 0.25rem;
+    vertical-align: middle;
+    animation: term-blink 1s step-end infinite;
+  }
+
+  #sidebar .site-subtitle {
+    width: 100% !important;
+    text-align: center !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  /* Hide default nav links (Home, Categories, Tags, Archives, About) */
+  #sidebar nav {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    padding: 0 1.15rem !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  #sidebar ul.nav {
     display: none !important;
+  }
+
+  /* Dotted Categories Box with Internal Scrollbar */
+  #sidebar-categories-box {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    width: 100%;
+    background-color: var(--t-surface);
+    border: 2px dotted var(--t-accent-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .sidebar-cat-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px dotted var(--t-border);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--t-accent);
+  }
+
+  .sidebar-cat-header-count {
+    color: var(--t-text-muted);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .sidebar-cat-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--t-scroll-thumb) transparent;
+  }
+
+  .sidebar-cat-list::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .sidebar-cat-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sidebar-cat-list::-webkit-scrollbar-thumb {
+    background: var(--t-scroll-thumb);
+    border-radius: 999px;
+  }
+
+  .sidebar-cat-list::-webkit-scrollbar-thumb:hover {
+    background: var(--t-accent);
+  }
+
+  .sidebar-cat-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.42rem 0.6rem;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--t-text) !important;
+    text-decoration: none !important;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .sidebar-cat-item:hover {
+    background-color: var(--t-accent-soft);
+    color: var(--t-accent) !important;
+    border-color: var(--t-accent-border);
+  }
+
+  .sidebar-cat-item.is-active {
+    background-color: var(--t-accent-med);
+    color: var(--t-accent) !important;
+    font-weight: 600;
+    border-color: var(--t-accent-border);
+  }
+
+  .sidebar-cat-name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .sidebar-cat-prefix {
+    color: var(--t-accent);
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .sidebar-cat-count {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    color: var(--t-text-muted);
+  }
+
+  .sidebar-cat-item:hover .sidebar-cat-count,
+  .sidebar-cat-item.is-active .sidebar-cat-count {
+    color: var(--t-accent);
+  }
+
+  .sidebar-cat-empty {
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--t-text-muted);
+  }
+
+  /* Hide default social icons & theme button in sidebar bottom; show terminal whoami */
+  #sidebar .sidebar-bottom {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    padding: 1rem 1.15rem 1.35rem !important;
+    margin-top: auto !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  #sidebar .sidebar-bottom > *:not(#sidebar-whoami) {
+    display: none !important;
+  }
+
+  #sidebar-whoami {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 0.52rem 0.85rem;
+    background-color: var(--t-surface);
+    border: 1px solid var(--t-border);
+    border-radius: 6px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--t-text-strong) !important;
+    text-decoration: none !important;
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+  }
+
+  #sidebar-whoami:hover,
+  #sidebar-whoami.is-active {
+    border-color: var(--t-accent);
+    background-color: var(--t-accent-soft);
+    box-shadow: 0 0 12px var(--t-accent-glow);
+    color: var(--t-accent) !important;
+  }
+
+  #sidebar-whoami .whoami-prompt {
+    color: var(--t-accent);
+    font-weight: 700;
+  }
+
+  #sidebar-whoami .whoami-cursor {
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.95em;
+    background-color: var(--t-accent);
+    opacity: 0.85;
+    animation: term-blink 1s step-end infinite;
   }
 
   /* Sticky pinned topbar with subtle elevated background color */
@@ -290,6 +546,48 @@
 
   #post-list {
     margin-top: 1rem !important;
+  }
+
+  /* Terminal-styled Homepage Pagination */
+  .pagination {
+    gap: 0.45rem !important;
+    margin-top: 2rem !important;
+    margin-bottom: 2.25rem !important;
+  }
+
+  .pagination .page-item .page-link {
+    background-color: var(--t-surface) !important;
+    border: 1px solid var(--t-border) !important;
+    border-radius: 6px !important;
+    color: var(--t-text) !important;
+    font-size: 0.85rem !important;
+    min-width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none !important;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .pagination .page-item:not(.disabled):not(.active) .page-link:hover {
+    border-color: var(--t-accent) !important;
+    color: var(--t-accent) !important;
+    background-color: var(--t-surface-hover) !important;
+    box-shadow: 0 0 10px var(--t-accent-glow) !important;
+  }
+
+  .pagination .page-item.active .page-link {
+    background-color: var(--t-accent-med) !important;
+    border-color: var(--t-accent) !important;
+    color: var(--t-accent) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 0 10px var(--t-accent-glow) !important;
+  }
+
+  .pagination .page-item.disabled .page-link {
+    opacity: 0.45;
+    color: var(--t-text-muted) !important;
   }
 
   /* Terminal prompt breadcrumb with natural terminal line wrapping */
@@ -1648,6 +1946,141 @@
 
 <script>
   (function () {
+    function normalizePath(p) {
+      try {
+        return decodeURIComponent(p || '/').replace(/\/+$/, '') || '/';
+      } catch (e) {
+        return (p || '/').replace(/\/+$/, '') || '/';
+      }
+    }
+
+    function buildSidebarTerminalUI() {
+      try {
+        /* 1. Sidebar title + blinking green typing indicator */
+        var titleEl = document.querySelector('#sidebar .site-title a, #sidebar a.site-title');
+        if (titleEl && !titleEl.querySelector('.sidebar-title-cursor')) {
+          titleEl.textContent = '0xCyNj4X';
+          var titleCursor = document.createElement('span');
+          titleCursor.className = 'sidebar-title-cursor';
+          titleCursor.setAttribute('aria-hidden', 'true');
+          titleEl.appendChild(titleCursor);
+        }
+
+        /* 2. Parse Jekyll categories data */
+        var dataEl = document.getElementById('sidebar-categories-data');
+        var data = { total: 0, homeUrl: '/', aboutUrl: '/about/', categories: [] };
+        if (dataEl) {
+          try {
+            data = JSON.parse(dataEl.textContent);
+          } catch (err) {
+            console.error('Categories JSON parse error:', err);
+          }
+        }
+
+        var currentPath = normalizePath(window.location.pathname);
+        var homePath = normalizePath(data.homeUrl);
+        var aboutPath = normalizePath(data.aboutUrl);
+        var isHomeOrPaginated = currentPath === homePath || /^\/page\d+$/.test(currentPath);
+
+        /* 3. Mount dotted scrollable Categories box */
+        var nav = document.querySelector('#sidebar nav');
+        if (nav && !document.getElementById('sidebar-categories-box')) {
+          var box = document.createElement('div');
+          box.id = 'sidebar-categories-box';
+          box.setAttribute('aria-label', 'Categories');
+
+          var header = document.createElement('div');
+          header.className = 'sidebar-cat-header';
+          var headerTitle = document.createElement('span');
+          headerTitle.textContent = 'Categories';
+          var headerCount = document.createElement('span');
+          headerCount.className = 'sidebar-cat-header-count';
+          headerCount.textContent = '[' + (data.categories ? data.categories.length : 0) + ']';
+          header.appendChild(headerTitle);
+          header.appendChild(headerCount);
+
+          var list = document.createElement('div');
+          list.className = 'sidebar-cat-list';
+
+          function makeCatRow(name, count, url, active) {
+            var a = document.createElement('a');
+            a.href = url;
+            a.className = 'sidebar-cat-item' + (active ? ' is-active' : '');
+
+            var left = document.createElement('span');
+            left.className = 'sidebar-cat-name';
+            var prefix = document.createElement('span');
+            prefix.className = 'sidebar-cat-prefix';
+            prefix.textContent = '>';
+            left.appendChild(prefix);
+            left.appendChild(document.createTextNode(name));
+
+            var badge = document.createElement('span');
+            badge.className = 'sidebar-cat-count';
+            badge.textContent = '[' + count + ']';
+
+            a.appendChild(left);
+            a.appendChild(badge);
+            return a;
+          }
+
+          list.appendChild(makeCatRow('All', data.total || 0, data.homeUrl || '/', isHomeOrPaginated));
+
+          var cats = Array.isArray(data.categories) ? data.categories.slice() : [];
+          cats.sort(function (a, b) {
+            return String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base' });
+          });
+
+          if (cats.length) {
+            cats.forEach(function (cat) {
+              var catPath = normalizePath(cat.url);
+              var isActive = currentPath === catPath;
+              list.appendChild(makeCatRow(cat.name, cat.count, cat.url, isActive));
+            });
+          } else {
+            var empty = document.createElement('div');
+            empty.className = 'sidebar-cat-empty';
+            empty.textContent = 'No categories yet';
+            list.appendChild(empty);
+          }
+
+          box.appendChild(header);
+          box.appendChild(list);
+          nav.appendChild(box);
+        }
+
+        /* 4. Mount terminal whoami link at bottom of sidebar */
+        var bottom = document.querySelector('#sidebar .sidebar-bottom');
+        if (bottom && !document.getElementById('sidebar-whoami')) {
+          var whoami = document.createElement('a');
+          whoami.id = 'sidebar-whoami';
+          whoami.href = data.aboutUrl || '/about/';
+          whoami.setAttribute('title', 'About 0xCyNj4X');
+          if (currentPath === aboutPath) {
+            whoami.classList.add('is-active');
+          }
+          whoami.innerHTML =
+            '<span class="whoami-prompt">$</span>' +
+            '<span class="whoami-cmd">whoami</span>' +
+            '<span class="whoami-cursor" aria-hidden="true"></span>';
+          bottom.appendChild(whoami);
+        }
+      } catch (e) {
+        console.error('Sidebar UI error:', e);
+      }
+    }
+
+    if (document.readyState !== 'loading') {
+      buildSidebarTerminalUI();
+    } else {
+      document.addEventListener('DOMContentLoaded', buildSidebarTerminalUI);
+    }
+    window.addEventListener('load', buildSidebarTerminalUI);
+  })();
+</script>
+
+<script>
+  (function () {
     function escapeRegex(str) {
       return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
@@ -2345,18 +2778,5 @@
     }
 
     document.addEventListener('DOMContentLoaded', renderTerminalPrompt);
-  })();
-</script>
-
-<script>
-  (function () {
-    function setSidebarName() {
-      var el = document.querySelector('#sidebar .site-title a, #sidebar a.site-title');
-      if (el) {
-        el.textContent = '0xCyNj4X';
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', setSidebarName);
   })();
 </script>
