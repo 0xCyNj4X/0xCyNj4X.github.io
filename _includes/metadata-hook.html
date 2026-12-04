@@ -242,7 +242,6 @@
       justify-content: flex-end;
     }
 
-    /* Borderless floating minimap lines with generous invisible hover hit area */
     .toc-minimap {
       display: flex;
       flex-direction: column;
@@ -275,7 +274,6 @@
       box-shadow: 0 0 10px rgba(74, 222, 128, 0.75);
     }
 
-    /* Unclipped hover bridge wrapping the floating overlay */
     .toc-flyout-wrap {
       position: absolute;
       right: 100%;
@@ -298,7 +296,6 @@
       transform: translateY(-50%) translateX(0) scale(1);
     }
 
-    /* High-contrast frosted glass terminal TOC card */
     .toc-flyout {
       min-width: 240px;
       width: max-content;
@@ -420,6 +417,134 @@
     .toc-flyout .custom-toc-link.custom-toc-active .custom-toc-sub-prefix {
       color: rgba(74, 222, 128, 0.7);
     }
+  }
+
+  /* Discord/Reddit-style inline & multi-line spoilers */
+  .term-spoiler-inline {
+    background-color: #18261f;
+    border: 1px solid #263d32;
+    border-radius: 4px;
+    padding: 0.05em 0.35em;
+    cursor: pointer;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .term-spoiler-inline:hover {
+    background-color: #21362c;
+    border-color: rgba(74, 222, 128, 0.55);
+  }
+
+  .term-spoiler-inline .term-spoiler-text {
+    opacity: 0;
+    user-select: none;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .term-spoiler-inline.is-revealed {
+    background-color: rgba(74, 222, 128, 0.09);
+    border-color: rgba(74, 222, 128, 0.25);
+    cursor: text;
+  }
+
+  .term-spoiler-inline.is-revealed .term-spoiler-text {
+    opacity: 1;
+    user-select: auto;
+    pointer-events: auto;
+  }
+
+  .term-spoiler-block {
+    position: relative;
+    margin: 1.25rem 0;
+    padding: 1.15rem 1.25rem;
+    background-color: #0e1411;
+    border: 1px solid #1f3329;
+    border-left: 3px solid #4ade80;
+    border-radius: 6px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .term-spoiler-block:hover:not(.is-revealed) {
+    border-color: rgba(74, 222, 128, 0.55);
+    background-color: #111915;
+  }
+
+  .term-spoiler-block .term-spoiler-inner {
+    filter: blur(8px);
+    opacity: 0.25;
+    user-select: none;
+    pointer-events: none;
+    transition: filter 0.25s ease, opacity 0.25s ease;
+  }
+
+  .term-spoiler-block .term-spoiler-inner > :last-child {
+    margin-bottom: 0;
+  }
+
+  .term-spoiler-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    padding: 0.4rem 0.9rem;
+    background: rgba(10, 14, 12, 0.9);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    border-radius: 999px;
+    color: #4ade80;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .term-spoiler-hide {
+    display: none;
+    position: absolute;
+    top: 0.55rem;
+    right: 0.75rem;
+    z-index: 2;
+    font-size: 0.72rem;
+    color: #6b7f75;
+    background: transparent;
+    border: 1px solid #1c2923;
+    border-radius: 4px;
+    padding: 0.1rem 0.45rem;
+    cursor: pointer;
+  }
+
+  .term-spoiler-hide:hover {
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.45);
+  }
+
+  .term-spoiler-block.is-revealed {
+    cursor: auto;
+    padding-top: 2rem;
+    background-color: rgba(14, 20, 17, 0.75);
+  }
+
+  .term-spoiler-block.is-revealed .term-spoiler-inner {
+    filter: none;
+    opacity: 1;
+    user-select: auto;
+    pointer-events: auto;
+  }
+
+  .term-spoiler-block.is-revealed .term-spoiler-badge {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+
+  .term-spoiler-block.is-revealed .term-spoiler-hide {
+    display: inline-block;
   }
 
   /* Align the search bar cleanly to the top right */
@@ -734,6 +859,181 @@
         setTimeout(buildToc, 50);
       }
     });
+  })();
+</script>
+
+<script>
+  (function () {
+    function getNonCodeText(node) {
+      var clone = node.cloneNode(true);
+      clone.querySelectorAll('code, pre, kbd, script, style').forEach(function (el) {
+        el.remove();
+      });
+      return clone.textContent || '';
+    }
+
+    function countPipes(text) {
+      var m = text.match(/\|\|/g);
+      return m ? m.length : 0;
+    }
+
+    function getTextNodes(el) {
+      var list = [];
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+      var n;
+      while ((n = walker.nextNode())) {
+        if (!n.parentElement || !n.parentElement.closest('code, pre, kbd, script, style')) {
+          if (n.nodeValue && n.nodeValue.trim() !== '') {
+            list.push(n);
+          }
+        }
+      }
+      return list;
+    }
+
+    function stripEdgePipes(el, fromEnd) {
+      var nodes = getTextNodes(el);
+      if (!nodes.length) return;
+      var target = fromEnd ? nodes[nodes.length - 1] : nodes[0];
+      if (fromEnd) {
+        target.nodeValue = target.nodeValue.replace(/\s?\|\|\s*$/, '');
+      } else {
+        target.nodeValue = target.nodeValue.replace(/^\s*\|\|\s?/, '');
+      }
+    }
+
+    function isVisuallyEmpty(el) {
+      return el.textContent.trim() === '' && !el.querySelector('img, svg, iframe, video, hr');
+    }
+
+    function renderSpoilers() {
+      try {
+        var content = document.querySelector('article .content');
+        if (!content || content.getAttribute('data-spoilers-ready')) return;
+        content.setAttribute('data-spoilers-ready', '1');
+
+        /* Pass 1: Multi-paragraph / block spoilers delimited by || ... || */
+        var children = Array.prototype.slice.call(content.children);
+        for (var i = 0; i < children.length; i++) {
+          var startEl = children[i];
+          if (startEl.tagName !== 'P') continue;
+          var startTxt = getNonCodeText(startEl).trim();
+          if (startTxt.indexOf('||') === 0 && countPipes(startTxt) % 2 === 1) {
+            var endIdx = -1;
+            for (var j = i + 1; j < children.length; j++) {
+              var endTxt = getNonCodeText(children[j]).trim();
+              if (endTxt.slice(-2) === '||' && countPipes(endTxt) % 2 === 1) {
+                endIdx = j;
+                break;
+              }
+            }
+
+            if (endIdx !== -1) {
+              var block = document.createElement('div');
+              block.className = 'term-spoiler term-spoiler-block';
+              block.setAttribute('tabindex', '0');
+              block.setAttribute('role', 'button');
+              block.setAttribute('aria-label', 'Reveal spoiler');
+
+              var badge = document.createElement('span');
+              badge.className = 'term-spoiler-badge';
+              badge.textContent = '[ SPOILER · CLICK TO REVEAL ]';
+
+              var hideBtn = document.createElement('button');
+              hideBtn.type = 'button';
+              hideBtn.className = 'term-spoiler-hide';
+              hideBtn.textContent = '[hide]';
+
+              var inner = document.createElement('div');
+              inner.className = 'term-spoiler-inner';
+
+              block.appendChild(badge);
+              block.appendChild(hideBtn);
+              block.appendChild(inner);
+
+              content.insertBefore(block, startEl);
+
+              for (var k = i; k <= endIdx; k++) {
+                var item = children[k];
+                if (k === i) stripEdgePipes(item, false);
+                if (k === endIdx) stripEdgePipes(item, true);
+                if (isVisuallyEmpty(item)) {
+                  item.remove();
+                } else {
+                  inner.appendChild(item);
+                }
+              }
+
+              i = endIdx;
+            }
+          }
+        }
+
+        /* Pass 2: Inline & single-paragraph spoilers */
+        var targets = content.querySelectorAll('p, li, td, th');
+        targets.forEach(function (el) {
+          if (!el.isConnected) return;
+          if (getNonCodeText(el).indexOf('||') === -1) return;
+
+          var saved = [];
+          var tmp = el.cloneNode(true);
+          tmp.querySelectorAll('code, pre, kbd, script, style, img, svg, .term-spoiler').forEach(function (node) {
+            var idx = saved.length;
+            saved.push(node.outerHTML);
+            node.parentNode.replaceChild(document.createTextNode('__SPTOKEN_' + idx + '__'), node);
+          });
+
+          var html = tmp.innerHTML;
+          if (html.indexOf('||') === -1) return;
+
+          var replaced = html.replace(/\|\|([\s\S]+?)\|\|/g, function (_, innerHtml) {
+            return '<span class="term-spoiler term-spoiler-inline" tabindex="0" role="button" aria-label="Reveal spoiler"><span class="term-spoiler-text">' + innerHtml + '</span></span>';
+          });
+
+          if (replaced !== html) {
+            replaced = replaced.replace(/__SPTOKEN_(\d+)__/g, function (_, n) {
+              return saved[parseInt(n, 10)];
+            });
+            el.innerHTML = replaced;
+          }
+        });
+
+        /* Click & keyboard reveal handling */
+        content.addEventListener('click', function (e) {
+          var hideBtn = e.target.closest('.term-spoiler-hide');
+          if (hideBtn) {
+            e.stopPropagation();
+            var parentBlock = hideBtn.closest('.term-spoiler-block');
+            if (parentBlock) parentBlock.classList.remove('is-revealed');
+            return;
+          }
+
+          var spoiler = e.target.closest('.term-spoiler');
+          if (spoiler && !spoiler.classList.contains('is-revealed')) {
+            e.preventDefault();
+            spoiler.classList.add('is-revealed');
+          }
+        });
+
+        content.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          var spoiler = e.target.closest('.term-spoiler');
+          if (spoiler && !spoiler.classList.contains('is-revealed')) {
+            e.preventDefault();
+            spoiler.classList.add('is-revealed');
+          }
+        });
+      } catch (e) {
+        console.error('Spoiler render error:', e);
+      }
+    }
+
+    if (document.readyState !== 'loading') {
+      renderSpoilers();
+    } else {
+      document.addEventListener('DOMContentLoaded', renderSpoilers);
+    }
+    window.addEventListener('load', renderSpoilers);
   })();
 </script>
 
