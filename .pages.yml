@@ -12,7 +12,6 @@ content:
     path: _posts
     format: yaml-frontmatter
     filename: "{year}-{month}-{day}-{fields.title}.md"
-    media: images
     view:
       fields: [title, date, categories, pin]
       default:
@@ -30,7 +29,7 @@ content:
         required: true
         options:
           time: true
-          format: yyyy-MM-dd HH:mm:ss
+          format: "yyyy-MM-dd HH:mm:ss"
 
       - name: categories
         label: Categories
@@ -81,9 +80,17 @@ content:
       - name: body
         label: Content
         type: rich-text
-        description: "Spoilers: wrap inline text with ||hidden text||, or put || on separate lines before and after multiple paragraphs/blocks."
+        description: "Type / to insert a Spoiler snippet, or wrap inline text directly with %%hidden text%%."
         options:
           media: images
+          snippets:
+            - label: Inline Spoiler
+              source: "%%hidden text%%"
+            - label: Spoiler Block
+              source: |
+                %%
+                Hidden content (supports multiple lines, paragraphs, lists, and images).
+                %%
 
   - name: about
     label: About Page
