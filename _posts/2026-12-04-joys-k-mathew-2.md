@@ -8,7 +8,7 @@ tags:
 description: This is a description to the post
 image:
   path: /assets/img/posts/task11.jpeg
-pin: true
+pin: false
 math: true
 mermaid: true
 ---
