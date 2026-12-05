@@ -1,5 +1,5 @@
 (function () {
-  var CAT_CTX_KEY = 'cynj4x-cat-ctx';
+  var ARCHIVE_CTX_KEY = 'cynj4x-archive-ctx';
   var MAX_VISIBLE_CAT_ROWS = 8;
 
   function normalizePath(p) {
@@ -7,11 +7,11 @@
     catch (e) { return (p || '/').replace(/\/+$/, '') || '/'; }
   }
 
-  function getCategoriesData() {
+  function getSiteData() {
     var dataEl = document.getElementById('sidebar-categories-data');
-    var data = { total: 0, homeUrl: '/', aboutUrl: '/about/', categories: [] };
+    var data = { total: 0, homeUrl: '/', aboutUrl: '/about/', categories: [], tags: [] };
     if (dataEl) {
-      try { data = JSON.parse(dataEl.textContent); } catch (err) { console.error('Categories JSON parse error:', err); }
+      try { data = JSON.parse(dataEl.textContent); } catch (err) { console.error('Site JSON parse error:', err); }
     }
     return data;
   }
@@ -23,64 +23,95 @@
     catch (err) { console.error('Posts JSON parse error:', err); return []; }
   }
 
-  function resolveCategoryFromPath(catPath, catData) {
-    var norm = normalizePath(catPath);
-    var segments = norm.split('/').filter(Boolean);
-    if (segments[0] !== 'categories' || segments.length < 2) return null;
+  function buildArchiveUrlMap(items) {
+    var map = {};
+    if (Array.isArray(items)) {
+      items.forEach(function (item) {
+        if (item && item.name && item.url) {
+          map[String(item.name).toLowerCase()] = item.url;
+        }
+      });
+    }
+    return map;
+  }
 
-    if (catData && Array.isArray(catData.categories)) {
-      for (var i = 0; i < catData.categories.length; i++) {
-        if (normalizePath(catData.categories[i].url) === norm) {
-          return { name: catData.categories[i].name, url: norm };
+  function slugifyFallback(kind, name) {
+    var slug = String(name || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return '/' + kind + '/' + encodeURIComponent(slug || String(name).toLowerCase()) + '/';
+  }
+
+  function resolveArchiveFromPath(path, siteData) {
+    var norm = normalizePath(path);
+    var segments = norm.split('/').filter(Boolean);
+    if (segments.length < 2) return null;
+
+    var kind = segments[0];
+    if (kind !== 'categories' && kind !== 'tags') return null;
+
+    var list = kind === 'categories' ? siteData.categories : siteData.tags;
+    if (Array.isArray(list)) {
+      for (var i = 0; i < list.length; i++) {
+        if (normalizePath(list[i].url) === norm) {
+          return { kind: kind, name: list[i].name, url: norm };
         }
       }
     }
 
-    return { name: decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' '), url: norm };
+    return {
+      kind: kind,
+      name: decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' '),
+      url: norm
+    };
   }
 
-  function postBelongsToCategory(postPath, catName) {
+  function postBelongsToArchive(postPath, kind, name) {
     var posts = getPostsData();
     if (!posts.length) return true;
-    var lower = String(catName || '').toLowerCase();
+    var lower = String(name || '').toLowerCase();
+    var field = kind === 'tags' ? 'tags' : 'categories';
     for (var i = 0; i < posts.length; i++) {
       if (normalizePath(posts[i].url) === postPath) {
-        return Array.isArray(posts[i].categories) && posts[i].categories.some(function (c) {
-          return String(c).toLowerCase() === lower;
+        return Array.isArray(posts[i][field]) && posts[i][field].some(function (val) {
+          return String(val).toLowerCase() === lower;
         });
       }
     }
     return true;
   }
 
-  function clearCategoryContext() {
-    try { sessionStorage.removeItem(CAT_CTX_KEY); } catch (e) {}
+  function clearArchiveContext() {
+    try { sessionStorage.removeItem(ARCHIVE_CTX_KEY); } catch (e) {}
   }
 
-  function saveCategoryContext(catName, catUrl, postUrl) {
+  function saveArchiveContext(kind, name, archiveUrl, postUrl) {
     try {
-      sessionStorage.setItem(CAT_CTX_KEY, JSON.stringify({
-        cat: catName,
-        catUrl: normalizePath(catUrl),
+      sessionStorage.setItem(ARCHIVE_CTX_KEY, JSON.stringify({
+        kind: kind,
+        name: name,
+        url: normalizePath(archiveUrl),
         postUrl: normalizePath(postUrl)
       }));
     } catch (e) {}
   }
 
-  function getPostCategoryContext(catData, currentPath) {
+  function getPostArchiveContext(siteData, currentPath) {
     var ref = document.referrer || '';
     if (ref) {
       try {
         var refUrl = new URL(ref);
         if (refUrl.origin === window.location.origin) {
           var refPath = normalizePath(refUrl.pathname);
-          var fromCat = resolveCategoryFromPath(refPath, catData);
-          if (fromCat && postBelongsToCategory(currentPath, fromCat.name)) {
-            saveCategoryContext(fromCat.name, fromCat.url, currentPath);
-            return fromCat;
+          var fromArchive = resolveArchiveFromPath(refPath, siteData);
+          if (fromArchive && postBelongsToArchive(currentPath, fromArchive.kind, fromArchive.name)) {
+            saveArchiveContext(fromArchive.kind, fromArchive.name, fromArchive.url, currentPath);
+            return fromArchive;
           }
           if (refPath !== currentPath) {
-            clearCategoryContext();
+            clearArchiveContext();
             return null;
           }
         }
@@ -88,11 +119,17 @@
     }
 
     try {
-      var raw = sessionStorage.getItem(CAT_CTX_KEY);
+      var raw = sessionStorage.getItem(ARCHIVE_CTX_KEY);
       if (raw) {
         var saved = JSON.parse(raw);
-        if (saved && saved.cat && normalizePath(saved.postUrl) === currentPath && postBelongsToCategory(currentPath, saved.cat)) {
-          return { name: saved.cat, url: normalizePath(saved.catUrl || '') };
+        if (
+          saved &&
+          (saved.kind === 'categories' || saved.kind === 'tags') &&
+          saved.name &&
+          normalizePath(saved.postUrl) === currentPath &&
+          postBelongsToArchive(currentPath, saved.kind, saved.name)
+        ) {
+          return { kind: saved.kind, name: saved.name, url: normalizePath(saved.url || '') };
         }
       }
     } catch (e) {}
@@ -100,7 +137,33 @@
     return null;
   }
 
-  function buildCardMetaElement(post) {
+  function makeClickablePill(className, label, href) {
+    var pill = document.createElement('span');
+    pill.className = className;
+    pill.textContent = label;
+    pill.setAttribute('role', 'link');
+    pill.setAttribute('tabindex', '0');
+    pill.setAttribute('data-href', href);
+
+    function openTarget(e, newTab) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (newTab) window.open(href, '_blank', 'noopener');
+      else window.location.href = href;
+    }
+
+    pill.addEventListener('click', function (e) { openTarget(e, e.ctrlKey || e.metaKey); });
+    pill.addEventListener('auxclick', function (e) {
+      if (e.button === 1) openTarget(e, true);
+    });
+    pill.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') openTarget(e, false);
+    });
+
+    return pill;
+  }
+
+  function buildCardMetaElement(post, catUrlMap, tagUrlMap) {
     var meta = document.createElement('div');
     meta.className = 'post-meta flex-grow-1 d-flex';
 
@@ -130,11 +193,14 @@
       catPiece.className = 'card-meta-piece';
       var folderIcon = document.createElement('i');
       folderIcon.className = 'far fa-folder-open fa-fw';
-      var catsSpan = document.createElement('span');
-      catsSpan.className = 'categories';
-      catsSpan.textContent = post.categories.join(', ');
       catPiece.appendChild(folderIcon);
-      catPiece.appendChild(catsSpan);
+
+      post.categories.forEach(function (c) {
+        var name = String(c);
+        var url = catUrlMap[name.toLowerCase()] || slugifyFallback('categories', name);
+        catPiece.appendChild(makeClickablePill('card-cat-pill', name, url));
+      });
+
       itemsWrap.appendChild(catPiece);
     }
 
@@ -149,10 +215,9 @@
       tagsRow.appendChild(tagIcon);
 
       post.tags.forEach(function (t) {
-        var pill = document.createElement('span');
-        pill.className = 'card-tag-pill';
-        pill.textContent = '#' + String(t);
-        tagsRow.appendChild(pill);
+        var name = String(t);
+        var url = tagUrlMap[name.toLowerCase()] || slugifyFallback('tags', name);
+        tagsRow.appendChild(makeClickablePill('card-tag-pill', '#' + name, url));
       });
 
       meta.appendChild(tagsRow);
@@ -171,13 +236,16 @@
     }, { passive: true });
   }
 
-  function enhanceHomepageCards() {
+  function enhanceHomepageCards(siteData) {
     var list = document.getElementById('post-list');
     if (!list) return;
 
     var allPosts = getPostsData();
     var byUrl = {};
     allPosts.forEach(function (p) { byUrl[normalizePath(p.url)] = p; });
+
+    var catUrlMap = buildArchiveUrlMap(siteData.categories);
+    var tagUrlMap = buildArchiveUrlMap(siteData.tags);
 
     list.querySelectorAll('article.card-wrapper').forEach(function (card) {
       bindCardSpotlight(card);
@@ -195,7 +263,7 @@
       if (!cardBody) return;
 
       var oldMeta = cardBody.querySelector('.post-meta');
-      var newMeta = buildCardMetaElement(post);
+      var newMeta = buildCardMetaElement(post, catUrlMap, tagUrlMap);
       if (oldMeta) oldMeta.replaceWith(newMeta);
       else cardBody.appendChild(newMeta);
     });
@@ -235,13 +303,13 @@
     }
   }
 
-  function renderTerminalPrompt(catData, currentPath, postCatCtx) {
+  function renderTerminalPrompt(siteData, currentPath, postCtx) {
     try {
       var breadcrumb = document.querySelector('#breadcrumb');
       if (!breadcrumb) return;
 
       var segments = currentPath.split('/').filter(Boolean);
-      var aboutPath = catData && catData.aboutUrl ? normalizePath(catData.aboutUrl) : '/about';
+      var aboutPath = siteData && siteData.aboutUrl ? normalizePath(siteData.aboutUrl) : '/about';
       var isPost = !!document.querySelector('article:not(.card-wrapper) header .post-meta');
       var cmd = 'ls ~/write-ups/';
 
@@ -251,17 +319,19 @@
         if (!postTitle && segments.length) {
           postTitle = decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
         }
-        if (postCatCtx && postCatCtx.name) {
-          cmd = 'cat ~/write-ups/"' + postCatCtx.name + '"/"' + postTitle + '"';
+        if (postCtx && postCtx.name && postCtx.kind) {
+          cmd = 'cat ~/write-ups/' + postCtx.kind + '/"' + postCtx.name + '"/"' + postTitle + '"';
         } else {
           cmd = 'cat ~/write-ups/"' + postTitle + '"';
         }
       } else if (currentPath === aboutPath) {
         cmd = 'whoami';
-      } else if (segments[0] === 'categories' && segments.length >= 2) {
-        var resolved = resolveCategoryFromPath(currentPath, catData);
-        var catLabel = resolved ? resolved.name : decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
-        cmd = 'ls ~/write-ups/"' + catLabel + '"/';
+      } else if ((segments[0] === 'categories' || segments[0] === 'tags') && segments.length >= 2) {
+        var resolved = resolveArchiveFromPath(currentPath, siteData);
+        var label = resolved ? resolved.name : decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
+        cmd = 'ls ~/write-ups/' + segments[0] + '/"' + label + '"/';
+      } else if (segments.length === 1 && (segments[0] === 'categories' || segments[0] === 'tags')) {
+        cmd = 'ls ~/write-ups/' + segments[0] + '/';
       } else if (segments.length && !/^page\d+$/.test(segments[0])) {
         var section = decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
         cmd = section.indexOf(' ') !== -1 ? 'cd ~/"' + section + '"' : 'cd ~/' + section;
@@ -281,32 +351,36 @@
     }
   }
 
-  function renderCategoryAsHomepage(catData, currentPath) {
+  function renderArchiveAsHomepage(siteData, currentPath) {
     var pageCat = document.getElementById('page-category');
-    if (!pageCat || document.getElementById('post-list')) return;
+    var pageTag = document.getElementById('page-tag');
+    var pageRoot = pageCat || pageTag;
+    if (!pageRoot || document.getElementById('post-list')) return;
 
+    var kind = pageTag ? 'tags' : 'categories';
+    var field = pageTag ? 'tags' : 'categories';
     var allPosts = getPostsData();
-    var resolvedCat = resolveCategoryFromPath(currentPath, catData);
-    var catName = resolvedCat ? resolvedCat.name : '';
+    var resolved = resolveArchiveFromPath(currentPath, siteData);
+    var archiveName = resolved ? resolved.name : '';
 
-    if (!catName) {
-      var h1 = pageCat.querySelector('h1');
+    if (!archiveName) {
+      var h1 = pageRoot.querySelector('h1');
       if (h1) {
         var clone = h1.cloneNode(true);
         clone.querySelectorAll('i, span').forEach(function (el) { el.remove(); });
-        catName = clone.textContent.trim();
+        archiveName = clone.textContent.trim();
       }
     }
 
-    if (!catName) {
-      pageCat.style.opacity = '1';
+    if (!archiveName) {
+      pageRoot.style.opacity = '1';
       return;
     }
 
-    var targetLower = catName.toLowerCase();
+    var targetLower = archiveName.toLowerCase();
     var matched = allPosts.filter(function (post) {
-      return Array.isArray(post.categories) && post.categories.some(function (c) {
-        return String(c).toLowerCase() === targetLower;
+      return Array.isArray(post[field]) && post[field].some(function (val) {
+        return String(val).toLowerCase() === targetLower;
       });
     });
 
@@ -316,6 +390,9 @@
 
     var main = document.querySelector('#main-wrapper main');
     if (!main) return;
+
+    var catUrlMap = buildArchiveUrlMap(siteData.categories);
+    var tagUrlMap = buildArchiveUrlMap(siteData.tags);
 
     var PER_PAGE = 5;
     var totalPages = Math.max(1, Math.ceil(ordered.length / PER_PAGE));
@@ -339,9 +416,9 @@
       link.href = post.url;
       link.className = 'post-preview row g-0 flex-md-row-reverse';
 
-      function recordCatClick() { saveCategoryContext(catName, currentPath, post.url); }
-      link.addEventListener('click', recordCatClick);
-      link.addEventListener('auxclick', recordCatClick);
+      function recordArchiveClick() { saveArchiveContext(kind, archiveName, currentPath, post.url); }
+      link.addEventListener('click', recordArchiveClick);
+      link.addEventListener('auxclick', recordArchiveClick);
 
       var hasImage = !!(post.image && post.image.trim());
       if (hasImage) {
@@ -376,7 +453,7 @@
 
       cardBody.appendChild(title);
       cardBody.appendChild(descWrap);
-      cardBody.appendChild(buildCardMetaElement(post));
+      cardBody.appendChild(buildCardMetaElement(post, catUrlMap, tagUrlMap));
       bodyCol.appendChild(cardBody);
       link.appendChild(bodyCol);
       art.appendChild(link);
@@ -458,29 +535,30 @@
         titleEl.classList.add('term-title-fx');
       }
 
-      var data = getCategoriesData();
+      var data = getSiteData();
       var currentPath = normalizePath(window.location.pathname);
       var homePath = normalizePath(data.homeUrl);
       var aboutPath = normalizePath(data.aboutUrl);
       var isHomeOrPaginated = currentPath === homePath || /^\/page\d+$/.test(currentPath);
       var isCategoryView = !!document.getElementById('page-category') || /^\/categories\/.+/.test(currentPath);
+      var isTagView = !!document.getElementById('page-tag') || /^\/tags\/.+/.test(currentPath);
       var isPost = !!document.querySelector('article:not(.card-wrapper) header .post-meta');
 
-      if (isHomeOrPaginated || isCategoryView) document.body.classList.add('is-dashboard');
+      if (isHomeOrPaginated || isCategoryView || isTagView) document.body.classList.add('is-dashboard');
       else document.body.classList.remove('is-dashboard');
 
       if (isHomeOrPaginated) {
-        clearCategoryContext();
+        clearArchiveContext();
         var homeList = document.getElementById('post-list');
         if (homeList && !homeList.getAttribute('data-home-ctx-bound')) {
           homeList.setAttribute('data-home-ctx-bound', '1');
-          homeList.addEventListener('click', clearCategoryContext);
-          homeList.addEventListener('auxclick', clearCategoryContext);
+          homeList.addEventListener('click', clearArchiveContext);
+          homeList.addEventListener('auxclick', clearArchiveContext);
         }
       }
 
-      var postCatCtx = isPost ? getPostCategoryContext(data, currentPath) : null;
-      renderTerminalPrompt(data, currentPath, postCatCtx);
+      var postCtx = isPost ? getPostArchiveContext(data, currentPath) : null;
+      renderTerminalPrompt(data, currentPath, postCtx);
 
       var nav = document.querySelector('#sidebar nav');
       if (nav && !document.getElementById('sidebar-categories-box')) {
@@ -533,7 +611,9 @@
         if (cats.length) {
           cats.forEach(function (cat) {
             var catPath = normalizePath(cat.url);
-            var isActive = currentPath === catPath || (postCatCtx && (postCatCtx.url === catPath || String(postCatCtx.name).toLowerCase() === String(cat.name).toLowerCase()));
+            var isCatCtx = postCtx && postCtx.kind === 'categories' &&
+              (postCtx.url === catPath || String(postCtx.name).toLowerCase() === String(cat.name).toLowerCase());
+            var isActive = currentPath === catPath || isCatCtx;
             list.appendChild(makeCatRow(cat.name, cat.count, cat.url, isActive));
           });
         } else {
@@ -569,8 +649,8 @@
         bottom.appendChild(whoami);
       }
 
-      renderCategoryAsHomepage(data, currentPath);
-      enhanceHomepageCards();
+      renderArchiveAsHomepage(data, currentPath);
+      enhanceHomepageCards(data);
       syncFixedPaginationLayout();
     } catch (e) {
       console.error('Sidebar/Category UI error:', e);
@@ -593,9 +673,9 @@
   window.addEventListener('pageshow', function (e) {
     if (e.persisted) {
       var currentPath = normalizePath(window.location.pathname);
-      var data = getCategoriesData();
+      var data = getSiteData();
       var homePath = normalizePath(data.homeUrl);
-      if (currentPath === homePath || /^\/page\d+$/.test(currentPath)) clearCategoryContext();
+      if (currentPath === homePath || /^\/page\d+$/.test(currentPath)) clearArchiveContext();
     }
     syncCategoryBoxHeight();
     syncFixedPaginationLayout();

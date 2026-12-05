@@ -1,5 +1,19 @@
 (function () {
   var STORAGE_KEY = 'cynj4x-theme';
+
+  /* Unregister any legacy PWA service workers & caches so normal refresh always loads fresh assets */
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { reg.unregister(); });
+      });
+    }
+    if ('caches' in window) {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (k) { caches.delete(k); });
+      });
+    }
+  } catch (e) {}
   var SUN_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
       '<circle cx="12" cy="12" r="4"></circle>' +

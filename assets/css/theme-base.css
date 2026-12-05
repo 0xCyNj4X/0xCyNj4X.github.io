@@ -295,14 +295,16 @@ body {
   color: var(--t-text) !important;
 }
 
-/* Prevent flash of default Chirpy category list before card view mounts */
-#page-category {
+/* Prevent flash of default Chirpy category/tag list before card view mounts */
+#page-category,
+#page-tag {
   opacity: 0;
 }
 
-/* Hide back-to-top button on homepage & category dashboards */
+/* Hide back-to-top button on homepage, category, and tag dashboards */
 body.is-dashboard #back-to-top,
 body:has(#post-list) #back-to-top,
-body:has(#page-category) #back-to-top {
+body:has(#page-category) #back-to-top,
+body:has(#page-tag) #back-to-top {
   display: none !important;
 }
