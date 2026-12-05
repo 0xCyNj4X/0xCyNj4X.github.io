@@ -377,18 +377,38 @@ nav[aria-label="Page Navigation"] .pagination {
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.pagination .page-item:not(.disabled):not(.active) .page-link:hover {
+.pagination .page-item:not(.disabled) .page-link:hover {
   border-color: var(--t-accent-border) !important;
   color: var(--t-accent) !important;
   background-color: var(--t-accent-soft) !important;
 }
 
-.pagination .page-item.active .page-link {
-  background-color: var(--t-accent-med) !important;
-  border-color: var(--t-accent) !important;
-  color: var(--t-accent) !important;
-  font-weight: 700 !important;
-  box-shadow: 0 0 10px var(--t-accent-glow) !important;
+.pagination .page-index {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18rem;
+  height: 34px;
+  padding: 0 0.55rem;
+  margin: 0 !important;
+  font-size: 0.85rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.pagination .page-index-current {
+  color: var(--t-accent);
+  font-weight: 700;
+}
+
+.pagination .page-index-sep {
+  color: var(--t-text-muted);
+  opacity: 0.75;
+}
+
+.pagination .page-index-total {
+  color: var(--t-text);
 }
 
 .pagination .page-item.disabled .page-link {

@@ -502,16 +502,17 @@
         var ul = document.createElement('ul');
         ul.className = 'pagination align-items-center mt-4 mb-0';
 
-        function addNavItem(label, targetPage, disabled, active, isIcon) {
+        function addArrowItem(iconHtml, targetPage, disabled, ariaLabel) {
           var li = document.createElement('li');
-          li.className = 'page-item' + (disabled ? ' disabled' : '') + (active ? ' active' : '');
+          li.className = 'page-item' + (disabled ? ' disabled' : '');
 
-          var el = document.createElement(disabled || active ? 'span' : 'a');
+          var el = document.createElement(disabled ? 'span' : 'a');
           el.className = 'page-link';
-          if (isIcon) el.innerHTML = label;
-          else el.textContent = String(label);
+          el.setAttribute('aria-label', ariaLabel);
+          if (disabled) el.setAttribute('aria-disabled', 'true');
+          el.innerHTML = iconHtml;
 
-          if (!disabled && !active) {
+          if (!disabled) {
             el.href = targetPage === 1 ? window.location.pathname : (window.location.pathname + '?page=' + targetPage);
             el.addEventListener('click', function (e) {
               e.preventDefault();
@@ -524,12 +525,32 @@
           ul.appendChild(li);
         }
 
-        var winStart = totalPages <= 3 ? 1 : Math.max(1, Math.min(pageNum - 1, totalPages - 2));
-        var winEnd = Math.min(totalPages, winStart + 2);
+        function addIndexItem(current, total) {
+          var li = document.createElement('li');
+          li.className = 'page-index';
+          li.setAttribute('aria-current', 'page');
 
-        addNavItem('<i class="fas fa-angle-left"></i>', pageNum - 1, pageNum <= 1, false, true);
-        for (var p = winStart; p <= winEnd; p++) addNavItem(p, p, false, p === pageNum, false);
-        addNavItem('<i class="fas fa-angle-right"></i>', pageNum + 1, pageNum >= totalPages, false, true);
+          var curSpan = document.createElement('span');
+          curSpan.className = 'page-index-current';
+          curSpan.textContent = String(current);
+
+          var sepSpan = document.createElement('span');
+          sepSpan.className = 'page-index-sep';
+          sepSpan.textContent = '/';
+
+          var totSpan = document.createElement('span');
+          totSpan.className = 'page-index-total';
+          totSpan.textContent = String(total);
+
+          li.appendChild(curSpan);
+          li.appendChild(sepSpan);
+          li.appendChild(totSpan);
+          ul.appendChild(li);
+        }
+
+        addArrowItem('<i class="fas fa-angle-left"></i>', pageNum - 1, pageNum <= 1, 'previous-page');
+        addIndexItem(pageNum, totalPages);
+        addArrowItem('<i class="fas fa-angle-right"></i>', pageNum + 1, pageNum >= totalPages, 'next-page');
 
         navEl.appendChild(ul);
         main.appendChild(navEl);
