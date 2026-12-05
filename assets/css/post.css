@@ -1,5 +1,5 @@
 /* Differentiated Post Hero Header Card (title, description, main image, meta) */
-article:not(.card-wrapper) > header {
+main > article:not(.card-wrapper):not(.term-search-card) > header {
   background: linear-gradient(180deg, var(--t-surface) 0%, var(--t-bg) 100%);
   border: 1.5px solid var(--t-accent-border);
   border-top: 3px solid var(--t-accent);
@@ -10,24 +10,24 @@ article:not(.card-wrapper) > header {
   box-shadow: var(--t-img-shadow);
 }
 
-article:not(.card-wrapper) > header h1 {
+main > article:not(.card-wrapper):not(.term-search-card) > header h1 {
   margin-top: 0 !important;
   padding-bottom: 0.35rem;
 }
 
-article:not(.card-wrapper) > header .post-desc {
+main > article:not(.card-wrapper):not(.term-search-card) > header .post-desc {
   margin-top: 0.55rem !important;
   margin-bottom: 0.9rem !important;
 }
 
-article:not(.card-wrapper) > header .post-meta > .d-flex {
+main > article:not(.card-wrapper):not(.term-search-card) > header .post-meta > .d-flex {
   margin-top: 0.35rem;
   padding-top: 0.65rem;
   border-top: 1px dashed var(--t-border);
 }
 
 @media (max-width: 575.98px) {
-  article:not(.card-wrapper) > header {
+  main > article:not(.card-wrapper):not(.term-search-card) > header {
     padding: 1rem 1rem 0.9rem;
     margin-top: 0.65rem !important;
     margin-bottom: 1.25rem !important;
