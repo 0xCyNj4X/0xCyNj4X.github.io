@@ -84,25 +84,17 @@
 }
 
 @keyframes term-glitch-slice-a {
-  0%, 88%, 97%, 100% { opacity: 0; transform: translate(0, 0); clip-path: inset(0 0 100% 0); }
-  89.5% { opacity: 0.72; transform: translate(-2.5px, -0.5px); clip-path: inset(12% 0 58% 0); }
-  92% { opacity: 0.65; transform: translate(2px, 0.5px); clip-path: inset(62% 0 14% 0); }
-  94.5% { opacity: 0.45; transform: translate(-1.5px, 0); clip-path: inset(32% 0 42% 0); }
+  0%, 88%, 97%, 100% { opacity: 0; transform: translate(0, 0); -webkit-clip-path: inset(0 0 100% 0); clip-path: inset(0 0 100% 0); }
+  89.5% { opacity: 0.72; transform: translate(-2.5px, -0.5px); -webkit-clip-path: inset(12% 0 58% 0); clip-path: inset(12% 0 58% 0); }
+  92% { opacity: 0.65; transform: translate(2px, 0.5px); -webkit-clip-path: inset(62% 0 14% 0); clip-path: inset(62% 0 14% 0); }
+  94.5% { opacity: 0.45; transform: translate(-1.5px, 0); -webkit-clip-path: inset(32% 0 42% 0); clip-path: inset(32% 0 42% 0); }
 }
 
 @keyframes term-glitch-slice-b {
-  0%, 88%, 97%, 100% { opacity: 0; transform: translate(0, 0); clip-path: inset(100% 0 0 0); }
-  89.5% { opacity: 0.62; transform: translate(2.5px, 0.5px); clip-path: inset(56% 0 12% 0); }
-  92% { opacity: 0.58; transform: translate(-2px, -0.5px); clip-path: inset(18% 0 54% 0); }
-  94.5% { opacity: 0.4; transform: translate(1.5px, 0); clip-path: inset(44% 0 28% 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #sidebar .term-title-fx,
-  #sidebar .term-title-fx::before,
-  #sidebar .term-title-fx::after {
-    animation: none !important;
-  }
+  0%, 88%, 97%, 100% { opacity: 0; transform: translate(0, 0); -webkit-clip-path: inset(100% 0 0 0); clip-path: inset(100% 0 0 0); }
+  89.5% { opacity: 0.62; transform: translate(2.5px, 0.5px); -webkit-clip-path: inset(56% 0 12% 0); clip-path: inset(56% 0 12% 0); }
+  92% { opacity: 0.58; transform: translate(-2px, -0.5px); -webkit-clip-path: inset(18% 0 54% 0); clip-path: inset(18% 0 54% 0); }
+  94.5% { opacity: 0.4; transform: translate(1.5px, 0); -webkit-clip-path: inset(44% 0 28% 0); clip-path: inset(44% 0 28% 0); }
 }
 
 #sidebar .site-subtitle {
@@ -343,11 +335,13 @@
 }
 
 #sidebar .sidebar-bottom a#sidebar-whoami:hover .whoami-prompt,
+#sidebar .sidebar-bottom a#sidebar-whoami:active .whoami-prompt,
 #sidebar .sidebar-bottom a#sidebar-whoami.is-active .whoami-prompt {
   color: var(--t-whoami-hover-text) !important;
 }
 
 #sidebar .sidebar-bottom a#sidebar-whoami:hover .whoami-cursor,
+#sidebar .sidebar-bottom a#sidebar-whoami:active .whoami-cursor,
 #sidebar .sidebar-bottom a#sidebar-whoami.is-active .whoami-cursor {
   background-color: var(--t-whoami-hover-text) !important;
 }
@@ -487,6 +481,7 @@ article header p.post-desc {
     font-weight: 700 !important;
     line-height: 1.3 !important;
     color: var(--t-accent) !important;
+    text-shadow: 0 0 10px var(--t-title-glow);
     text-align: center !important;
     white-space: nowrap !important;
     overflow: hidden !important;

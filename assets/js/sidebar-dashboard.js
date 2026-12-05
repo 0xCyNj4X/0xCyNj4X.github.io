@@ -263,7 +263,7 @@
       touchTimer = setTimeout(function () {
         card.classList.remove('is-touch-active');
         touchTimer = null;
-      }, 360);
+      }, 800);
     }
 
     card.addEventListener('mousemove', function (e) {
@@ -284,29 +284,48 @@
 
   var cardSweepObserver = null;
 
+  function triggerCardSweep(card, delayMs) {
+    if (!card) return;
+    setTimeout(function () {
+      if (!card.isConnected) return;
+      card.classList.remove('is-touch-sweep');
+      void card.offsetWidth;
+      card.classList.add('is-touch-sweep');
+    }, delayMs || 0);
+  }
+
   function observeMobileCardSweeps(list) {
     if (!list || !('IntersectionObserver' in window)) return;
-    var isTouch = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!isTouch || reduced) return;
+    var hasNoHover = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    var hasTouch = 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
+    var isNarrow = window.innerWidth < 850;
+    if (!hasNoHover && !hasTouch && !isNarrow) return;
+
+    var initialVisibleIdx = 0;
 
     if (!cardSweepObserver) {
       cardSweepObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           var card = entry.target;
           if (entry.isIntersecting) {
-            card.classList.remove('is-touch-sweep');
-            void card.offsetWidth;
-            card.classList.add('is-touch-sweep');
+            var delay = card.getAttribute('data-sweep-initial') ? 0 : 120;
+            card.setAttribute('data-sweep-initial', '1');
+            triggerCardSweep(card, delay);
           } else {
             card.classList.remove('is-touch-sweep');
           }
         });
-      }, { threshold: 0.25 });
+      }, { threshold: 0.2 });
     }
 
     list.querySelectorAll('article.card-wrapper:not([data-sweep-observed])').forEach(function (card) {
       card.setAttribute('data-sweep-observed', '1');
+      var rect = card.getBoundingClientRect();
+      if (rect.top < (window.innerHeight || document.documentElement.clientHeight) && rect.bottom > 0) {
+        card.setAttribute('data-sweep-initial', '1');
+        triggerCardSweep(card, 180 + initialVisibleIdx * 220);
+        initialVisibleIdx++;
+      }
       cardSweepObserver.observe(card);
     });
   }

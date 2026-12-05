@@ -206,16 +206,15 @@
   var observer = null;
 
   function launchConfetti() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
     var canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.position = 'fixed';
-    canvas.style.inset = '0';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     canvas.style.pointerEvents = 'none';
-    canvas.style.zIndex = '10000';
+    canvas.style.zIndex = '2147483647';
     document.body.appendChild(canvas);
 
     var ctx = canvas.getContext('2d');
@@ -225,17 +224,20 @@
     }
 
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var viewW = canvas.clientWidth || window.innerWidth || document.documentElement.clientWidth;
+    var viewH = canvas.clientHeight || window.innerHeight || document.documentElement.clientHeight;
     function resize() {
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
+      viewW = canvas.clientWidth || window.innerWidth || document.documentElement.clientWidth;
+      viewH = canvas.clientHeight || window.innerHeight || document.documentElement.clientHeight;
+      canvas.width = Math.max(1, Math.floor(viewW * dpr));
+      canvas.height = Math.max(1, Math.floor(viewH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
+    window.addEventListener('resize', resize, { passive: true });
 
     var colors = ['#4ade80', '#86efac', '#22d3ee', '#facc15', '#f472b6', '#e5e7eb'];
     var particles = [];
-    var w = window.innerWidth;
-    var h = window.innerHeight;
 
     function spawnBurst(originX, baseAngle, spread, count) {
       for (var i = 0; i < count; i++) {
@@ -243,7 +245,7 @@
         var speed = 9 + Math.random() * 11;
         particles.push({
           x: originX,
-          y: h - 10,
+          y: viewH - 10,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           size: 5 + Math.random() * 5,
@@ -256,12 +258,12 @@
       }
     }
 
-    spawnBurst(w * 0.18, -Math.PI / 3, 0.75, 36);
-    spawnBurst(w * 0.82, -2 * Math.PI / 3, 0.75, 36);
-    spawnBurst(w * 0.5, -Math.PI / 2, 1.0, 28);
+    spawnBurst(viewW * 0.18, -Math.PI / 3, 0.75, 36);
+    spawnBurst(viewW * 0.82, -2 * Math.PI / 3, 0.75, 36);
+    spawnBurst(viewW * 0.5, -Math.PI / 2, 1.0, 28);
 
     function frame() {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.clearRect(0, 0, viewW, viewH);
       var alive = false;
 
       for (var i = 0; i < particles.length; i++) {
@@ -273,7 +275,7 @@
         p.tilt += p.tiltSpeed;
         p.alpha -= p.decay;
 
-        if (p.alpha > 0.02 && p.y < window.innerHeight + 30) {
+        if (p.alpha > 0.02 && p.y < viewH + 30) {
           alive = true;
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.alpha);
@@ -288,6 +290,7 @@
       if (alive) {
         requestAnimationFrame(frame);
       } else {
+        window.removeEventListener('resize', resize);
         canvas.remove();
       }
     }
@@ -319,18 +322,26 @@
         observer = null;
       }
       window.removeEventListener('scroll', checkScrollEnd);
+      window.removeEventListener('touchend', checkScrollEnd);
+      window.removeEventListener('resize', checkScrollEnd);
       launchConfetti();
     }
 
     function checkScrollEnd() {
       if (triggered) return;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (document.readyState !== 'complete' && scrollY < 20) return;
+
       var rect = sentinel.getBoundingClientRect();
-      if (rect.top <= window.innerHeight - 20) {
+      var atBottom = (scrollY + vh >= document.documentElement.scrollHeight - 24);
+      if (rect.top <= vh - 10 || atBottom) {
         triggerOnce();
       }
     }
 
-    if ('IntersectionObserver' in window && !observer) {
+    function startObserver() {
+      if (triggered || !('IntersectionObserver' in window) || observer) return;
       observer = new IntersectionObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
           if (entries[i].isIntersecting) {
@@ -338,11 +349,17 @@
             break;
           }
         }
-      }, { rootMargin: '0px 0px -20px 0px', threshold: 0 });
+      }, { rootMargin: '0px', threshold: 0 });
       observer.observe(sentinel);
+      checkScrollEnd();
     }
 
+    if (document.readyState === 'complete') startObserver();
+    else window.addEventListener('load', startObserver);
+
     window.addEventListener('scroll', checkScrollEnd, { passive: true });
+    window.addEventListener('touchend', checkScrollEnd, { passive: true });
+    window.addEventListener('resize', checkScrollEnd, { passive: true });
   }
 
   if (document.readyState !== 'loading') initEndOfPostConfetti();

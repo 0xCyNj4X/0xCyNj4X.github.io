@@ -70,24 +70,25 @@
   100% { opacity: 0; }
 }
 
-@media (hover: none), (pointer: coarse) {
-  #post-list .card-wrapper.is-touch-sweep::after {
-    animation: card-shimmer-sweep 1.35s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+@keyframes card-border-glow {
+  0%, 100% {
+    box-shadow: none;
   }
-
-  #post-list .card-wrapper.is-touch-sweep::before {
-    animation: card-spotlight-pulse 1.35s ease forwards;
+  45% {
+    box-shadow: 0 6px 20px var(--t-card-hover-shadow), 0 0 14px var(--t-accent-glow);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  #post-list .card-wrapper,
-  #post-list .card-wrapper::before,
-  #post-list .card-wrapper::after,
-  #post-list .preview-img img {
-    transition: none !important;
-    animation: none !important;
-  }
+#post-list .card-wrapper.is-touch-sweep {
+  animation: card-border-glow 1.35s ease forwards;
+}
+
+#post-list .card-wrapper.is-touch-sweep::after {
+  animation: card-shimmer-sweep 1.35s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+#post-list .card-wrapper.is-touch-sweep::before {
+  animation: card-spotlight-pulse 1.35s ease forwards;
 }
 
 #post-list .card-wrapper .post-preview {
