@@ -614,10 +614,10 @@ article header p.post-desc {
 /* Back-to-top button (shown on Post & About pages; hidden on dashboards above) */
 #back-to-top {
   position: fixed !important;
-  bottom: 1rem !important;
-  right: 0.75rem !important;
-  width: 42px !important;
-  height: 42px !important;
+  bottom: 1.15rem !important;
+  right: 0.85rem !important;
+  width: 54px !important;
+  height: 54px !important;
   padding: 0 !important;
   border-radius: 50% !important;
   background-color: var(--t-surface) !important;
@@ -630,8 +630,10 @@ article header p.post-desc {
 
 @media (min-width: 850px) {
   #back-to-top {
+    width: 50px !important;
+    height: 50px !important;
     bottom: 1.5rem !important;
-    right: 11px !important;
+    right: 10px !important;
   }
 }
 
@@ -649,10 +651,17 @@ article header p.post-desc {
   left: 50%;
   transform: translate(-50%, -50%);
   color: var(--t-accent) !important;
-  font-size: 1rem;
+  font-size: 1.35rem;
   line-height: 1;
   pointer-events: none;
   transition: color 0.2s ease;
+}
+
+@media (min-width: 850px) {
+  #back-to-top i,
+  #back-to-top svg:not(.btt-progress-ring) {
+    font-size: 1.25rem;
+  }
 }
 
 #back-to-top:hover i { color: var(--t-accent-hover) !important; }

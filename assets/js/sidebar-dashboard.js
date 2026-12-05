@@ -39,8 +39,8 @@
     var slug = String(name || '')
       .toLowerCase()
       .trim()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
     return '/' + kind + '/' + encodeURIComponent(slug || String(name).toLowerCase()) + '/';
   }
 
@@ -63,7 +63,7 @@
 
     return {
       kind: kind,
-      name: decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' '),
+      name: decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' '),
       url: norm
     };
   }
@@ -163,7 +163,130 @@
     return pill;
   }
 
+  function formatCardTooltipDate(tsSeconds) {
+    var num = Number(tsSeconds);
+    if (!num || isNaN(num)) return '';
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      }).format(new Date(num * 1000));
+    } catch (e) {
+      return new Date(num * 1000).toLocaleString();
+    }
+  }
+
+  var cardTooltipEl = null;
+  var cardTooltipTarget = null;
+  var cardTooltipHideTimer = null;
+  var cardTooltipBound = false;
+
+  function hideCardTooltip() {
+    if (cardTooltipHideTimer) {
+      clearTimeout(cardTooltipHideTimer);
+      cardTooltipHideTimer = null;
+    }
+    cardTooltipTarget = null;
+    if (cardTooltipEl) cardTooltipEl.classList.remove('is-visible');
+  }
+
+  function showCardTooltip(target, autoHideMs) {
+    if (!target || !target.isConnected) return;
+    var text = target.getAttribute('data-card-tip');
+    if (!text) return;
+
+    if (!cardTooltipEl) {
+      cardTooltipEl = document.createElement('div');
+      cardTooltipEl.id = 'card-meta-tooltip';
+      cardTooltipEl.setAttribute('role', 'tooltip');
+      document.body.appendChild(cardTooltipEl);
+    }
+
+    if (cardTooltipHideTimer) {
+      clearTimeout(cardTooltipHideTimer);
+      cardTooltipHideTimer = null;
+    }
+
+    cardTooltipTarget = target;
+    cardTooltipEl.textContent = text;
+    cardTooltipEl.classList.add('is-visible');
+
+    var rect = target.getBoundingClientRect();
+    var tipW = cardTooltipEl.offsetWidth;
+    var tipH = cardTooltipEl.offsetHeight;
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+
+    var left = rect.left + (rect.width - tipW) / 2;
+    left = Math.max(8, Math.min(vw - tipW - 8, left));
+
+    var top = rect.bottom + 8;
+    if (top + tipH > vh - 8 && rect.top - tipH - 8 >= 8) {
+      top = rect.top - tipH - 8;
+    }
+
+    cardTooltipEl.style.left = Math.round(left) + 'px';
+    cardTooltipEl.style.top = Math.round(top) + 'px';
+
+    if (autoHideMs) {
+      cardTooltipHideTimer = setTimeout(hideCardTooltip, autoHideMs);
+    }
+  }
+
+  function bindGlobalCardTooltips() {
+    if (cardTooltipBound) return;
+    cardTooltipBound = true;
+
+    document.addEventListener('mouseover', function (e) {
+      var tipTarget = e.target && e.target.closest ? e.target.closest('[data-card-tip]') : null;
+      if (tipTarget) showCardTooltip(tipTarget, 0);
+    });
+
+    document.addEventListener('mouseout', function (e) {
+      if (!cardTooltipTarget) return;
+      var leaving = e.target && e.target.closest ? e.target.closest('[data-card-tip]') : null;
+      var entering = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-card-tip]') : null;
+      if (leaving === cardTooltipTarget && entering !== cardTooltipTarget) hideCardTooltip();
+    });
+
+    document.addEventListener('focusin', function (e) {
+      var tipTarget = e.target && e.target.closest ? e.target.closest('[data-card-tip]') : null;
+      if (tipTarget) showCardTooltip(tipTarget, 0);
+    });
+
+    document.addEventListener('focusout', function (e) {
+      if (cardTooltipTarget && e.target === cardTooltipTarget) hideCardTooltip();
+    });
+
+    document.addEventListener('click', function (e) {
+      var tipTarget = e.target && e.target.closest ? e.target.closest('[data-card-tip]') : null;
+      if (!tipTarget) {
+        hideCardTooltip();
+        return;
+      }
+      var isTouchEnv = (window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches) || e.pointerType === 'touch';
+      if (isTouchEnv) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (cardTooltipTarget === tipTarget && cardTooltipEl && cardTooltipEl.classList.contains('is-visible')) {
+          hideCardTooltip();
+        } else {
+          showCardTooltip(tipTarget, 2600);
+        }
+      }
+    });
+
+    window.addEventListener('scroll', hideCardTooltip, { passive: true });
+    window.addEventListener('resize', hideCardTooltip, { passive: true });
+  }
+
   function buildCardMetaElement(post, catUrlMap, tagUrlMap) {
+    bindGlobalCardTooltips();
+
     var meta = document.createElement('div');
     meta.className = 'post-meta flex-grow-1 d-flex';
 
@@ -174,6 +297,15 @@
     var hasUpdated = !!(post.updated && String(post.updated).trim());
     var datePiece = document.createElement('span');
     datePiece.className = 'card-meta-piece card-meta-date';
+
+    var tipTs = hasUpdated && post.updatedTs ? post.updatedTs : post.dateTs;
+    var formattedTipDate = formatCardTooltipDate(tipTs);
+    if (formattedTipDate) {
+      var dateTip = (hasUpdated ? 'Updated: ' : 'Published: ') + formattedTipDate;
+      datePiece.setAttribute('data-card-tip', dateTip);
+      datePiece.setAttribute('aria-label', dateTip);
+      datePiece.setAttribute('tabindex', '0');
+    }
 
     var dateIcon = document.createElement('i');
     dateIcon.className = 'far fa-calendar fa-fw';
@@ -188,6 +320,13 @@
     if (post.readTime && String(post.readTime).trim()) {
       var readPiece = document.createElement('span');
       readPiece.className = 'card-meta-piece card-meta-readtime';
+
+      if (typeof post.words === 'number' && !isNaN(post.words)) {
+        var wordsTip = post.words.toLocaleString() + (post.words === 1 ? ' word' : ' words');
+        readPiece.setAttribute('data-card-tip', wordsTip);
+        readPiece.setAttribute('aria-label', wordsTip);
+        readPiece.setAttribute('tabindex', '0');
+      }
 
       var readIcon = document.createElement('i');
       readIcon.className = 'far fa-clock fa-fw';
@@ -414,7 +553,7 @@
         var titleEl = document.querySelector('article:not(.card-wrapper) header h1');
         var postTitle = titleEl ? titleEl.textContent.trim() : '';
         if (!postTitle && segments.length) {
-          postTitle = decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
+          postTitle = decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
         }
         if (postCtx && postCtx.name && postCtx.kind) {
           cmd = 'cat ~/write-ups/' + postCtx.kind + '/"' + postCtx.name + '"/"' + postTitle + '"';
@@ -425,12 +564,12 @@
         cmd = 'whoami';
       } else if ((segments[0] === 'categories' || segments[0] === 'tags') && segments.length >= 2) {
         var resolved = resolveArchiveFromPath(currentPath, siteData);
-        var label = resolved ? resolved.name : decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
+        var label = resolved ? resolved.name : decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
         cmd = 'ls ~/write-ups/' + segments[0] + '/"' + label + '"/';
       } else if (segments.length === 1 && (segments[0] === 'categories' || segments[0] === 'tags')) {
         cmd = 'ls ~/write-ups/' + segments[0] + '/';
       } else if (segments.length && !/^page\d+$/.test(segments[0])) {
-        var section = decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
+        var section = decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
         cmd = section.indexOf(' ') !== -1 ? 'cd ~/"' + section + '"' : 'cd ~/' + section;
       }
 

@@ -236,31 +236,45 @@
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    var colors = ['#4ade80', '#86efac', '#22d3ee', '#facc15', '#f472b6', '#e5e7eb'];
+    var colors = ['#4ade80', '#22c55e', '#86efac', '#22d3ee', '#facc15', '#f472b6', '#fb7185', '#f8fafc'];
     var particles = [];
 
-    function spawnBurst(originX, baseAngle, spread, count) {
+    function spawnBurst(originX, originY, baseAngle, spread, count, powerScale) {
+      var heightBoost = Math.sqrt(Math.max(480, viewH) / 800);
       for (var i = 0; i < count; i++) {
         var angle = baseAngle + (Math.random() - 0.5) * spread;
-        var speed = 9 + Math.random() * 11;
+        var speed = (11 + Math.random() * 14) * heightBoost * (powerScale || 1);
+        var isRibbon = Math.random() < 0.35;
         particles.push({
           x: originX,
-          y: viewH - 10,
+          y: originY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 5 + Math.random() * 5,
+          w: isRibbon ? (4 + Math.random() * 4) : (7 + Math.random() * 6),
+          h: isRibbon ? (13 + Math.random() * 9) : (5 + Math.random() * 5),
           tilt: Math.random() * Math.PI * 2,
-          tiltSpeed: (Math.random() - 0.5) * 0.25,
+          tiltSpeed: (Math.random() - 0.5) * 0.28,
+          flip: Math.random() * Math.PI * 2,
+          flipSpeed: 0.12 + Math.random() * 0.18,
           color: colors[Math.floor(Math.random() * colors.length)],
           alpha: 1,
-          decay: 0.008 + Math.random() * 0.007
+          decay: 0.0042 + Math.random() * 0.0038
         });
       }
     }
 
-    spawnBurst(viewW * 0.18, -Math.PI / 3, 0.75, 36);
-    spawnBurst(viewW * 0.82, -2 * Math.PI / 3, 0.75, 36);
-    spawnBurst(viewW * 0.5, -Math.PI / 2, 1.0, 28);
+    /* Salvo 1: Strong bottom-left, bottom-right, and center-high celebratory burst */
+    spawnBurst(viewW * 0.12, viewH - 8, -Math.PI * 0.34, 0.72, 48, 1.05);
+    spawnBurst(viewW * 0.88, viewH - 8, -Math.PI * 0.66, 0.72, 48, 1.05);
+    spawnBurst(viewW * 0.5, viewH - 8, -Math.PI * 0.5, 1.15, 42, 1.12);
+
+    /* Salvo 2: Overlapping follow-up fountain 220ms later for fuller screen coverage */
+    setTimeout(function () {
+      if (!canvas.isConnected) return;
+      spawnBurst(viewW * 0.25, viewH - 8, -Math.PI * 0.4, 0.85, 36, 0.96);
+      spawnBurst(viewW * 0.75, viewH - 8, -Math.PI * 0.6, 0.85, 36, 0.96);
+      spawnBurst(viewW * 0.5, viewH - 8, -Math.PI * 0.5, 1.35, 24, 0.92);
+    }, 220);
 
     function frame() {
       ctx.clearRect(0, 0, viewW, viewH);
@@ -268,21 +282,23 @@
 
       for (var i = 0; i < particles.length; i++) {
         var p = particles[i];
-        p.vx *= 0.985;
-        p.vy = p.vy * 0.985 + 0.34;
+        p.vx = p.vx * 0.986 + Math.sin(p.flip) * 0.12;
+        p.vy = p.vy * 0.985 + 0.25;
         p.x += p.vx;
         p.y += p.vy;
         p.tilt += p.tiltSpeed;
+        p.flip += p.flipSpeed;
         p.alpha -= p.decay;
 
-        if (p.alpha > 0.02 && p.y < viewH + 30) {
+        if (p.alpha > 0.02 && p.y < viewH + 40) {
           alive = true;
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.alpha);
           ctx.translate(p.x, p.y);
           ctx.rotate(p.tilt);
+          ctx.scale(1, Math.max(0.22, Math.abs(Math.cos(p.flip))));
           ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6);
+          ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
           ctx.restore();
         }
       }

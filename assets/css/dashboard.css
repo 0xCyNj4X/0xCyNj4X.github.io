@@ -290,6 +290,38 @@
   }
 }
 
+#post-list .card-meta-date[data-card-tip],
+#post-list .card-meta-readtime[data-card-tip] {
+  position: relative;
+  z-index: 3;
+  cursor: help;
+}
+
+#card-meta-tooltip {
+  position: fixed;
+  z-index: 10060;
+  pointer-events: none;
+  padding: 0.3rem 0.58rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--t-text-strong);
+  background: var(--t-toc-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--t-accent-border);
+  border-radius: 5px;
+  box-shadow: var(--t-toc-shadow);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+#card-meta-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 #post-list .card-meta-piece i {
   color: var(--t-accent);
   opacity: 0.85;

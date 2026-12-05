@@ -33,15 +33,48 @@ content:
 
       - name: categories
         label: Categories
-        type: string
-        list: true
-        description: "Up to 2 categories (e.g., Top Category, Sub Category)"
+        type: select
+        description: "Select existing categories or type a new one (up to 2)"
+        options:
+          multiple: true
+          creatable: true
+          max: 2
+          values:
+            - Testing
+            - Testing 2
+            - Testing 3
+            - Testing 4 Testing 4 Testing 4
+            - Testing 6
+            - Testing 7
+            - Testing 8
+            - Testing 9
+            - Testing 10
+            - Testing 11
+            - Testing 12
+            - Testing 13
+            - Testing 14
+            - Testing 15
+            - Testing 16
+            - Testing 17
+            - Testing 18
+            - Testing 19
+            - Testing 20
 
       - name: tags
         label: Tags
-        type: string
-        list: true
-        description: "Lowercase tags for the post"
+        type: select
+        description: "Select existing tags to avoid duplicates, or type to add a new tag"
+        options:
+          multiple: true
+          creatable: true
+          values:
+            - Are you sure?
+            - Hello
+            - Hello My Dear
+            - Play Time
+            - Test
+            - Test Book
+            - World
 
       - name: description
         label: Summary / Description
