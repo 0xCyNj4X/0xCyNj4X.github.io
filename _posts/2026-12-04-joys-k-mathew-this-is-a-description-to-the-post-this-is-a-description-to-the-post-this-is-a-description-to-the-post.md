@@ -154,6 +154,10 @@ How had she been so wrong? All her instincts and intuition completely failed her
 1. Hello
 2. Wordl
 
-/
+\[ \] Checklist item
+
+\[ \] First task to complete
+\[ \] Second task to verify
+\[x\] Initial baseline complete
 
 ---
