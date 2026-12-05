@@ -46,7 +46,9 @@
         'article:not(.card-wrapper) .content h6:not([data-toc-skip])'
       ].join(', ');
 
-      headings = Array.prototype.slice.call(document.querySelectorAll(selector));
+      headings = Array.prototype.slice.call(document.querySelectorAll(selector)).filter(function (h) {
+        return !h.closest('#post-inline-toc');
+      });
       renameTocTitle();
       if (!headings.length) return;
 
@@ -56,7 +58,7 @@
         if (lvl < minLevel) minLevel = lvl;
       });
 
-      function createList(basePad, stepPad) {
+      function createList() {
         var ol = document.createElement('ol');
         ol.className = 'custom-toc-list';
         var topIdx = 0;
@@ -64,26 +66,24 @@
         headings.forEach(function (h, i) {
           if (!h.id) h.id = 'heading-' + i;
           var depth = Math.max(0, parseInt(h.tagName.substring(1), 10) - minLevel);
+          var nextH = headings[i + 1];
+          var nextDepth = nextH ? Math.max(0, parseInt(nextH.tagName.substring(1), 10) - minLevel) : 0;
+
           var li = document.createElement('li');
-          li.className = 'custom-toc-item';
+          li.className = 'custom-toc-item' + (depth > 0 ? ' is-sub' : '') + (depth > 0 && nextDepth < depth ? ' is-last-sub' : '');
+          if (depth > 0) li.style.setProperty('--toc-depth', String(depth));
 
           var a = document.createElement('a');
           a.href = '#' + h.id;
           a.className = 'custom-toc-link';
-          a.style.paddingLeft = (basePad + depth * stepPad) + 'px';
 
-          var prefix = document.createElement('span');
           if (depth === 0) {
             topIdx += 1;
+            var prefix = document.createElement('span');
             prefix.className = 'custom-toc-cli-prefix';
-            prefix.textContent = (topIdx < 10 ? '0' + topIdx : String(topIdx)) + ' >';
-          } else {
-            prefix.className = 'custom-toc-sub-prefix';
-            var nextH = headings[i + 1];
-            var nextDepth = nextH ? Math.max(0, parseInt(nextH.tagName.substring(1), 10) - minLevel) : 0;
-            prefix.textContent = nextDepth >= depth ? '├─' : '└─';
+            prefix.textContent = (topIdx < 10 ? '0' + topIdx : String(topIdx)) + '.';
+            a.appendChild(prefix);
           }
-          a.appendChild(prefix);
 
           var labelSpan = document.createElement('span');
           labelSpan.className = 'custom-toc-text';
@@ -128,7 +128,7 @@
         return map;
       }
 
-      /* 1. Inline interactive TOC right before start of blog content */
+      /* 1. Inline interactive TOC blended inside start of blog content */
       var contentEl = document.querySelector('article:not(.card-wrapper):not(.term-search-card) > .content');
       if (contentEl && !document.getElementById('post-inline-toc')) {
         var inlineNav = document.createElement('nav');
@@ -144,7 +144,7 @@
         titleWrap.className = 'post-inline-toc-title-wrap';
         var promptEl = document.createElement('span');
         promptEl.className = 'post-inline-toc-prompt';
-        promptEl.textContent = '$';
+        promptEl.textContent = '#';
         var titleEl = document.createElement('span');
         titleEl.className = 'post-inline-toc-title';
         titleEl.textContent = 'Table of Contents';
@@ -166,7 +166,7 @@
 
         var inlineBody = document.createElement('div');
         inlineBody.className = 'post-inline-toc-body';
-        inlineBody.appendChild(createList(10, 16));
+        inlineBody.appendChild(createList());
 
         toggleBtn.addEventListener('click', function () {
           var collapsed = inlineNav.classList.toggle('is-collapsed');
@@ -176,7 +176,7 @@
 
         inlineNav.appendChild(toggleBtn);
         inlineNav.appendChild(inlineBody);
-        contentEl.parentNode.insertBefore(inlineNav, contentEl);
+        contentEl.insertBefore(inlineNav, contentEl.firstChild);
       }
 
       /* 2. Desktop floating terminal TOC popup */
@@ -221,7 +221,7 @@
 
         var body = document.createElement('div');
         body.className = 'toc-flyout-body';
-        body.appendChild(createList(10, 16));
+        body.appendChild(createList());
 
         flyout.appendChild(header);
         flyout.appendChild(body);
@@ -244,7 +244,7 @@
       if (mobileToc) {
         if (!mobileToc.querySelector('.custom-toc-list')) {
           mobileToc.innerHTML = '';
-          mobileToc.appendChild(createList(10, 16));
+          mobileToc.appendChild(createList());
         }
         if (!mobileToc.getAttribute('data-toc-close-bound')) {
           mobileToc.setAttribute('data-toc-close-bound', '1');
