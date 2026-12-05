@@ -170,13 +170,10 @@
     var primaryRow = document.createElement('div');
     primaryRow.className = 'card-meta-primary';
 
-    var itemsWrap = document.createElement('div');
-    itemsWrap.className = 'card-meta-items';
-
     /* Latest date (updated if newer, otherwise created) with plain calendar icon */
     var hasUpdated = !!(post.updated && String(post.updated).trim());
     var datePiece = document.createElement('span');
-    datePiece.className = 'card-meta-piece';
+    datePiece.className = 'card-meta-piece card-meta-date';
 
     var dateIcon = document.createElement('i');
     dateIcon.className = 'far fa-calendar fa-fw';
@@ -186,11 +183,26 @@
     timeEl.className = 'card-meta-date-val';
     timeEl.textContent = hasUpdated ? post.updated : (post.date || '');
     datePiece.appendChild(timeEl);
-    itemsWrap.appendChild(datePiece);
+    primaryRow.appendChild(datePiece);
+
+    if (post.readTime && String(post.readTime).trim()) {
+      var readPiece = document.createElement('span');
+      readPiece.className = 'card-meta-piece card-meta-readtime';
+
+      var readIcon = document.createElement('i');
+      readIcon.className = 'far fa-clock fa-fw';
+      readPiece.appendChild(readIcon);
+
+      var readVal = document.createElement('span');
+      readVal.className = 'card-meta-readtime-val';
+      readVal.textContent = String(post.readTime);
+      readPiece.appendChild(readVal);
+      primaryRow.appendChild(readPiece);
+    }
 
     if (Array.isArray(post.categories) && post.categories.length) {
       var catPiece = document.createElement('span');
-      catPiece.className = 'card-meta-piece';
+      catPiece.className = 'card-meta-piece card-meta-categories';
       var folderIcon = document.createElement('i');
       folderIcon.className = 'far fa-folder-open fa-fw';
       catPiece.appendChild(folderIcon);
@@ -201,10 +213,9 @@
         catPiece.appendChild(makeClickablePill('card-cat-pill', name, url));
       });
 
-      itemsWrap.appendChild(catPiece);
+      primaryRow.appendChild(catPiece);
     }
 
-    primaryRow.appendChild(itemsWrap);
     meta.appendChild(primaryRow);
 
     if (Array.isArray(post.tags) && post.tags.length) {

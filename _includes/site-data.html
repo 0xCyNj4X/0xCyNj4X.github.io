@@ -41,11 +41,17 @@
         {% assign updated_fmt = post.last_modified_at | date: "%b %-d, %Y" %}
       {% endif %}
     {% endif %}
+    {% assign post_words = post.content | strip_html | number_of_words: 'auto' %}
+    {% assign read_mins = post_words | divided_by: 180 %}
+    {% unless read_mins > 0 %}
+      {% assign read_mins = 1 %}
+    {% endunless %}
     {
       "title": {{ post.title | jsonify | replace: '</', '<\/' }},
       "url": {{ post.url | relative_url | jsonify }},
       "date": {{ post.date | date: "%b %-d, %Y" | jsonify }},
       "updated": {{ updated_fmt | jsonify }},
+      "readTime": "{{ read_mins }} min read",
       "desc": {{ post_desc | jsonify | replace: '</', '<\/' }},
       "categories": {{ post.categories | jsonify | replace: '</', '<\/' }},
       "tags": {{ post.tags | jsonify | replace: '</', '<\/' }},

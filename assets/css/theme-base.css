@@ -21,6 +21,7 @@ html[data-bs-theme="dark"] {
   --t-accent-soft: rgba(74, 222, 128, 0.08);
   --t-accent-med: rgba(74, 222, 128, 0.13);
   --t-accent-border: rgba(74, 222, 128, 0.45);
+  --t-card-border: rgba(74, 222, 128, 0.16);
   --t-accent-glow: rgba(74, 222, 128, 0.16);
   --t-title-glow: rgba(74, 222, 128, 0.28);
   --t-glitch-a: #22d3ee;
@@ -112,6 +113,7 @@ html[data-bs-theme="dark"] {
     --t-accent-soft: rgba(21, 128, 61, 0.08);
     --t-accent-med: rgba(21, 128, 61, 0.13);
     --t-accent-border: rgba(21, 128, 61, 0.4);
+    --t-card-border: rgba(21, 128, 61, 0.18);
     --t-accent-glow: rgba(21, 128, 61, 0.16);
     --t-title-glow: rgba(21, 128, 61, 0.2);
     --t-glitch-a: #0284c7;
@@ -186,6 +188,7 @@ html[data-bs-theme="light"] {
   --t-accent-soft: rgba(21, 128, 61, 0.08);
   --t-accent-med: rgba(21, 128, 61, 0.13);
   --t-accent-border: rgba(21, 128, 61, 0.4);
+  --t-card-border: rgba(21, 128, 61, 0.18);
   --t-accent-glow: rgba(21, 128, 61, 0.16);
   --t-title-glow: rgba(21, 128, 61, 0.2);
   --t-glitch-a: #0284c7;
