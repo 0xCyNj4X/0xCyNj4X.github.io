@@ -190,6 +190,12 @@
       pinIcon.setAttribute('aria-hidden', 'true');
       h2.appendChild(pinIcon);
     }
+    if (post.kind === 'quiz' || post.kind === 'flashcard') {
+      var kBadge = document.createElement('span');
+      kBadge.className = 'card-kind-badge ' + (post.kind === 'quiz' ? 'is-quiz' : 'is-flashcard');
+      kBadge.textContent = post.kind === 'quiz' ? 'QUIZ' : 'FLASHCARDS';
+      h2.appendChild(kBadge);
+    }
     var titleText = document.createElement('span');
     titleText.textContent = post.title || '';
     if (regex) highlightTextNodes(titleText, regex);
@@ -243,9 +249,6 @@
     if (Array.isArray(post.tags) && post.tags.length) {
       var tagsRow = document.createElement('div');
       tagsRow.className = 'term-search-note-tags';
-      var tIcon = document.createElement('i');
-      tIcon.className = 'fas fa-tags fa-fw';
-      tagsRow.appendChild(tIcon);
 
       post.tags.forEach(function (tg) {
         var pill = document.createElement('span');

@@ -323,9 +323,6 @@
     if (Array.isArray(post.tags) && post.tags.length) {
       var tagsRow = document.createElement('div');
       tagsRow.className = 'card-meta-tags';
-      var tagIcon = document.createElement('i');
-      tagIcon.className = 'fas fa-tags fa-fw card-meta-tags-icon';
-      tagsRow.appendChild(tagIcon);
 
       post.tags.forEach(function (t) {
         var name = String(t);
@@ -345,6 +342,22 @@
     pinIcon.className = 'fas fa-thumbtack card-title-pin';
     pinIcon.setAttribute('aria-hidden', 'true');
     titleEl.insertBefore(pinIcon, titleEl.firstChild);
+  }
+
+  function prependKindBadge(titleEl, kind) {
+    if (!titleEl || titleEl.querySelector('.card-kind-badge')) return;
+    if (kind !== 'quiz' && kind !== 'flashcard') return;
+    var badge = document.createElement('span');
+    badge.className = 'card-kind-badge ' + (kind === 'quiz' ? 'is-quiz' : 'is-flashcard');
+    badge.textContent = kind === 'quiz' ? 'QUIZ' : 'FLASHCARDS';
+    var pin = titleEl.querySelector('.card-title-pin');
+    if (pin && pin.nextSibling) {
+      titleEl.insertBefore(badge, pin.nextSibling);
+    } else if (pin) {
+      titleEl.appendChild(badge);
+    } else {
+      titleEl.insertBefore(badge, titleEl.firstChild);
+    }
   }
 
   function bindCardSpotlight(card) {
@@ -457,7 +470,9 @@
       var cardBody = card.querySelector('.card-body');
       if (!cardBody) return;
 
-      if (post.pin) prependPinIcon(cardBody.querySelector('.card-title'));
+      var titleEl = cardBody.querySelector('.card-title');
+      if (post.pin) prependPinIcon(titleEl);
+      if (post.kind === 'quiz' || post.kind === 'flashcard') prependKindBadge(titleEl, post.kind);
 
       var oldMeta = cardBody.querySelector('.post-meta');
       var newMeta = buildCardMetaElement(post, catUrlMap, tagUrlMap);
@@ -532,12 +547,13 @@
   function renderTerminalPrompt(siteData, currentPath, postCtx) {
     try {
       var breadcrumb = document.querySelector('#breadcrumb');
-      if (!breadcrumb) return;
-
+      var mobileTitleEl = document.getElementById('topbar-title');
       var segments = currentPath.split('/').filter(Boolean);
       var aboutPath = siteData && siteData.aboutUrl ? normalizePath(siteData.aboutUrl) : '/about';
+      var isStudy = !!document.querySelector('article.study-article');
       var isPost = !!document.querySelector('article:not(.card-wrapper) header .post-meta');
       var cmd = 'ls ~/write-ups/';
+      var mobileTitle = '';
 
       if (isPost) {
         var titleEl = document.querySelector('article:not(.card-wrapper) header h1');
@@ -550,14 +566,18 @@
         } else {
           cmd = 'cat ~/write-ups/"' + postTitle + '"';
         }
+        if (!isStudy) mobileTitle = 'Write-Ups';
       } else if (currentPath === aboutPath) {
         cmd = 'whoami';
+        mobileTitle = 'whoami';
       } else if ((segments[0] === 'categories' || segments[0] === 'tags') && segments.length >= 2) {
         var resolved = resolveArchiveFromPath(currentPath, siteData);
         var label = resolved ? resolved.name : decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
         cmd = 'ls ~/write-ups/' + segments[0] + '/"' + label + '"/';
+        mobileTitle = segments[0] === 'tags' ? ('Tags: #' + label) : ('Category: ' + label);
       } else if (segments.length === 1 && (segments[0] === 'categories' || segments[0] === 'tags')) {
         cmd = 'ls ~/write-ups/' + segments[0] + '/';
+        mobileTitle = segments[0] === 'tags' ? 'Tags' : 'Categories';
       } else if (segments.length && !/^page\d+$/.test(segments[0])) {
         var section = decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
         cmd = section.indexOf(' ') !== -1 ? 'cd ~/"' + section + '"' : 'cd ~/' + section;
@@ -566,10 +586,25 @@
           var qParams = new URLSearchParams(window.location.search);
           var qCat = qParams.get('category');
           var qTag = qParams.get('tag');
-          if (qCat) cmd = 'ls ~/write-ups/categories/"' + qCat + '"/';
-          else if (qTag) cmd = 'ls ~/write-ups/tags/"' + qTag + '"/';
-        } catch (err) {}
+          if (qCat) {
+            cmd = 'ls ~/write-ups/categories/"' + qCat + '"/';
+            mobileTitle = 'Category: ' + qCat;
+          } else if (qTag) {
+            cmd = 'ls ~/write-ups/tags/"' + qTag + '"/';
+            mobileTitle = 'Tags: #' + qTag;
+          } else {
+            mobileTitle = 'Write-Ups';
+          }
+        } catch (err) {
+          mobileTitle = 'Write-Ups';
+        }
       }
+
+      if (mobileTitleEl && mobileTitle) {
+        mobileTitleEl.textContent = mobileTitle;
+      }
+
+      if (!breadcrumb) return;
 
       breadcrumb.innerHTML =
         '<a href="/" class="term-prompt-user">0xCyNj4X@CyberSec</a>' +
@@ -617,12 +652,6 @@
       link.href = post.url;
       link.className = 'post-preview row g-0 flex-md-row-reverse';
 
-      if (ctxKind && ctxName) {
-        function recordArchiveClick() { saveArchiveContext(ctxKind, ctxName, currentPath, post.url); }
-        link.addEventListener('click', recordArchiveClick);
-        link.addEventListener('auxclick', recordArchiveClick);
-      }
-
       var hasImage = !!(post.image && post.image.trim());
       if (hasImage) {
         var imgCol = document.createElement('div');
@@ -648,6 +677,7 @@
       title.className = 'card-title my-2 mt-md-0';
       title.textContent = post.title;
       if (post.pin) prependPinIcon(title);
+      if (post.kind === 'quiz' || post.kind === 'flashcard') prependKindBadge(title, post.kind);
 
       var descWrap = document.createElement('div');
       descWrap.className = 'card-text content mt-0 mb-3';
@@ -964,7 +994,10 @@
         if ('ResizeObserver' in window && !nav.getAttribute('data-cat-resize-obs')) {
           nav.setAttribute('data-cat-resize-obs', '1');
           try {
-            new ResizeObserver(function () { syncCategoryBoxHeight(); }).observe(nav);
+            var ro = new ResizeObserver(function () { syncCategoryBoxHeight(); });
+            ro.observe(nav);
+            var profile = document.querySelector('#sidebar .profile-wrapper');
+            if (profile) ro.observe(profile);
           } catch (err) {}
         }
       }

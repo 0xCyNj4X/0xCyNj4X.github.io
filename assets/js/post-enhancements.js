@@ -110,7 +110,7 @@
         if (html.indexOf('%%') === -1) return;
 
         var replaced = html.replace(/%%([\s\S]+?)%%/g, function (_, innerHtml) {
-          return '<span class="term-spoiler term-spoiler-inline" tabindex="0" role="button" aria-label="Reveal spoiler"><span class="term-spoiler-text">' + innerHtml + '</span></span>';
+          return '<span class="term-spoiler term-spoiler-inline" tabindex="0" role="button" aria-label="Reveal spoiler"><span class="term-spoiler-text">' + innerHtml + '</span><button type="button" class="term-spoiler-inline-hide" aria-label="Hide spoiler">[hide]</button></span>';
         });
 
         if (replaced !== html) {
@@ -143,11 +143,12 @@
       });
 
       content.addEventListener('click', function (e) {
-        var hideBtn = e.target.closest('.term-spoiler-hide');
+        var hideBtn = e.target.closest('.term-spoiler-hide, .term-spoiler-inline-hide');
         if (hideBtn) {
+          e.preventDefault();
           e.stopPropagation();
-          var parentBlock = hideBtn.closest('.term-spoiler-block');
-          if (parentBlock) parentBlock.classList.remove('is-revealed');
+          var parentSpoiler = hideBtn.closest('.term-spoiler');
+          if (parentSpoiler) parentSpoiler.classList.remove('is-revealed');
           return;
         }
 
@@ -160,6 +161,14 @@
 
       content.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
+        var hideBtn = e.target.closest('.term-spoiler-hide, .term-spoiler-inline-hide');
+        if (hideBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var parentSpoiler = hideBtn.closest('.term-spoiler');
+          if (parentSpoiler) parentSpoiler.classList.remove('is-revealed');
+          return;
+        }
         var spoiler = e.target.closest('.term-spoiler');
         if (spoiler && !spoiler.classList.contains('is-revealed')) {
           e.preventDefault();
@@ -371,10 +380,6 @@
       if (tagLinks.length && !header.querySelector('.header-tags')) {
         var tagBox = document.createElement('div');
         tagBox.className = 'header-tags';
-        var tagIcon = document.createElement('i');
-        tagIcon.className = 'fas fa-tags fa-fw header-tags-icon';
-        tagIcon.setAttribute('aria-hidden', 'true');
-        tagBox.appendChild(tagIcon);
         tagLinks.forEach(function (t) {
           var pill = document.createElement('a');
           pill.href = t.getAttribute('href');

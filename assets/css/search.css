@@ -169,6 +169,12 @@
   display: inline-flex;
 }
 
+@media (max-width: 849.98px) {
+  #term-topbar-clear {
+    display: none !important;
+  }
+}
+
 #term-topbar-clear:hover,
 #term-topbar-clear:active {
   color: var(--t-accent-hover);

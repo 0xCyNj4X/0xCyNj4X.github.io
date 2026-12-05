@@ -33,7 +33,9 @@
       '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
     '</svg>';
 
-  function getDefaultTheme() {
+  var manualOverride = false;
+
+  function getSystemTheme() {
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
     return 'dark';
   }
@@ -41,7 +43,7 @@
   function getCurrentTheme() {
     var attr = document.documentElement.getAttribute('data-mode') || document.documentElement.getAttribute('data-bs-theme');
     if (attr === 'light' || attr === 'dark') return attr;
-    return getDefaultTheme();
+    return getSystemTheme();
   }
 
   function applyTheme(mode) {
@@ -56,7 +58,18 @@
     }
   }
 
-  applyTheme(getDefaultTheme());
+  applyTheme(getSystemTheme());
+
+  try {
+    if (window.matchMedia) {
+      var sysQuery = window.matchMedia('(prefers-color-scheme: light)');
+      var onSysChange = function () {
+        if (!manualOverride) applyTheme(getSystemTheme());
+      };
+      if (sysQuery.addEventListener) sysQuery.addEventListener('change', onSysChange);
+      else if (sysQuery.addListener) sysQuery.addListener(onSysChange);
+    }
+  } catch (e) {}
 
   function mountThemeToggle() {
     try {
@@ -75,6 +88,7 @@
       }
 
       btn.addEventListener('click', function () {
+        manualOverride = true;
         applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark');
       });
 
@@ -91,22 +105,53 @@
   /* Global scrollbar autohide: reveal ONLY during active scroll or when hovering a scrollbar edge */
   (function initScrollAutohide() {
     var timers = new WeakMap();
+    var isRootScrolling = false;
+    var isEdgeHover = false;
+
+    function syncRootThumb() {
+      document.documentElement.style.setProperty(
+        '--t-root-scroll-thumb',
+        (isRootScrolling || isEdgeHover) ? 'var(--t-scroll-thumb)' : 'transparent'
+      );
+    }
+
+    function flashRootScroll(delayMs) {
+      isRootScrolling = true;
+      document.documentElement.classList.add('is-scrolling');
+      syncRootThumb();
+      var prev = timers.get(document.documentElement);
+      if (prev) clearTimeout(prev);
+      timers.set(document.documentElement, setTimeout(function () {
+        isRootScrolling = false;
+        document.documentElement.classList.remove('is-scrolling');
+        syncRootThumb();
+        timers.delete(document.documentElement);
+      }, delayMs || 1050));
+    }
 
     function flashScroll(el, delayMs) {
       if (!el || !el.classList) return;
+      if (el === document.documentElement || el === document.body) {
+        flashRootScroll(delayMs);
+        return;
+      }
       el.classList.add('is-scrolling');
       var prev = timers.get(el);
       if (prev) clearTimeout(prev);
       timers.set(el, setTimeout(function () {
         el.classList.remove('is-scrolling');
         timers.delete(el);
-      }, delayMs || 900));
+      }, delayMs || 950));
     }
+
+    window.addEventListener('scroll', function () {
+      flashRootScroll(1050);
+    }, { passive: true });
 
     document.addEventListener('scroll', function (e) {
       var target = e.target;
-      if (!target || target === document || target === window) {
-        flashScroll(document.documentElement, 950);
+      if (!target || target === document || target === window || target === document.documentElement || target === document.body) {
+        flashRootScroll(1050);
       } else if (target.nodeType === 1) {
         flashScroll(target, 950);
       }
@@ -115,12 +160,15 @@
     document.addEventListener('mousemove', function (e) {
       var vw = window.innerWidth || document.documentElement.clientWidth || 0;
       var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-      var nearEdge = (vw - e.clientX <= 22) || (vh - e.clientY <= 18);
-      document.documentElement.classList.toggle('is-scroll-edge', nearEdge);
+      isEdgeHover = (vw - e.clientX <= 22) || (vh - e.clientY <= 18);
+      document.documentElement.classList.toggle('is-scroll-edge', isEdgeHover);
+      syncRootThumb();
     }, { passive: true });
 
     document.addEventListener('mouseleave', function () {
+      isEdgeHover = false;
       document.documentElement.classList.remove('is-scroll-edge');
+      syncRootThumb();
     });
   })();
 })();

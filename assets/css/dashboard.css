@@ -164,6 +164,36 @@
   opacity: 1;
 }
 
+.card-kind-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.44rem;
+  margin-right: 0.48rem;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  vertical-align: middle;
+  border: 1px solid var(--t-accent-border);
+  background-color: var(--t-accent-soft);
+  color: var(--t-accent);
+}
+
+.card-kind-badge.is-quiz {
+  border-color: rgba(56, 189, 248, 0.45);
+  background-color: rgba(56, 189, 248, 0.11);
+  color: #38bdf8;
+}
+
+.card-kind-badge.is-flashcard {
+  border-color: var(--t-accent-border);
+  background-color: var(--t-accent-med);
+  color: var(--t-accent);
+}
+
 #post-list .card-wrapper .card-text.content {
   margin: 0 !important;
   color: var(--t-text) !important;

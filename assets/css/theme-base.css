@@ -241,6 +241,10 @@ html[data-bs-theme="light"] {
 }
 
 /* Custom arrowless autohiding scrollbars (hidden unless hovered or actively scrolling) */
+:root {
+  --t-root-scroll-thumb: transparent;
+}
+
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -263,14 +267,18 @@ html[data-bs-theme="light"] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: transparent;
+  background-color: var(--t-root-scroll-thumb);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
   transition: background-color 0.2s ease;
 }
 
-/* Reveal inner scrollable box scrollbars only when hovered/active/scrolling that element */
+/* Inner scrollable elements start transparent and reveal on hover/active/scroll */
+:not(html):not(body)::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
 :not(html):not(body):hover::-webkit-scrollbar-thumb,
 :not(html):not(body):active::-webkit-scrollbar-thumb,
 :not(html):not(body).is-scrolling::-webkit-scrollbar-thumb {
@@ -281,13 +289,14 @@ html[data-bs-theme="light"] {
   background-color: var(--t-accent);
 }
 
-/* Main viewport scrollbar reveals only when scrolling or hovering the scrollbar edge */
+/* Main viewport scrollbar reveals cleanly during scroll or edge hover */
 html.is-scrolling::-webkit-scrollbar-thumb,
 html.is-scroll-edge::-webkit-scrollbar-thumb {
   background-color: var(--t-scroll-thumb);
 }
 
-html.is-scroll-edge::-webkit-scrollbar-thumb:hover {
+html.is-scroll-edge::-webkit-scrollbar-thumb:hover,
+html.is-scrolling::-webkit-scrollbar-thumb:hover {
   background-color: var(--t-accent);
 }
 
@@ -309,6 +318,45 @@ html.is-scroll-edge::-webkit-scrollbar-thumb:hover {
   html.is-scroll-edge {
     scrollbar-color: var(--t-scroll-thumb) transparent;
   }
+}
+
+/* Custom Terminal-Inspired Mouse Cursors */
+html,
+body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l7.2 18.2 2.4-6.4 6.4-2.4L3 2z' fill='%23080a09' stroke='%234ade80' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+}
+
+a,
+button,
+[role="button"],
+summary,
+label[for],
+select,
+input[type="checkbox"],
+input[type="radio"],
+.term-spoiler,
+.term-checklist-item,
+.card-cat-pill,
+.card-tag-pill,
+.toc-minimap,
+.toc-minimap-bar,
+.study-flashcard,
+.study-quiz-option,
+#sidebar-whoami,
+#back-to-top {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l7 18 2.3-6.1L19.5 11.5 4 2z' fill='%234ade80' stroke='%23080a09' stroke-width='1.5' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='18' r='2.5' fill='%2386efac' stroke='%23080a09' stroke-width='1'/%3E%3C/svg%3E") 4 2, pointer !important;
+}
+
+input[type="text"],
+input[type="search"],
+textarea,
+pre,
+code,
+.post-content p,
+.content p,
+.content td,
+.content th {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M8 4h8M8 20h8M12 4v16' stroke='%23080a09' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M8 4h8M8 20h8M12 4v16' stroke='%234ade80' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, text;
 }
 
 /* Monospace typography */

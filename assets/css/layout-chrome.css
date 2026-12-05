@@ -11,9 +11,9 @@
 #sidebar .profile-wrapper {
   flex: 0 0 auto !important;
   width: 100% !important;
-  margin-top: 1.2rem !important;
+  margin-top: 1.15rem !important;
   margin-bottom: 0 !important;
-  padding: 0 0.85rem !important;
+  padding: 0 0.9rem !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -106,7 +106,10 @@
 
 #sidebar .site-subtitle {
   width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
   text-align: center !important;
+  line-height: 1.45 !important;
   margin: 0 !important;
   padding: 0 !important;
 }
@@ -115,7 +118,7 @@
   flex: 1 1 auto !important;
   min-height: 0 !important;
   width: 100% !important;
-  padding: 1rem 1.15rem !important;
+  padding: 1.05rem 1.15rem !important;
   margin: 0 !important;
   display: flex !important;
   flex-direction: column !important;
@@ -287,7 +290,7 @@
 #sidebar .sidebar-bottom {
   flex: 0 0 auto !important;
   width: 100% !important;
-  padding: 0 1.15rem 1.25rem !important;
+  padding: 0 1.15rem 1.05rem !important;
   margin: 0 !important;
   display: flex !important;
   justify-content: center !important;
@@ -462,6 +465,7 @@ article header p.post-desc {
   }
 
   #topbar {
+    position: relative !important;
     gap: 0.5rem !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
@@ -491,13 +495,19 @@ article header p.post-desc {
     background-color: var(--t-accent-soft) !important;
   }
 
+  #topbar #search-trigger:not(.d-none) {
+    margin-left: auto !important;
+  }
+
   #topbar-title:not(.d-none) {
+    position: absolute !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
     display: block !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
     width: auto !important;
+    max-width: calc(100% - 172px) !important;
     font-family: 'JetBrains Mono', monospace !important;
-    font-size: 0.92rem !important;
+    font-size: 0.9rem !important;
     font-weight: 700 !important;
     line-height: 1.3 !important;
     color: var(--t-accent) !important;
@@ -507,6 +517,12 @@ article header p.post-desc {
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     padding: 0 0.25rem !important;
+    pointer-events: none;
+  }
+
+  #topbar:has(search.d-flex) #topbar-title,
+  #topbar:has(.input-focus) #topbar-title {
+    display: none !important;
   }
 }
 
@@ -636,8 +652,8 @@ article header p.post-desc {
   position: fixed !important;
   bottom: 1.15rem !important;
   right: 0.85rem !important;
-  width: 54px !important;
-  height: 54px !important;
+  width: 64px !important;
+  height: 64px !important;
   padding: 0 !important;
   border-radius: 50% !important;
   background-color: var(--t-surface) !important;
@@ -671,7 +687,7 @@ article header p.post-desc {
   left: 50%;
   transform: translate(-50%, -50%);
   color: var(--t-accent) !important;
-  font-size: 1.35rem;
+  font-size: 1.55rem;
   line-height: 1;
   pointer-events: none;
   transition: color 0.2s ease;
