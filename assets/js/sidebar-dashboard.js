@@ -257,6 +257,7 @@
       if (!breadcrumb) return;
 
       var segments = currentPath.split('/').filter(Boolean);
+      var aboutPath = catData && catData.aboutUrl ? normalizePath(catData.aboutUrl) : '/about';
       var isPost = !!document.querySelector('article:not(.card-wrapper) header .post-meta');
       var cmd = 'ls ~/write-ups/';
 
@@ -271,6 +272,8 @@
         } else {
           cmd = 'cat ~/write-ups/"' + postTitle + '"';
         }
+      } else if (currentPath === aboutPath) {
+        cmd = 'whoami';
       } else if (segments[0] === 'categories' && segments.length >= 2) {
         var resolved = resolveCategoryFromPath(currentPath, catData);
         var catLabel = resolved ? resolved.name : decodeURIComponent(segments[segments.length - 1]).replace(/-/g, ' ');
@@ -576,9 +579,9 @@
         whoami.setAttribute('title', 'About 0xCyNj4X');
         if (currentPath === aboutPath) whoami.classList.add('is-active');
         whoami.innerHTML =
-          '<span class="whoami-prompt">$</span>' +
+          '<span class="whoami-prompt">~$</span>' +
           '<span class="whoami-cmd">whoami</span>' +
-          '<span class="whoami-arrow" aria-hidden="true">→</span>';
+          '<span class="whoami-cursor" aria-hidden="true"></span>';
         bottom.appendChild(whoami);
       }
 

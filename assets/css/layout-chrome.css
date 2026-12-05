@@ -41,7 +41,7 @@
   letter-spacing: 0.03em;
   color: var(--t-accent) !important;
   text-shadow: 0 0 10px var(--t-title-glow);
-  animation: term-glitch-main 5.5s infinite;
+  animation: term-glitch-main 3s infinite;
   transition: text-shadow 0.2s ease, letter-spacing 0.2s ease;
 }
 
@@ -59,12 +59,12 @@
 
 #sidebar .term-title-fx::before {
   color: var(--t-glitch-a);
-  animation: term-glitch-slice-a 5.5s infinite;
+  animation: term-glitch-slice-a 3s infinite;
 }
 
 #sidebar .term-title-fx::after {
   color: var(--t-glitch-b);
-  animation: term-glitch-slice-b 5.5s infinite;
+  animation: term-glitch-slice-b 3s infinite;
 }
 
 #sidebar .term-title-fx:hover {
@@ -77,24 +77,24 @@
 }
 
 @keyframes term-glitch-main {
-  0%, 91%, 96.5%, 100% { transform: translate(0, 0) skewX(0deg); }
-  92% { transform: translate(-1px, 0) skewX(-2deg); }
-  93.5% { transform: translate(1.5px, 0) skewX(2deg); }
-  95% { transform: translate(-0.5px, 0) skewX(0deg); }
+  0%, 88%, 97%, 100% { transform: translate(0, 0) skewX(0deg); }
+  89.5% { transform: translate(-1px, 0) skewX(-2deg); }
+  92% { transform: translate(1.5px, 0) skewX(2deg); }
+  94.5% { transform: translate(-0.5px, 0) skewX(0deg); }
 }
 
 @keyframes term-glitch-slice-a {
-  0%, 91%, 96.5%, 100% { opacity: 0; transform: translate(0, 0); clip-path: inset(0 0 100% 0); }
-  92% { opacity: 0.72; transform: translate(-2.5px, -0.5px); clip-path: inset(12% 0 58% 0); }
-  93.5% { opacity: 0.65; transform: translate(2px, 0.5px); clip-path: inset(62% 0 14% 0); }
-  95% { opacity: 0.45; transform: translate(-1.5px, 0); clip-path: inset(32% 0 42% 0); }
+  0%, 88%, 97%, 100% { opacity: 0; transform: translate(0, 0); clip-path: inset(0 0 100% 0); }
+  89.5% { opacity: 0.72; transform: translate(-2.5px, -0.5px); clip-path: inset(12% 0 58% 0); }
+  92% { opacity: 0.65; transform: translate(2px, 0.5px); clip-path: inset(62% 0 14% 0); }
+  94.5% { opacity: 0.45; transform: translate(-1.5px, 0); clip-path: inset(32% 0 42% 0); }
 }
 
 @keyframes term-glitch-slice-b {
-  0%, 91%, 96.5%, 100% { opacity: 0; transform: translate(0, 0); clip-path: inset(100% 0 0 0); }
-  92% { opacity: 0.62; transform: translate(2.5px, 0.5px); clip-path: inset(56% 0 12% 0); }
-  93.5% { opacity: 0.58; transform: translate(-2px, -0.5px); clip-path: inset(18% 0 54% 0); }
-  95% { opacity: 0.4; transform: translate(1.5px, 0); clip-path: inset(44% 0 28% 0); }
+  0%, 88%, 97%, 100% { opacity: 0; transform: translate(0, 0); clip-path: inset(100% 0 0 0); }
+  89.5% { opacity: 0.62; transform: translate(2.5px, 0.5px); clip-path: inset(56% 0 12% 0); }
+  92% { opacity: 0.58; transform: translate(-2px, -0.5px); clip-path: inset(18% 0 54% 0); }
+  94.5% { opacity: 0.4; transform: translate(1.5px, 0); clip-path: inset(44% 0 28% 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -289,7 +289,7 @@
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 0.5rem !important;
+  gap: 0 !important;
   width: 100% !important;
   height: auto !important;
   min-height: 44px !important;
@@ -323,21 +323,31 @@
   animation: none;
 }
 
-#sidebar .sidebar-bottom a#sidebar-whoami .whoami-prompt,
-#sidebar .sidebar-bottom a#sidebar-whoami .whoami-arrow {
+#sidebar .sidebar-bottom a#sidebar-whoami .whoami-prompt {
   color: var(--t-accent) !important;
-  transition: transform 0.18s ease, color 0.18s ease;
+  margin-right: 0.45rem;
+  transition: color 0.18s ease;
+}
+
+#sidebar .sidebar-bottom a#sidebar-whoami .whoami-cursor {
+  display: inline-block;
+  width: 0.5rem;
+  height: 1.05em;
+  background-color: var(--t-accent);
+  margin-left: 0.28rem;
+  vertical-align: text-bottom;
+  animation: term-blink 1s step-end infinite;
+  transition: background-color 0.18s ease;
 }
 
 #sidebar .sidebar-bottom a#sidebar-whoami:hover .whoami-prompt,
-#sidebar .sidebar-bottom a#sidebar-whoami.is-active .whoami-prompt,
-#sidebar .sidebar-bottom a#sidebar-whoami:hover .whoami-arrow,
-#sidebar .sidebar-bottom a#sidebar-whoami.is-active .whoami-arrow {
+#sidebar .sidebar-bottom a#sidebar-whoami.is-active .whoami-prompt {
   color: var(--t-whoami-hover-text) !important;
 }
 
-#sidebar .sidebar-bottom a#sidebar-whoami:hover .whoami-arrow {
-  transform: translateX(3px);
+#sidebar .sidebar-bottom a#sidebar-whoami:hover .whoami-cursor,
+#sidebar .sidebar-bottom a#sidebar-whoami.is-active .whoami-cursor {
+  background-color: var(--t-whoami-hover-text) !important;
 }
 
 /* Sticky topbar */

@@ -213,6 +213,10 @@ article:not(.card-wrapper) .content > :last-child {
   border-radius: 6px !important;
 }
 
+.post-tail-wrapper .post-tags .post-tag::before {
+  content: "#";
+}
+
 #main-wrapper:has(.post-tail-wrapper) #tail-wrapper,
 #main-wrapper:has(.post-tail-wrapper) #tail-wrapper > :first-child,
 #related-posts,
