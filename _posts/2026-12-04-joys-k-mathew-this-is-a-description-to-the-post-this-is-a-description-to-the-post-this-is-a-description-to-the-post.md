@@ -159,5 +159,3 @@ How had she been so wrong? All her instincts and intuition completely failed her
 \[ \] First task to complete
 \[ \] Second task to verify
 \[x\] Initial baseline complete
-
----
