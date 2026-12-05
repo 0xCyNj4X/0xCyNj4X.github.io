@@ -1,0 +1,65 @@
+<!-- The paginator for post list on HomePage (max 3 visible page numbers). -->
+
+<nav aria-label="Page Navigation">
+  <ul class="pagination align-items-center mt-4 mb-0">
+    <!-- left arrow -->
+    {% if paginator.previous_page %}
+      {% assign prev_url = paginator.previous_page_path | relative_url %}
+    {% else %}
+      {% assign prev_url = '#' %}
+    {% endif %}
+
+    <li class="page-item {% unless paginator.previous_page %}disabled{% endunless %}">
+      <a class="page-link" href="{{ prev_url }}" aria-label="previous-page">
+        <i class="fas fa-angle-left"></i>
+      </a>
+    </li>
+
+    <!-- page numbers (1 to 3 pages window) -->
+    {% if paginator.total_pages <= 3 %}
+      {% assign win_start = 1 %}
+      {% assign win_end = paginator.total_pages %}
+    {% else %}
+      {% assign win_start = paginator.page | minus: 1 %}
+      {% if win_start < 1 %}
+        {% assign win_start = 1 %}
+      {% endif %}
+      {% assign max_start = paginator.total_pages | minus: 2 %}
+      {% if win_start > max_start %}
+        {% assign win_start = max_start %}
+      {% endif %}
+      {% assign win_end = win_start | plus: 2 %}
+    {% endif %}
+
+    {% for i in (win_start..win_end) %}
+      <li class="page-item {% if i == paginator.page %} active{% endif %}">
+        <a
+          class="page-link"
+          href="{% if i > 1 %}{{ site.paginate_path | replace: ':num', i | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}"
+        >
+          {{- i -}}
+        </a>
+      </li>
+    {% endfor %}
+
+    <!-- mobile pagination -->
+    <li class="page-index align-middle">
+      <span>{{ paginator.page }}</span>
+      <span class="text-muted">/ {{ paginator.total_pages }}</span>
+    </li>
+
+    <!-- right arrow -->
+    {% if paginator.next_page_path %}
+      {% assign next_url = paginator.next_page_path | relative_url %}
+    {% else %}
+      {% assign next_url = '#' %}
+    {% endif %}
+
+    <li class="page-item {% unless paginator.next_page_path %}disabled{% endunless %}">
+      <a class="page-link" href="{{ next_url }}" aria-label="next-page">
+        <i class="fas fa-angle-right"></i>
+      </a>
+    </li>
+  </ul>
+</nav>
+<!-- .pagination -->

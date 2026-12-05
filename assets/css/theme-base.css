@@ -1,0 +1,308 @@
+/* Dark Terminal Theme Variables (Default) */
+:root,
+html[data-mode="dark"],
+html[data-bs-theme="dark"] {
+  --t-bg: #0a0d0c;
+  --t-bg-transparent: rgba(10, 13, 12, 0);
+  --t-bg-fade: rgba(10, 13, 12, 0.84);
+  --t-sidebar-bg: #080a09;
+  --t-sidebar-border: #151e19;
+  --t-topbar-bg: #0d1210;
+  --t-topbar-border: #18231e;
+  --t-topbar-control-bg: #090d0b;
+  --t-topbar-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --t-pagination-pill-bg: rgba(13, 18, 16, 0.86);
+  --t-pagination-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --t-surface: #0e1311;
+  --t-surface-hover: #131b18;
+  --t-border: #1c2923;
+  --t-accent: #4ade80;
+  --t-accent-hover: #86efac;
+  --t-accent-soft: rgba(74, 222, 128, 0.08);
+  --t-accent-med: rgba(74, 222, 128, 0.13);
+  --t-accent-border: rgba(74, 222, 128, 0.45);
+  --t-accent-glow: rgba(74, 222, 128, 0.16);
+  --t-title-glow: rgba(74, 222, 128, 0.28);
+  --t-glitch-a: #22d3ee;
+  --t-glitch-b: #bbf7d0;
+  --t-card-spotlight: rgba(74, 222, 128, 0.11);
+  --t-card-shimmer: rgba(134, 239, 172, 0.14);
+  --t-card-hover-shadow: rgba(0, 0, 0, 0.5);
+  --t-tag-bg: rgba(74, 222, 128, 0.06);
+  --t-tag-border: rgba(74, 222, 128, 0.22);
+  --t-whoami-bg-top: rgba(74, 222, 128, 0.18);
+  --t-whoami-bg-bot: rgba(74, 222, 128, 0.08);
+  --t-whoami-text: #86efac;
+  --t-whoami-hover-text: #06110b;
+  --t-whoami-shadow: rgba(74, 222, 128, 0.18);
+  --t-whoami-highlight: rgba(134, 239, 172, 0.22);
+  --t-h1-underline: rgba(134, 239, 172, 0.45);
+  --t-text: #d1d5db;
+  --t-text-strong: #f3f4f6;
+  --t-desc: #a7e8c1;
+  --t-text-muted: #6b7f75;
+  --t-prompt-sep: #9ca3af;
+  --t-prompt-path: #86efac;
+  --t-scroll-thumb: rgba(74, 222, 128, 0.35);
+  --t-img-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+  --t-btt-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  --t-btt-hover-shadow: 0 0 16px rgba(74, 222, 128, 0.28);
+  --t-minimap-bar: rgba(156, 175, 165, 0.38);
+  --t-minimap-bar-hover: rgba(156, 175, 165, 0.6);
+  --t-toc-bg: rgba(9, 13, 11, 0.88);
+  --t-toc-header-bg: rgba(18, 27, 22, 0.72);
+  --t-toc-border: rgba(74, 222, 128, 0.26);
+  --t-toc-header-border: rgba(74, 222, 128, 0.14);
+  --t-toc-shadow: 0 20px 50px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 0 28px rgba(74, 222, 128, 0.08);
+  --t-toc-link: #a3b3aa;
+  --t-toc-link-hover: #f9fafb;
+  --t-toc-sub-prefix: #4b5e55;
+  --t-spoiler-bg: #18261f;
+  --t-spoiler-hover-bg: #21362c;
+  --t-spoiler-border: #263d32;
+  --t-spoiler-revealed-bg: rgba(74, 222, 128, 0.09);
+  --t-spoiler-revealed-border: rgba(74, 222, 128, 0.25);
+  --t-spoiler-block-bg: #0e1411;
+  --t-spoiler-block-hover: #111915;
+  --t-spoiler-block-revealed: rgba(14, 20, 17, 0.75);
+  --t-spoiler-badge-bg: rgba(10, 14, 12, 0.9);
+  --t-spoiler-badge-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  --t-search-hit-bg: rgba(74, 222, 128, 0.22);
+  --t-search-hit-text: #86efac;
+  --t-kbd-bg: #141e19;
+
+  --bs-body-font-family: 'JetBrains Mono', monospace;
+  --main-bg: var(--t-bg) !important;
+  --sidebar-bg: var(--t-sidebar-bg) !important;
+  --topbar-bg: var(--t-topbar-bg) !important;
+  --card-bg: var(--t-surface) !important;
+  --card-hovor-bg: var(--t-surface-hover) !important;
+  --sidebar-active-color: var(--t-accent) !important;
+  --sidebar-hover-bg: var(--t-accent-soft) !important;
+  --main-border-color: var(--t-border) !important;
+  --link-color: var(--t-accent) !important;
+  --link-underline-color: var(--t-accent-border) !important;
+  --bs-link-color: var(--t-accent) !important;
+  --bs-link-hover-color: var(--t-accent-hover) !important;
+  --toc-highlight: var(--t-accent) !important;
+  --text-color: var(--t-text) !important;
+  --text-muted-color: var(--t-text-muted) !important;
+  --heading-color: var(--t-accent) !important;
+}
+
+/* Light Terminal Theme Variables (OS System Light Mode before manual toggle) */
+@media (prefers-color-scheme: light) {
+  html:not([data-mode="dark"]):not([data-bs-theme="dark"]) {
+    --t-bg: #f6f8f7;
+    --t-bg-transparent: rgba(246, 248, 247, 0);
+    --t-bg-fade: rgba(246, 248, 247, 0.86);
+    --t-sidebar-bg: #edf2ef;
+    --t-sidebar-border: #d1ddd6;
+    --t-topbar-bg: #e6eee9;
+    --t-topbar-border: #c5d6cc;
+    --t-topbar-control-bg: #ffffff;
+    --t-topbar-shadow: 0 4px 14px rgba(15, 23, 20, 0.08);
+    --t-pagination-pill-bg: rgba(255, 255, 255, 0.88);
+    --t-pagination-shadow: 0 6px 20px rgba(15, 23, 20, 0.1);
+    --t-surface: #ffffff;
+    --t-surface-hover: #f0f5f2;
+    --t-border: #d1ddd6;
+    --t-accent: #15803d;
+    --t-accent-hover: #166534;
+    --t-accent-soft: rgba(21, 128, 61, 0.08);
+    --t-accent-med: rgba(21, 128, 61, 0.13);
+    --t-accent-border: rgba(21, 128, 61, 0.4);
+    --t-accent-glow: rgba(21, 128, 61, 0.16);
+    --t-title-glow: rgba(21, 128, 61, 0.2);
+    --t-glitch-a: #0284c7;
+    --t-glitch-b: #22c55e;
+    --t-card-spotlight: rgba(21, 128, 61, 0.09);
+    --t-card-shimmer: rgba(21, 128, 61, 0.12);
+    --t-card-hover-shadow: rgba(15, 23, 20, 0.12);
+    --t-tag-bg: rgba(21, 128, 61, 0.06);
+    --t-tag-border: rgba(21, 128, 61, 0.24);
+    --t-whoami-bg-top: rgba(21, 128, 61, 0.15);
+    --t-whoami-bg-bot: rgba(21, 128, 61, 0.07);
+    --t-whoami-text: #14532d;
+    --t-whoami-hover-text: #ffffff;
+    --t-whoami-shadow: rgba(21, 128, 61, 0.14);
+    --t-whoami-highlight: rgba(255, 255, 255, 0.65);
+    --t-h1-underline: rgba(21, 128, 61, 0.38);
+    --t-text: #1f2937;
+    --t-text-strong: #111827;
+    --t-desc: #2d6a45;
+    --t-text-muted: #52665c;
+    --t-prompt-sep: #6b7280;
+    --t-prompt-path: #166534;
+    --t-scroll-thumb: rgba(21, 128, 61, 0.38);
+    --t-img-shadow: 0 8px 24px rgba(15, 23, 20, 0.12);
+    --t-btt-shadow: 0 6px 18px rgba(15, 23, 20, 0.14);
+    --t-btt-hover-shadow: 0 0 16px rgba(21, 128, 61, 0.24);
+    --t-minimap-bar: rgba(82, 102, 92, 0.35);
+    --t-minimap-bar-hover: rgba(82, 102, 92, 0.65);
+    --t-toc-bg: rgba(255, 255, 255, 0.9);
+    --t-toc-header-bg: rgba(237, 242, 239, 0.88);
+    --t-toc-border: rgba(21, 128, 61, 0.28);
+    --t-toc-header-border: rgba(21, 128, 61, 0.16);
+    --t-toc-shadow: 0 16px 40px rgba(15, 23, 20, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+    --t-toc-link: #4b5e55;
+    --t-toc-link-hover: #111827;
+    --t-toc-sub-prefix: #94a89d;
+    --t-spoiler-bg: #e2ede7;
+    --t-spoiler-hover-bg: #d4e6dc;
+    --t-spoiler-border: #b7d1c2;
+    --t-spoiler-revealed-bg: rgba(21, 128, 61, 0.08);
+    --t-spoiler-revealed-border: rgba(21, 128, 61, 0.28);
+    --t-spoiler-block-bg: #eef4f0;
+    --t-spoiler-block-hover: #e5efe9;
+    --t-spoiler-block-revealed: rgba(255, 255, 255, 0.85);
+    --t-spoiler-badge-bg: rgba(255, 255, 255, 0.94);
+    --t-spoiler-badge-shadow: 0 6px 18px rgba(15, 23, 20, 0.14);
+    --t-search-hit-bg: rgba(21, 128, 61, 0.16);
+    --t-search-hit-text: #14532d;
+    --t-kbd-bg: #edf2ef;
+  }
+}
+
+/* Light Terminal Theme Variables (Explicit Light Toggle) */
+html[data-mode="light"],
+html[data-bs-theme="light"] {
+  --t-bg: #f6f8f7;
+  --t-bg-transparent: rgba(246, 248, 247, 0);
+  --t-bg-fade: rgba(246, 248, 247, 0.86);
+  --t-sidebar-bg: #edf2ef;
+  --t-sidebar-border: #d1ddd6;
+  --t-topbar-bg: #e6eee9;
+  --t-topbar-border: #c5d6cc;
+  --t-topbar-control-bg: #ffffff;
+  --t-topbar-shadow: 0 4px 14px rgba(15, 23, 20, 0.08);
+  --t-pagination-pill-bg: rgba(255, 255, 255, 0.88);
+  --t-pagination-shadow: 0 6px 20px rgba(15, 23, 20, 0.1);
+  --t-surface: #ffffff;
+  --t-surface-hover: #f0f5f2;
+  --t-border: #d1ddd6;
+  --t-accent: #15803d;
+  --t-accent-hover: #166534;
+  --t-accent-soft: rgba(21, 128, 61, 0.08);
+  --t-accent-med: rgba(21, 128, 61, 0.13);
+  --t-accent-border: rgba(21, 128, 61, 0.4);
+  --t-accent-glow: rgba(21, 128, 61, 0.16);
+  --t-title-glow: rgba(21, 128, 61, 0.2);
+  --t-glitch-a: #0284c7;
+  --t-glitch-b: #22c55e;
+  --t-card-spotlight: rgba(21, 128, 61, 0.09);
+  --t-card-shimmer: rgba(21, 128, 61, 0.12);
+  --t-card-hover-shadow: rgba(15, 23, 20, 0.12);
+  --t-tag-bg: rgba(21, 128, 61, 0.06);
+  --t-tag-border: rgba(21, 128, 61, 0.24);
+  --t-whoami-bg-top: rgba(21, 128, 61, 0.15);
+  --t-whoami-bg-bot: rgba(21, 128, 61, 0.07);
+  --t-whoami-text: #14532d;
+  --t-whoami-hover-text: #ffffff;
+  --t-whoami-shadow: rgba(21, 128, 61, 0.14);
+  --t-whoami-highlight: rgba(255, 255, 255, 0.65);
+  --t-h1-underline: rgba(21, 128, 61, 0.38);
+  --t-text: #1f2937;
+  --t-text-strong: #111827;
+  --t-desc: #2d6a45;
+  --t-text-muted: #52665c;
+  --t-prompt-sep: #6b7280;
+  --t-prompt-path: #166534;
+  --t-scroll-thumb: rgba(21, 128, 61, 0.38);
+  --t-img-shadow: 0 8px 24px rgba(15, 23, 20, 0.12);
+  --t-btt-shadow: 0 6px 18px rgba(15, 23, 20, 0.14);
+  --t-btt-hover-shadow: 0 0 16px rgba(21, 128, 61, 0.24);
+  --t-minimap-bar: rgba(82, 102, 92, 0.35);
+  --t-minimap-bar-hover: rgba(82, 102, 92, 0.65);
+  --t-toc-bg: rgba(255, 255, 255, 0.9);
+  --t-toc-header-bg: rgba(237, 242, 239, 0.88);
+  --t-toc-border: rgba(21, 128, 61, 0.28);
+  --t-toc-header-border: rgba(21, 128, 61, 0.16);
+  --t-toc-shadow: 0 16px 40px rgba(15, 23, 20, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  --t-toc-link: #4b5e55;
+  --t-toc-link-hover: #111827;
+  --t-toc-sub-prefix: #94a89d;
+  --t-spoiler-bg: #e2ede7;
+  --t-spoiler-hover-bg: #d4e6dc;
+  --t-spoiler-border: #b7d1c2;
+  --t-spoiler-revealed-bg: rgba(21, 128, 61, 0.08);
+  --t-spoiler-revealed-border: rgba(21, 128, 61, 0.28);
+  --t-spoiler-block-bg: #eef4f0;
+  --t-spoiler-block-hover: #e5efe9;
+  --t-spoiler-block-revealed: rgba(255, 255, 255, 0.85);
+  --t-spoiler-badge-bg: rgba(255, 255, 255, 0.94);
+  --t-spoiler-badge-shadow: 0 6px 18px rgba(15, 23, 20, 0.14);
+  --t-search-hit-bg: rgba(21, 128, 61, 0.16);
+  --t-search-hit-text: #14532d;
+  --t-kbd-bg: #edf2ef;
+}
+
+/* Custom arrowless terminal green scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-button:single-button,
+::-webkit-scrollbar-button:double-button,
+::-webkit-scrollbar-button:start:decrement,
+::-webkit-scrollbar-button:end:increment,
+::-webkit-scrollbar-button:decrement,
+::-webkit-scrollbar-button:increment {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--t-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--t-scroll-thumb);
+  border-radius: 999px;
+  border: 2px solid var(--t-bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--t-accent);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--t-bg);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--t-scroll-thumb) var(--t-bg);
+  }
+}
+
+/* Monospace typography */
+html, body,
+h1, h2, h3, h4, h5, h6,
+p, li, a, span, div, input, button,
+.post-content,
+#sidebar,
+#main {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
+body {
+  background-color: var(--t-bg) !important;
+  color: var(--t-text) !important;
+}
+
+/* Prevent flash of default Chirpy category list before card view mounts */
+#page-category {
+  opacity: 0;
+}
+
+/* Hide back-to-top button on homepage & category dashboards */
+body.is-dashboard #back-to-top,
+body:has(#post-list) #back-to-top,
+body:has(#page-category) #back-to-top {
+  display: none !important;
+}
