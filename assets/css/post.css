@@ -90,7 +90,8 @@ article header .preview-img {
   transition: border-color 0.22s ease, box-shadow 0.22s ease !important;
 }
 
-article header .preview-img:hover {
+article header .preview-img:hover,
+article header .preview-img:active {
   border: 1.5px solid var(--t-accent) !important;
   box-shadow: 0 0 18px var(--t-accent-glow), var(--t-img-shadow) !important;
 }
@@ -135,7 +136,8 @@ article:not(.card-wrapper) .content a.img-link img {
   border-radius: 0 !important;
 }
 
-article:not(.card-wrapper) .content a.img-link:hover {
+article:not(.card-wrapper) .content a.img-link:hover,
+article:not(.card-wrapper) .content a.img-link:active {
   border: 1.5px solid var(--t-accent) !important;
   box-shadow: 0 0 18px var(--t-accent-glow), var(--t-img-shadow) !important;
 }
@@ -153,7 +155,8 @@ article:not(.card-wrapper) .content img:not(.emoji):not(a.img-link img) {
   transition: border-color 0.22s ease, box-shadow 0.22s ease !important;
 }
 
-article:not(.card-wrapper) .content img:not(.emoji):not(a.img-link img):hover {
+article:not(.card-wrapper) .content img:not(.emoji):not(a.img-link img):hover,
+article:not(.card-wrapper) .content img:not(.emoji):not(a.img-link img):active {
   border: 1.5px solid var(--t-accent) !important;
   box-shadow: 0 0 18px var(--t-accent-glow), var(--t-img-shadow) !important;
 }
@@ -365,7 +368,8 @@ article header .post-meta .readtime em {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-#related-posts .card:hover {
+#related-posts .card:hover,
+#related-posts .card:active {
   border-color: var(--t-accent) !important;
   box-shadow: 0 0 12px var(--t-accent-glow) !important;
 }
@@ -590,6 +594,7 @@ article:not(.card-wrapper) .content > :last-child {
 }
 
 .post-navigation .btn:hover:not(.disabled),
+.post-navigation .btn:active:not(.disabled),
 .post-navigation .btn:focus-visible:not(.disabled) {
   z-index: 2 !important;
   border-color: var(--t-accent) !important;
@@ -616,7 +621,8 @@ article:not(.card-wrapper) .content > :last-child {
     transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
   }
 
-  #toc-solo-trigger:hover {
+  #toc-solo-trigger:hover,
+  #toc-solo-trigger:active {
     border-color: var(--t-accent) !important;
     background-color: var(--t-accent-soft) !important;
     box-shadow: 0 0 10px var(--t-accent-glow) !important;

@@ -38,19 +38,56 @@
   transition: left 1.4s cubic-bezier(0.32, 0.08, 0.24, 1);
 }
 
-#post-list .card-wrapper:hover {
+#post-list .card-wrapper:hover,
+#post-list .card-wrapper:active,
+#post-list .card-wrapper.is-touch-active {
   border-color: var(--t-accent) !important;
   background-color: var(--t-surface-hover) !important;
   transform: translateY(-2px);
   box-shadow: 0 10px 28px var(--t-card-hover-shadow), 0 0 16px var(--t-accent-glow) !important;
 }
 
-#post-list .card-wrapper:hover::before {
+#post-list .card-wrapper:hover::before,
+#post-list .card-wrapper:active::before,
+#post-list .card-wrapper.is-touch-active::before {
   opacity: 1;
 }
 
-#post-list .card-wrapper:hover::after {
+#post-list .card-wrapper:hover::after,
+#post-list .card-wrapper:active::after,
+#post-list .card-wrapper.is-touch-active::after {
   left: 145%;
+}
+
+@keyframes card-shimmer-sweep {
+  0% { left: -135%; }
+  100% { left: 145%; }
+}
+
+@keyframes card-spotlight-pulse {
+  0% { opacity: 0; }
+  35% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  #post-list .card-wrapper.is-touch-sweep::after {
+    animation: card-shimmer-sweep 1.35s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  }
+
+  #post-list .card-wrapper.is-touch-sweep::before {
+    animation: card-spotlight-pulse 1.35s ease forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #post-list .card-wrapper,
+  #post-list .card-wrapper::before,
+  #post-list .card-wrapper::after,
+  #post-list .preview-img img {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 #post-list .card-wrapper .post-preview {
@@ -168,7 +205,9 @@
   transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-#post-list .card-wrapper:hover .preview-img img {
+#post-list .card-wrapper:hover .preview-img img,
+#post-list .card-wrapper:active .preview-img img,
+#post-list .card-wrapper.is-touch-active .preview-img img {
   transform: scale(1.03);
 }
 
@@ -337,13 +376,19 @@
 }
 
 #post-list .card-wrapper:hover .card-cat-pill,
-#post-list .card-wrapper:hover .card-tag-pill {
+#post-list .card-wrapper:active .card-cat-pill,
+#post-list .card-wrapper.is-touch-active .card-cat-pill,
+#post-list .card-wrapper:hover .card-tag-pill,
+#post-list .card-wrapper:active .card-tag-pill,
+#post-list .card-wrapper.is-touch-active .card-tag-pill {
   border-color: var(--t-accent-border);
   background-color: var(--t-accent-soft);
 }
 
 #post-list .card-cat-pill:hover,
+#post-list .card-cat-pill:active,
 #post-list .card-tag-pill:hover,
+#post-list .card-tag-pill:active,
 #post-list .card-cat-pill:focus-visible,
 #post-list .card-tag-pill:focus-visible {
   border-color: var(--t-accent) !important;
@@ -436,7 +481,8 @@ nav[aria-label="Page Navigation"] .pagination {
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.pagination .page-item:not(.disabled) .page-link:hover {
+.pagination .page-item:not(.disabled) .page-link:hover,
+.pagination .page-item:not(.disabled) .page-link:active {
   border-color: var(--t-accent-border) !important;
   color: var(--t-accent) !important;
   background-color: var(--t-accent-soft) !important;

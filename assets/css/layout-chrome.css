@@ -225,7 +225,8 @@
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.sidebar-cat-item:hover {
+.sidebar-cat-item:hover,
+.sidebar-cat-item:active {
   background-color: var(--t-accent-soft);
   color: var(--t-accent) !important;
   border-color: var(--t-accent-border);
@@ -315,6 +316,7 @@
 }
 
 #sidebar .sidebar-bottom a#sidebar-whoami:hover,
+#sidebar .sidebar-bottom a#sidebar-whoami:active,
 #sidebar .sidebar-bottom a#sidebar-whoami.is-active {
   background: var(--t-accent) !important;
   color: var(--t-whoami-hover-text) !important;
@@ -395,8 +397,24 @@ article header p.post-desc {
   line-height: 1.65 !important;
 }
 
-/* Mobile / narrow topbar controls (< 850px): hide desktop breadcrumb and keep crisp single-row bar */
+/* Mobile / narrow topbar & overlay drawer (< 850px): hide desktop breadcrumb and prevent page shift overflow */
 @media (max-width: 849.98px) {
+  [sidebar-display] #main-wrapper {
+    transform: none !important;
+  }
+
+  #sidebar {
+    z-index: 10050 !important;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.6);
+  }
+
+  #mask {
+    z-index: 10040 !important;
+    background-color: rgba(0, 0, 0, 0.58) !important;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
   #breadcrumb {
     display: none !important;
   }
@@ -452,7 +470,9 @@ article header p.post-desc {
   }
 
   #sidebar-trigger:hover,
-  #search-trigger:hover {
+  #sidebar-trigger:active,
+  #search-trigger:hover,
+  #search-trigger:active {
     color: var(--t-accent) !important;
     background-color: var(--t-accent-soft) !important;
   }
@@ -620,7 +640,8 @@ article header p.post-desc {
   }
 }
 
-#back-to-top:hover {
+#back-to-top:hover,
+#back-to-top:active {
   background-color: var(--t-surface-hover) !important;
   box-shadow: var(--t-btt-hover-shadow) !important;
   transform: translateY(-2px);

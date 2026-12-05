@@ -248,11 +248,67 @@
   function bindCardSpotlight(card) {
     if (!card || card.getAttribute('data-fx-bound')) return;
     card.setAttribute('data-fx-bound', '1');
-    card.addEventListener('mousemove', function (e) {
+    var touchTimer = null;
+
+    function updateCoords(clientX, clientY) {
+      if (typeof clientX !== 'number' || typeof clientY !== 'number') return;
       var rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+      card.style.setProperty('--mx', (clientX - rect.left) + 'px');
+      card.style.setProperty('--my', (clientY - rect.top) + 'px');
+    }
+
+    function flashTouchActive() {
+      if (touchTimer) clearTimeout(touchTimer);
+      card.classList.add('is-touch-active');
+      touchTimer = setTimeout(function () {
+        card.classList.remove('is-touch-active');
+        touchTimer = null;
+      }, 360);
+    }
+
+    card.addEventListener('mousemove', function (e) {
+      updateCoords(e.clientX, e.clientY);
     }, { passive: true });
+
+    card.addEventListener('pointerdown', function (e) {
+      updateCoords(e.clientX, e.clientY);
+      if (e.pointerType && e.pointerType !== 'mouse') flashTouchActive();
+    }, { passive: true });
+
+    card.addEventListener('touchstart', function (e) {
+      var pt = e.touches && e.touches[0];
+      if (pt) updateCoords(pt.clientX, pt.clientY);
+      flashTouchActive();
+    }, { passive: true });
+  }
+
+  var cardSweepObserver = null;
+
+  function observeMobileCardSweeps(list) {
+    if (!list || !('IntersectionObserver' in window)) return;
+    var isTouch = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!isTouch || reduced) return;
+
+    if (!cardSweepObserver) {
+      cardSweepObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var card = entry.target;
+          if (entry.isIntersecting) {
+            card.classList.remove('is-touch-sweep');
+            void card.offsetWidth;
+            card.classList.add('is-touch-sweep');
+          } else {
+            card.classList.remove('is-touch-sweep');
+          }
+        });
+      }, { threshold: 0.25 });
+    }
+
+    list.querySelectorAll('article.card-wrapper:not([data-sweep-observed])').forEach(function (card) {
+      card.setAttribute('data-sweep-observed', '1');
+      cardSweepObserver.observe(card);
+    });
   }
 
   function enhanceHomepageCards(siteData) {
@@ -287,6 +343,8 @@
       if (oldMeta) oldMeta.replaceWith(newMeta);
       else cardBody.appendChild(newMeta);
     });
+
+    observeMobileCardSweeps(list);
   }
 
   function syncCategoryBoxHeight() {
@@ -494,6 +552,7 @@
       });
 
       main.appendChild(listEl);
+      observeMobileCardSweeps(listEl);
 
       if (totalPages > 1) {
         var navEl = document.createElement('nav');

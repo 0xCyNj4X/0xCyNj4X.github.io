@@ -293,6 +293,13 @@ p, li, a, span, div, input, button,
   font-family: 'JetBrains Mono', monospace !important;
 }
 
+html,
+body {
+  overflow-x: clip !important;
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   background-color: var(--t-bg) !important;
   color: var(--t-text) !important;
