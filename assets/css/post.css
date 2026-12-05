@@ -80,27 +80,31 @@ article:not(.card-wrapper) .content a.img-link + em {
 /* Main header preview image */
 article header .preview-img {
   display: block !important;
-  border: 1.5px solid var(--t-accent) !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  border: 1.5px solid var(--t-accent-border) !important;
   border-radius: 8px !important;
   overflow: hidden !important;
   box-shadow: var(--t-img-shadow) !important;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease !important;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease !important;
 }
 
 article header .preview-img:hover {
-  border-color: var(--t-accent-hover) !important;
-  box-shadow: 0 0 22px var(--t-accent-glow), var(--t-img-shadow) !important;
-  filter: brightness(1.03);
+  border: 1.5px solid var(--t-accent) !important;
+  box-shadow: 0 0 18px var(--t-accent-glow), var(--t-img-shadow) !important;
 }
 
 article header .preview-img img {
   display: block;
+  width: 100% !important;
+  height: auto !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
 }
 
-/* Body blog images: centered, always-on green border, subtle glow on hover */
+/* Body blog images: centered, soft green border, subtle glow on hover */
 article:not(.card-wrapper) .content p:has(> a.img-link),
 article:not(.card-wrapper) .content p:has(> img:not(.emoji)) {
   text-align: center !important;
@@ -112,11 +116,11 @@ article:not(.card-wrapper) .content a.img-link {
   width: fit-content !important;
   max-width: 100% !important;
   margin: 0 auto 0.5rem auto !important;
-  border: 1.5px solid var(--t-accent) !important;
+  border: 1.5px solid var(--t-accent-border) !important;
   border-radius: 8px !important;
   overflow: hidden !important;
   box-shadow: var(--t-img-shadow) !important;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease !important;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease !important;
 }
 
 article:not(.card-wrapper) .content a.img-link img {
@@ -132,9 +136,8 @@ article:not(.card-wrapper) .content a.img-link img {
 }
 
 article:not(.card-wrapper) .content a.img-link:hover {
-  border-color: var(--t-accent-hover) !important;
-  box-shadow: 0 0 22px var(--t-accent-glow), var(--t-img-shadow) !important;
-  filter: brightness(1.03);
+  border: 1.5px solid var(--t-accent) !important;
+  box-shadow: 0 0 18px var(--t-accent-glow), var(--t-img-shadow) !important;
 }
 
 article:not(.card-wrapper) .content img:not(.emoji):not(a.img-link img) {
@@ -144,16 +147,15 @@ article:not(.card-wrapper) .content img:not(.emoji):not(a.img-link img) {
   width: auto;
   height: auto;
   margin: 0 auto 0.5rem auto !important;
-  border: 1.5px solid var(--t-accent) !important;
+  border: 1.5px solid var(--t-accent-border) !important;
   border-radius: 8px !important;
   box-shadow: var(--t-img-shadow) !important;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease !important;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease !important;
 }
 
 article:not(.card-wrapper) .content img:not(.emoji):not(a.img-link img):hover {
-  border-color: var(--t-accent-hover) !important;
-  box-shadow: 0 0 22px var(--t-accent-glow), var(--t-img-shadow) !important;
-  filter: brightness(1.03);
+  border: 1.5px solid var(--t-accent) !important;
+  box-shadow: 0 0 18px var(--t-accent-glow), var(--t-img-shadow) !important;
 }
 
 /* Terminal-style code blocks: centered, numbered gutter, always labeled "Terminal" */
@@ -349,18 +351,12 @@ article header .post-meta .readtime em {
   background-color: var(--t-surface) !important;
   border: 1px solid var(--t-border) !important;
   border-radius: 6px !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-
-#related-posts .card {
-  border: 2px solid var(--t-accent) !important;
-  border-radius: 8px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 #related-posts .card:hover {
   border-color: var(--t-accent) !important;
-  background-color: var(--t-surface-hover) !important;
-  box-shadow: 0 0 16px var(--t-accent-glow) !important;
+  box-shadow: 0 0 12px var(--t-accent-glow) !important;
 }
 
 #related-posts .card .card-body .text-muted,
@@ -438,9 +434,9 @@ article:not(.card-wrapper) .content > :last-child {
 
 .post-tail-wrapper {
   position: relative;
-  margin-top: 2.5rem !important;
+  margin-top: 1.5rem !important;
   margin-bottom: 2rem !important;
-  padding-top: 1.65rem !important;
+  padding-top: 1.35rem !important;
   padding-bottom: 0 !important;
   border-top: 1px dashed var(--t-border) !important;
   border-bottom: none !important;
