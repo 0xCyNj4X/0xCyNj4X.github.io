@@ -8,7 +8,7 @@
   overflow: hidden !important;
   margin-bottom: 1.35rem !important;
   background-color: var(--t-surface) !important;
-  border: 1px solid var(--t-border) !important;
+  border: 2px solid var(--t-accent) !important;
   border-radius: 8px !important;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease !important;
 }
@@ -36,12 +36,6 @@
   background: linear-gradient(105deg, transparent 20%, var(--t-card-shimmer) 50%, transparent 80%);
   transform: skewX(-18deg);
   transition: left 1.4s cubic-bezier(0.32, 0.08, 0.24, 1);
-}
-
-#post-list .card-wrapper.is-pinned,
-#post-list .card-wrapper:has(.pin) {
-  border: 2px solid var(--t-accent) !important;
-  box-shadow: 0 0 14px var(--t-accent-glow);
 }
 
 #post-list .card-wrapper:hover {
@@ -116,6 +110,14 @@
   line-height: 1.35 !important;
   margin: 0 !important;
   color: var(--t-accent) !important;
+}
+
+#post-list .card-wrapper .card-body .card-title .card-title-pin {
+  color: var(--t-accent);
+  font-size: 0.88em;
+  margin-right: 0.45rem;
+  vertical-align: baseline;
+  opacity: 0.92;
 }
 
 #post-list .card-wrapper .card-text.content {

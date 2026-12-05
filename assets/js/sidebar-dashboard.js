@@ -226,6 +226,14 @@
     return meta;
   }
 
+  function prependPinIcon(titleEl) {
+    if (!titleEl || titleEl.querySelector('.card-title-pin')) return;
+    var pinIcon = document.createElement('i');
+    pinIcon.className = 'fas fa-thumbtack card-title-pin';
+    pinIcon.setAttribute('aria-hidden', 'true');
+    titleEl.insertBefore(pinIcon, titleEl.firstChild);
+  }
+
   function bindCardSpotlight(card) {
     if (!card || card.getAttribute('data-fx-bound')) return;
     card.setAttribute('data-fx-bound', '1');
@@ -258,9 +266,10 @@
       if (!post) return;
 
       card.setAttribute('data-meta-enhanced', '1');
-      if (post.pin) card.classList.add('is-pinned');
       var cardBody = card.querySelector('.card-body');
       if (!cardBody) return;
+
+      if (post.pin) prependPinIcon(cardBody.querySelector('.card-title'));
 
       var oldMeta = cardBody.querySelector('.post-meta');
       var newMeta = buildCardMetaElement(post, catUrlMap, tagUrlMap);
@@ -408,7 +417,7 @@
 
     function createPostCard(post) {
       var art = document.createElement('article');
-      art.className = 'card-wrapper card' + (post.pin ? ' is-pinned' : '');
+      art.className = 'card-wrapper card';
       art.setAttribute('data-meta-enhanced', '1');
       bindCardSpotlight(art);
 
@@ -444,6 +453,7 @@
       var title = document.createElement('h1');
       title.className = 'card-title my-2 mt-md-0';
       title.textContent = post.title;
+      if (post.pin) prependPinIcon(title);
 
       var descWrap = document.createElement('div');
       descWrap.className = 'card-text content mt-0 mb-3';

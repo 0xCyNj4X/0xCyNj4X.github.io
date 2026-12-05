@@ -200,3 +200,151 @@
   document.addEventListener('DOMContentLoaded', renderAltCaptions);
   window.addEventListener('load', renderAltCaptions);
 })();
+
+(function () {
+  var triggered = false;
+  var observer = null;
+
+  function launchConfetti() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.position = 'fixed';
+    canvas.style.inset = '0';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = '10000';
+    document.body.appendChild(canvas);
+
+    var ctx = canvas.getContext('2d');
+    if (!ctx) {
+      canvas.remove();
+      return;
+    }
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function resize() {
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+
+    var colors = ['#4ade80', '#86efac', '#22d3ee', '#facc15', '#f472b6', '#e5e7eb'];
+    var particles = [];
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+
+    function spawnBurst(originX, baseAngle, spread, count) {
+      for (var i = 0; i < count; i++) {
+        var angle = baseAngle + (Math.random() - 0.5) * spread;
+        var speed = 9 + Math.random() * 11;
+        particles.push({
+          x: originX,
+          y: h - 10,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 5 + Math.random() * 5,
+          tilt: Math.random() * Math.PI * 2,
+          tiltSpeed: (Math.random() - 0.5) * 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: 0.008 + Math.random() * 0.007
+        });
+      }
+    }
+
+    spawnBurst(w * 0.18, -Math.PI / 3, 0.75, 36);
+    spawnBurst(w * 0.82, -2 * Math.PI / 3, 0.75, 36);
+    spawnBurst(w * 0.5, -Math.PI / 2, 1.0, 28);
+
+    function frame() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      var alive = false;
+
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 + 0.34;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.tilt += p.tiltSpeed;
+        p.alpha -= p.decay;
+
+        if (p.alpha > 0.02 && p.y < window.innerHeight + 30) {
+          alive = true;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.tilt);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6);
+          ctx.restore();
+        }
+      }
+
+      if (alive) {
+        requestAnimationFrame(frame);
+      } else {
+        canvas.remove();
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function initEndOfPostConfetti() {
+    if (triggered) return;
+    var postMeta = document.querySelector('article:not(.card-wrapper) header .post-meta');
+    var content = document.querySelector('article:not(.card-wrapper) .content');
+    if (!postMeta || !content) return;
+
+    var sentinel = content.querySelector('.end-of-post-sentinel');
+    if (!sentinel) {
+      sentinel = document.createElement('span');
+      sentinel.className = 'end-of-post-sentinel';
+      sentinel.setAttribute('aria-hidden', 'true');
+      sentinel.style.display = 'block';
+      sentinel.style.height = '1px';
+      content.appendChild(sentinel);
+    }
+
+    function triggerOnce() {
+      if (triggered) return;
+      triggered = true;
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+      window.removeEventListener('scroll', checkScrollEnd);
+      launchConfetti();
+    }
+
+    function checkScrollEnd() {
+      if (triggered) return;
+      var rect = sentinel.getBoundingClientRect();
+      if (rect.top <= window.innerHeight - 20) {
+        triggerOnce();
+      }
+    }
+
+    if ('IntersectionObserver' in window && !observer) {
+      observer = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            triggerOnce();
+            break;
+          }
+        }
+      }, { rootMargin: '0px 0px -20px 0px', threshold: 0 });
+      observer.observe(sentinel);
+    }
+
+    window.addEventListener('scroll', checkScrollEnd, { passive: true });
+  }
+
+  if (document.readyState !== 'loading') initEndOfPostConfetti();
+  else document.addEventListener('DOMContentLoaded', initEndOfPostConfetti);
+})();
