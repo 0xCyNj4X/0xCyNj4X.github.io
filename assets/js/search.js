@@ -132,53 +132,105 @@
 
   function renderNoteCard(post, bodyContent, tokens, regex) {
     var art = document.createElement('article');
-    art.className = 'term-search-card term-search-card-note';
+    art.className = 'term-search-note-card';
 
-    var header = document.createElement('header');
+    var link = document.createElement('a');
+    link.href = post.url;
+    link.className = 'term-search-note-link';
+
+    if (post.image) {
+      var thumbWrap = document.createElement('div');
+      thumbWrap.className = 'term-search-note-thumb';
+      var img = document.createElement('img');
+      img.src = post.image;
+      img.alt = post.imageAlt || post.title || '';
+      img.loading = 'lazy';
+      thumbWrap.appendChild(img);
+      link.appendChild(thumbWrap);
+    }
+
+    var body = document.createElement('div');
+    body.className = 'term-search-note-body';
+
     var h2 = document.createElement('h2');
-    var a = document.createElement('a');
-    a.href = post.url;
-    a.textContent = post.title || '';
-    if (regex) highlightTextNodes(a, regex);
-    h2.appendChild(a);
-    header.appendChild(h2);
+    h2.className = 'term-search-note-title';
+    if (post.pin) {
+      var pinIcon = document.createElement('i');
+      pinIcon.className = 'fas fa-thumbtack card-title-pin';
+      pinIcon.setAttribute('aria-hidden', 'true');
+      h2.appendChild(pinIcon);
+    }
+    var titleText = document.createElement('span');
+    titleText.textContent = post.title || '';
+    if (regex) highlightTextNodes(titleText, regex);
+    h2.appendChild(titleText);
+    body.appendChild(h2);
+
+    var p = document.createElement('p');
+    p.className = 'term-search-note-snippet';
+    p.textContent = buildSnippet(post, bodyContent, tokens);
+    if (regex) highlightTextNodes(p, regex);
+    body.appendChild(p);
 
     var meta = document.createElement('div');
-    meta.className = 'post-meta d-flex flex-wrap text-muted mt-1 mb-1';
+    meta.className = 'term-search-note-meta';
+
+    var dateSpan = document.createElement('span');
+    var dateIcon = document.createElement('i');
+    dateIcon.className = 'far fa-calendar fa-fw';
+    var dateVal = document.createElement('span');
+    dateVal.textContent = (post.updated && post.updated.trim()) ? post.updated : (post.date || '');
+    dateSpan.appendChild(dateIcon);
+    dateSpan.appendChild(dateVal);
+    meta.appendChild(dateSpan);
+
+    if (post.readTime) {
+      var rtSpan = document.createElement('span');
+      var rtIcon = document.createElement('i');
+      rtIcon.className = 'far fa-clock fa-fw';
+      var rtVal = document.createElement('span');
+      rtVal.textContent = post.readTime;
+      rtSpan.appendChild(rtIcon);
+      rtSpan.appendChild(rtVal);
+      meta.appendChild(rtSpan);
+    }
 
     if (Array.isArray(post.categories) && post.categories.length) {
-      var catWrap = document.createElement('div');
-      catWrap.className = 'me-sm-3';
+      var catPill = document.createElement('span');
+      catPill.className = 'card-cat-pill';
       var catIcon = document.createElement('i');
       catIcon.className = 'far fa-folder fa-fw';
       var catText = document.createElement('span');
       catText.textContent = post.categories.join(', ');
       if (regex) highlightTextNodes(catText, regex);
-      catWrap.appendChild(catIcon);
-      catWrap.appendChild(catText);
-      meta.appendChild(catWrap);
+      catPill.appendChild(catIcon);
+      catPill.appendChild(catText);
+      meta.appendChild(catPill);
     }
+
+    body.appendChild(meta);
 
     if (Array.isArray(post.tags) && post.tags.length) {
-      var tagWrap = document.createElement('div');
-      var tagIcon = document.createElement('i');
-      tagIcon.className = 'fa fa-tag fa-fw';
-      var tagText = document.createElement('span');
-      tagText.textContent = post.tags.join(', ');
-      if (regex) highlightTextNodes(tagText, regex);
-      tagWrap.appendChild(tagIcon);
-      tagWrap.appendChild(tagText);
-      meta.appendChild(tagWrap);
+      var tagsRow = document.createElement('div');
+      tagsRow.className = 'term-search-note-tags';
+      var tIcon = document.createElement('i');
+      tIcon.className = 'fas fa-tags fa-fw';
+      tagsRow.appendChild(tIcon);
+
+      post.tags.forEach(function (tg) {
+        var pill = document.createElement('span');
+        pill.className = 'card-tag-pill';
+        var pillText = document.createElement('span');
+        pillText.textContent = '#' + tg;
+        if (regex) highlightTextNodes(pillText, regex);
+        pill.appendChild(pillText);
+        tagsRow.appendChild(pill);
+      });
+      body.appendChild(tagsRow);
     }
 
-    if (meta.childNodes.length) header.appendChild(meta);
-    art.appendChild(header);
-
-    var p = document.createElement('p');
-    p.textContent = buildSnippet(post, bodyContent, tokens);
-    if (regex) highlightTextNodes(p, regex);
-    art.appendChild(p);
-
+    link.appendChild(body);
+    art.appendChild(link);
     return art;
   }
 
@@ -230,10 +282,10 @@
     head.appendChild(badge);
     sec.appendChild(head);
 
-    var grid = document.createElement('div');
-    grid.className = 'term-search-group-grid';
-    cards.forEach(function (card) { grid.appendChild(card); });
-    sec.appendChild(grid);
+    var listEl = document.createElement('div');
+    listEl.className = kindClass === 'notes' ? 'term-search-notes-list' : 'term-search-group-grid';
+    cards.forEach(function (card) { listEl.appendChild(card); });
+    sec.appendChild(listEl);
 
     return sec;
   }
