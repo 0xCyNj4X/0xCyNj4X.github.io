@@ -1,7 +1,5 @@
 (function () {
-  var STORAGE_KEY = 'cynj4x-theme';
-
-  /* Unregister any legacy PWA service workers & caches so normal refresh always loads fresh assets */
+  /* Unregister any legacy PWA service workers, caches, and stored state so refresh always resets to defaults */
   try {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function (regs) {
@@ -12,6 +10,17 @@
       caches.keys().then(function (keys) {
         keys.forEach(function (k) { caches.delete(k); });
       });
+    }
+    if (window.localStorage) {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k === 'cynj4x-theme' || k === 'theme' || k.indexOf('cynj4x-') === 0) {
+          localStorage.removeItem(k);
+        }
+      });
+    }
+    if (window.sessionStorage) {
+      sessionStorage.removeItem('mode');
+      sessionStorage.removeItem('cynj4x-archive-ctx');
     }
   } catch (e) {}
   var SUN_SVG =
@@ -24,22 +33,20 @@
       '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
     '</svg>';
 
-  function getCurrentTheme() {
-    var saved = null;
-    try { saved = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem('mode'); } catch (e) {}
-    if (saved === 'light' || saved === 'dark') return saved;
-    var attr = document.documentElement.getAttribute('data-mode') || document.documentElement.getAttribute('data-bs-theme');
-    if (attr === 'light' || attr === 'dark') return attr;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  function getDefaultTheme() {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
+    return 'dark';
   }
 
-  function applyTheme(mode, persist) {
+  function getCurrentTheme() {
+    var attr = document.documentElement.getAttribute('data-mode') || document.documentElement.getAttribute('data-bs-theme');
+    if (attr === 'light' || attr === 'dark') return attr;
+    return getDefaultTheme();
+  }
+
+  function applyTheme(mode) {
     document.documentElement.setAttribute('data-mode', mode);
     document.documentElement.setAttribute('data-bs-theme', mode);
-    if (persist) {
-      try { localStorage.setItem(STORAGE_KEY, mode); sessionStorage.setItem('mode', mode); } catch (e) {}
-      try { window.postMessage({ direction: 'mode-toggle', message: mode }, '*'); } catch (e) {}
-    }
     var btn = document.getElementById('custom-theme-toggle');
     if (btn) {
       var nextLabel = mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
@@ -49,13 +56,7 @@
     }
   }
 
-  try {
-    var initialSaved = localStorage.getItem(STORAGE_KEY);
-    if (initialSaved === 'light' || initialSaved === 'dark') {
-      applyTheme(initialSaved, false);
-      sessionStorage.setItem('mode', initialSaved);
-    }
-  } catch (e) {}
+  applyTheme(getDefaultTheme());
 
   function mountThemeToggle() {
     try {
@@ -74,10 +75,10 @@
       }
 
       btn.addEventListener('click', function () {
-        applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark', true);
+        applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark');
       });
 
-      applyTheme(getCurrentTheme(), false);
+      applyTheme(getCurrentTheme());
     } catch (e) {
       console.error('Theme toggle error:', e);
     }

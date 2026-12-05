@@ -1,5 +1,4 @@
 (function () {
-  var ARCHIVE_CTX_KEY = 'cynj4x-archive-ctx';
   var MAX_VISIBLE_CAT_ROWS = 8;
 
   function normalizePath(p) {
@@ -83,21 +82,6 @@
     return true;
   }
 
-  function clearArchiveContext() {
-    try { sessionStorage.removeItem(ARCHIVE_CTX_KEY); } catch (e) {}
-  }
-
-  function saveArchiveContext(kind, name, archiveUrl, postUrl) {
-    try {
-      sessionStorage.setItem(ARCHIVE_CTX_KEY, JSON.stringify({
-        kind: kind,
-        name: name,
-        url: normalizePath(archiveUrl),
-        postUrl: normalizePath(postUrl)
-      }));
-    } catch (e) {}
-  }
-
   function getPostArchiveContext(siteData, currentPath) {
     var ref = document.referrer || '';
     if (ref) {
@@ -107,32 +91,11 @@
           var refPath = normalizePath(refUrl.pathname);
           var fromArchive = resolveArchiveFromPath(refPath, siteData);
           if (fromArchive && postBelongsToArchive(currentPath, fromArchive.kind, fromArchive.name)) {
-            saveArchiveContext(fromArchive.kind, fromArchive.name, fromArchive.url, currentPath);
             return fromArchive;
-          }
-          if (refPath !== currentPath) {
-            clearArchiveContext();
-            return null;
           }
         }
       } catch (e) {}
     }
-
-    try {
-      var raw = sessionStorage.getItem(ARCHIVE_CTX_KEY);
-      if (raw) {
-        var saved = JSON.parse(raw);
-        if (
-          saved &&
-          (saved.kind === 'categories' || saved.kind === 'tags') &&
-          saved.name &&
-          normalizePath(saved.postUrl) === currentPath &&
-          postBelongsToArchive(currentPath, saved.kind, saved.name)
-        ) {
-          return { kind: saved.kind, name: saved.name, url: normalizePath(saved.url || '') };
-        }
-      }
-    } catch (e) {}
 
     return null;
   }
@@ -902,16 +865,6 @@
       if (isHomeOrPaginated || isCategoryView || isTagView) document.body.classList.add('is-dashboard');
       else document.body.classList.remove('is-dashboard');
 
-      if (isHomeOrPaginated) {
-        clearArchiveContext();
-        var homeList = document.getElementById('post-list');
-        if (homeList && !homeList.getAttribute('data-home-ctx-bound')) {
-          homeList.setAttribute('data-home-ctx-bound', '1');
-          homeList.addEventListener('click', clearArchiveContext);
-          homeList.addEventListener('auxclick', clearArchiveContext);
-        }
-      }
-
       var postCtx = isPost ? getPostArchiveContext(data, currentPath) : null;
       renderTerminalPrompt(data, currentPath, postCtx);
 
@@ -1059,13 +1012,7 @@
     document.fonts.ready.then(syncCategoryBoxHeight);
   }
 
-  window.addEventListener('pageshow', function (e) {
-    if (e.persisted) {
-      var currentPath = normalizePath(window.location.pathname);
-      var data = getSiteData();
-      var homePath = normalizePath(data.homeUrl);
-      if (currentPath === homePath || /^\/page\d+$/.test(currentPath)) clearArchiveContext();
-    }
+  window.addEventListener('pageshow', function () {
     syncCategoryBoxHeight();
     syncFixedPaginationLayout();
   });

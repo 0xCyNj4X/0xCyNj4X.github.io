@@ -293,16 +293,9 @@
         }
       });
 
-      /* C. Upgrade all Kramdown .task-list-item + wire persistent interactivity */
-      var storageKey = 'cynj4x-checklist:' + window.location.pathname;
-      var savedMap = {};
-      try {
-        var raw = localStorage.getItem(storageKey);
-        if (raw) savedMap = JSON.parse(raw) || {};
-      } catch (e) {}
-
+      /* C. Upgrade all Kramdown .task-list-item (stateless: resets to markdown defaults on refresh) */
       var allBoxes = Array.prototype.slice.call(content.querySelectorAll('li.task-list-item > input[type="checkbox"], li.term-checklist-item > input.term-checklist-box'));
-      allBoxes.forEach(function (box, idx) {
+      allBoxes.forEach(function (box) {
         var li = box.closest('li');
         var ul = li ? li.closest('ul, ol') : null;
         if (ul) ul.classList.add('task-list', 'term-checklist');
@@ -324,16 +317,11 @@
           li.appendChild(label);
         }
 
-        if (Object.prototype.hasOwnProperty.call(savedMap, String(idx))) {
-          box.checked = Boolean(savedMap[String(idx)]);
-        }
         if (li) li.classList.toggle('is-checked', box.checked);
 
         function syncCheck(checked) {
           box.checked = Boolean(checked);
           if (li) li.classList.toggle('is-checked', box.checked);
-          savedMap[String(idx)] = box.checked;
-          try { localStorage.setItem(storageKey, JSON.stringify(savedMap)); } catch (err) {}
         }
 
         box.addEventListener('change', function () { syncCheck(box.checked); });
