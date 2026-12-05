@@ -368,13 +368,11 @@ article header .post-meta .readtime em {
 a:hover,
 #breadcrumb a,
 .post-meta a,
-.content a,
 .post-tail-wrapper .post-meta a {
   color: var(--t-accent) !important;
 }
 
 .post-meta a:hover,
-.content a:hover,
 #breadcrumb a:hover {
   color: var(--t-accent-hover) !important;
   border-bottom: none !important;
