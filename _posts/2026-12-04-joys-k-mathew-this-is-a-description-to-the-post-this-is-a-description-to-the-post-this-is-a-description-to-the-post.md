@@ -156,6 +156,8 @@ How had she been so wrong? All her instincts and intuition completely failed her
 
 \[ \] Checklist item
 
+\[ \] Hello World
+
 \[ \] First task to complete  
 \[ \] Second task to verify  
 \[x\] Initial baseline complete
