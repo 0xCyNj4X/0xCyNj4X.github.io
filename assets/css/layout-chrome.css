@@ -176,6 +176,12 @@
 @supports not selector(::-webkit-scrollbar) {
   .sidebar-cat-list {
     scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  .sidebar-cat-list:hover,
+  .sidebar-cat-list:active,
+  .sidebar-cat-list.is-scrolling {
     scrollbar-color: var(--t-scroll-thumb) transparent;
   }
 }
@@ -201,12 +207,18 @@
 }
 
 .sidebar-cat-list::-webkit-scrollbar-thumb {
-  background: var(--t-scroll-thumb);
+  background: transparent;
   border-radius: 999px;
   border: none;
 }
 
-.sidebar-cat-list::-webkit-scrollbar-thumb:hover {
+.sidebar-cat-list:hover::-webkit-scrollbar-thumb,
+.sidebar-cat-list:active::-webkit-scrollbar-thumb,
+.sidebar-cat-list.is-scrolling::-webkit-scrollbar-thumb {
+  background: var(--t-scroll-thumb);
+}
+
+.sidebar-cat-list:hover::-webkit-scrollbar-thumb:hover {
   background: var(--t-accent);
 }
 
@@ -270,29 +282,6 @@
   text-align: center;
   font-size: 0.78rem;
   color: var(--t-text-muted);
-}
-
-#sidebar-study-nav {
-  flex: 0 0 auto;
-  width: 100%;
-  background-color: var(--t-surface);
-  border: 2px dotted var(--t-accent-border);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.sidebar-study-links {
-  padding: 0.3rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.sidebar-study-icon {
-  color: var(--t-accent);
-  font-size: 0.78rem;
-  opacity: 0.85;
-  flex-shrink: 0;
 }
 
 #sidebar .sidebar-bottom {

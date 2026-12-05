@@ -240,10 +240,10 @@ html[data-bs-theme="light"] {
   --t-kbd-bg: #edf2ef;
 }
 
-/* Custom arrowless terminal green scrollbars */
+/* Custom arrowless autohiding scrollbars (hidden unless hovered or actively scrolling) */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-button,
@@ -259,27 +259,55 @@ html[data-bs-theme="light"] {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--t-bg);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--t-scroll-thumb);
+  background-color: transparent;
   border-radius: 999px;
-  border: 2px solid var(--t-bg);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 0.2s ease;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--t-accent);
+/* Reveal inner scrollable box scrollbars only when hovered/active/scrolling that element */
+:not(html):not(body):hover::-webkit-scrollbar-thumb,
+:not(html):not(body):active::-webkit-scrollbar-thumb,
+:not(html):not(body).is-scrolling::-webkit-scrollbar-thumb {
+  background-color: var(--t-scroll-thumb);
+}
+
+:not(html):not(body)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--t-accent);
+}
+
+/* Main viewport scrollbar reveals only when scrolling or hovering the scrollbar edge */
+html.is-scrolling::-webkit-scrollbar-thumb,
+html.is-scroll-edge::-webkit-scrollbar-thumb {
+  background-color: var(--t-scroll-thumb);
+}
+
+html.is-scroll-edge::-webkit-scrollbar-thumb:hover {
+  background-color: var(--t-accent);
 }
 
 ::-webkit-scrollbar-corner {
-  background: var(--t-bg);
+  background: transparent;
 }
 
 @supports not selector(::-webkit-scrollbar) {
+  *,
   html {
     scrollbar-width: thin;
-    scrollbar-color: var(--t-scroll-thumb) var(--t-bg);
+    scrollbar-color: transparent transparent;
+  }
+
+  :not(html):not(body):hover,
+  :not(html):not(body):active,
+  :not(html):not(body).is-scrolling,
+  html.is-scrolling,
+  html.is-scroll-edge {
+    scrollbar-color: var(--t-scroll-thumb) transparent;
   }
 }
 

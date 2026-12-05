@@ -86,4 +86,40 @@
   if (document.readyState !== 'loading') mountThemeToggle();
   else document.addEventListener('DOMContentLoaded', mountThemeToggle);
   window.addEventListener('load', mountThemeToggle);
+
+  /* Global scrollbar autohide: reveal ONLY during active scroll or when hovering a scrollbar edge */
+  (function initScrollAutohide() {
+    var timers = new WeakMap();
+
+    function flashScroll(el, delayMs) {
+      if (!el || !el.classList) return;
+      el.classList.add('is-scrolling');
+      var prev = timers.get(el);
+      if (prev) clearTimeout(prev);
+      timers.set(el, setTimeout(function () {
+        el.classList.remove('is-scrolling');
+        timers.delete(el);
+      }, delayMs || 900));
+    }
+
+    document.addEventListener('scroll', function (e) {
+      var target = e.target;
+      if (!target || target === document || target === window) {
+        flashScroll(document.documentElement, 950);
+      } else if (target.nodeType === 1) {
+        flashScroll(target, 950);
+      }
+    }, true);
+
+    document.addEventListener('mousemove', function (e) {
+      var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      var nearEdge = (vw - e.clientX <= 22) || (vh - e.clientY <= 18);
+      document.documentElement.classList.toggle('is-scroll-edge', nearEdge);
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', function () {
+      document.documentElement.classList.remove('is-scroll-edge');
+    });
+  })();
 })();

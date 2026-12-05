@@ -1,9 +1,6 @@
 (function () {
-  var currentPage = 1;
-  var lastQuery = '';
   var searchJsonCache = null;
   var searchJsonPromise = null;
-  var PAGE_SIZE = 5;
 
   function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -272,7 +269,6 @@
       var searchBox = document.querySelector('#topbar search');
       var input = document.getElementById('search-input');
       var results = document.getElementById('search-results');
-      var wrapper = document.getElementById('search-result-wrapper');
       var cancelBtn = document.getElementById('search-cancel');
       var triggerBtn = document.getElementById('search-trigger');
 
@@ -289,8 +285,6 @@
 
       function clearSearch(closeMobile) {
         input.value = '';
-        currentPage = 1;
-        lastQuery = '';
         input.dispatchEvent(new Event('input', { bubbles: true }));
         if (closeMobile && cancelBtn && window.getComputedStyle(cancelBtn).display !== 'none') {
           cancelBtn.click();
@@ -320,85 +314,13 @@
         results.parentNode.insertBefore(mobileMeta, results);
       }
 
-      var paginationNav = document.getElementById('term-search-pagination');
-      if (!paginationNav && wrapper) {
-        paginationNav = document.createElement('nav');
-        paginationNav.id = 'term-search-pagination';
-        paginationNav.setAttribute('aria-label', 'Search Page Navigation');
-        wrapper.appendChild(paginationNav);
-      }
-
-      function renderPagination(page, totalPages) {
-        if (!paginationNav) return;
-        if (totalPages < 1) {
-          paginationNav.classList.remove('is-visible');
-          paginationNav.innerHTML = '';
-          document.body.classList.remove('has-search-pagination');
-          return;
-        }
-
-        document.body.classList.add('has-search-pagination');
-        paginationNav.classList.add('is-visible');
-        paginationNav.innerHTML = '';
-
-        var ul = document.createElement('ul');
-        ul.className = 'pagination align-items-center mb-0';
-
-        var prevLi = document.createElement('li');
-        prevLi.className = 'page-item' + (page <= 1 ? ' disabled' : '');
-        var prevBtn = document.createElement('button');
-        prevBtn.type = 'button';
-        prevBtn.className = 'page-link';
-        prevBtn.setAttribute('aria-label', 'previous-search-page');
-        prevBtn.disabled = page <= 1;
-        prevBtn.innerHTML = '<i class="fas fa-angle-left"></i>';
-        if (page > 1) {
-          prevBtn.addEventListener('click', function () {
-            currentPage = page - 1;
-            renderSearch();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          });
-        }
-        prevLi.appendChild(prevBtn);
-        ul.appendChild(prevLi);
-
-        var idxLi = document.createElement('li');
-        idxLi.className = 'page-index';
-        idxLi.setAttribute('aria-current', 'page');
-        idxLi.innerHTML =
-          '<span class="page-index-current">' + page + '</span>' +
-          '<span class="page-index-sep">/</span>' +
-          '<span class="page-index-total">' + totalPages + '</span>';
-        ul.appendChild(idxLi);
-
-        var nextLi = document.createElement('li');
-        nextLi.className = 'page-item' + (page >= totalPages ? ' disabled' : '');
-        var nextBtn = document.createElement('button');
-        nextBtn.type = 'button';
-        nextBtn.className = 'page-link';
-        nextBtn.setAttribute('aria-label', 'next-search-page');
-        nextBtn.disabled = page >= totalPages;
-        nextBtn.innerHTML = '<i class="fas fa-angle-right"></i>';
-        if (page < totalPages) {
-          nextBtn.addEventListener('click', function () {
-            currentPage = page + 1;
-            renderSearch();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          });
-        }
-        nextLi.appendChild(nextBtn);
-        ul.appendChild(nextLi);
-
-        paginationNav.appendChild(ul);
-      }
+      /* Remove any stale pagination artifacts cleanly */
+      var oldPag = document.getElementById('term-search-pagination');
+      if (oldPag) oldPag.remove();
+      document.body.classList.remove('has-search-pagination');
 
       function renderSearch() {
         var q = (input.value || '').trim();
-        if (q !== lastQuery) {
-          currentPage = 1;
-          lastQuery = q;
-        }
-
         if (searchBox) searchBox.classList.toggle('has-query', q.length > 0);
 
         if (!q) {
@@ -406,7 +328,6 @@
           mobileMeta.classList.remove('is-visible');
           mobileMeta.innerHTML = '';
           results.innerHTML = '';
-          renderPagination(1, 0);
           return;
         }
 
@@ -421,7 +342,7 @@
 
         var scored = [];
         postsData.forEach(function (post) {
-          var bodyText = bodyMap[normalizePath(post.url)] || '';
+          var bodyText = bodyMap[normalizePath(post.url)] || post.searchExtra || '';
           var score = scorePostMatch(post, bodyText, tokens);
           if (score >= 0) {
             scored.push({ post: post, bodyText: bodyText, score: score });
@@ -449,27 +370,17 @@
         if (!scored.length) {
           var emptyP = document.createElement('p');
           emptyP.className = 'term-search-empty';
-          emptyP.textContent = '> No write-ups matched "' + q + '" across titles, descriptions, categories, tags, or content.';
+          emptyP.textContent = '> No items matched "' + q + '" across titles, descriptions, categories, tags, or content.';
           results.appendChild(emptyP);
-          renderPagination(1, 0);
           return;
         }
 
-        var totalPages = Math.max(1, Math.ceil(scored.length / PAGE_SIZE));
-        if (currentPage > totalPages) currentPage = totalPages;
-        if (currentPage < 1) currentPage = 1;
-
-        var startIdx = (currentPage - 1) * PAGE_SIZE;
-        var pageSlice = scored.slice(startIdx, startIdx + PAGE_SIZE);
-
         var listWrap = document.createElement('div');
         listWrap.className = 'term-search-notes-list';
-        pageSlice.forEach(function (entry) {
+        scored.forEach(function (entry) {
           listWrap.appendChild(renderNoteCard(entry.post, entry.bodyText, tokens, regex));
         });
         results.appendChild(listWrap);
-
-        renderPagination(currentPage, totalPages);
       }
 
       input.addEventListener('focus', function () { fetchFullSearchContent(); });
@@ -482,8 +393,6 @@
       }
       if (cancelBtn) {
         cancelBtn.addEventListener('click', function () {
-          currentPage = 1;
-          lastQuery = '';
           setTimeout(function () { updatePromptFindCommand('', 0); renderSearch(); }, 0);
         });
       }

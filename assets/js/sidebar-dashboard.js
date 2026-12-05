@@ -506,19 +506,46 @@
   }
 
   function syncCategoryBoxHeight() {
+    var nav = document.querySelector('#sidebar nav');
+    var box = document.getElementById('sidebar-categories-box');
     var list = document.querySelector('#sidebar-categories-box .sidebar-cat-list');
-    if (!list) return;
+    if (!nav || !box || !list) return;
 
     var items = list.querySelectorAll('.sidebar-cat-item');
-    if (items.length <= MAX_VISIBLE_CAT_ROWS) {
+    if (!items.length) {
       list.style.maxHeight = '';
       return;
     }
 
-    var lastVisible = items[MAX_VISIBLE_CAT_ROWS - 1];
-    var cs = window.getComputedStyle(list);
-    var padBottom = parseFloat(cs.paddingBottom) || 0;
-    var exactHeight = Math.ceil(lastVisible.offsetTop + lastVisible.offsetHeight + padBottom);
+    list.style.maxHeight = '';
+
+    var navStyle = window.getComputedStyle(nav);
+    var navPadV = (parseFloat(navStyle.paddingTop) || 0) + (parseFloat(navStyle.paddingBottom) || 0);
+    var header = box.querySelector('.sidebar-cat-header');
+    var headerH = header ? header.offsetHeight : 0;
+    var availBoxH = Math.max(120, nav.clientHeight - navPadV - 4);
+    var availListH = Math.max(76, availBoxH - headerH - 6);
+
+    var listStyle = window.getComputedStyle(list);
+    var padBottom = parseFloat(listStyle.paddingBottom) || 0;
+    var totalNeeded = Math.ceil(list.scrollHeight);
+
+    if (totalNeeded <= availListH) {
+      list.style.maxHeight = '';
+      return;
+    }
+
+    var lastFit = items[0];
+    for (var i = 0; i < items.length; i++) {
+      var rowBottom = Math.ceil(items[i].offsetTop + items[i].offsetHeight + padBottom);
+      if (rowBottom <= availListH) {
+        lastFit = items[i];
+      } else {
+        break;
+      }
+    }
+
+    var exactHeight = Math.ceil(lastFit.offsetTop + lastFit.offsetHeight + padBottom);
     if (exactHeight > 0) list.style.maxHeight = exactHeight + 'px';
   }
 
@@ -562,22 +589,6 @@
         }
       } else if (currentPath === aboutPath) {
         cmd = 'whoami';
-      } else if (segments[0] === 'flashcards') {
-        if (segments.length >= 2) {
-          var deckH1 = document.querySelector('article.study-article .study-hero-title');
-          var deckTitle = deckH1 ? deckH1.textContent.trim() : decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
-          cmd = 'cat ~/flashcards/"' + deckTitle + '"';
-        } else {
-          cmd = 'ls ~/flashcards/';
-        }
-      } else if (segments[0] === 'quizzes') {
-        if (segments.length >= 2) {
-          var quizH1 = document.querySelector('article.study-article .study-hero-title');
-          var quizTitle = quizH1 ? quizH1.textContent.trim() : decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
-          cmd = 'cat ~/quizzes/"' + quizTitle + '"';
-        } else {
-          cmd = 'ls ~/quizzes/';
-        }
       } else if ((segments[0] === 'categories' || segments[0] === 'tags') && segments.length >= 2) {
         var resolved = resolveArchiveFromPath(currentPath, siteData);
         var label = resolved ? resolved.name : decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
@@ -587,6 +598,14 @@
       } else if (segments.length && !/^page\d+$/.test(segments[0])) {
         var section = decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
         cmd = section.indexOf(' ') !== -1 ? 'cd ~/"' + section + '"' : 'cd ~/' + section;
+      } else {
+        try {
+          var qParams = new URLSearchParams(window.location.search);
+          var qCat = qParams.get('category');
+          var qTag = qParams.get('tag');
+          if (qCat) cmd = 'ls ~/write-ups/categories/"' + qCat + '"/';
+          else if (qTag) cmd = 'ls ~/write-ups/tags/"' + qTag + '"/';
+        } catch (err) {}
       }
 
       breadcrumb.innerHTML =
@@ -604,46 +623,7 @@
     }
   }
 
-  function renderArchiveAsHomepage(siteData, currentPath) {
-    var pageCat = document.getElementById('page-category');
-    var pageTag = document.getElementById('page-tag');
-    var pageRoot = pageCat || pageTag;
-    if (!pageRoot || document.getElementById('post-list')) return;
-
-    var kind = pageTag ? 'tags' : 'categories';
-    var field = pageTag ? 'tags' : 'categories';
-    var allPosts = getPostsData();
-    var resolved = resolveArchiveFromPath(currentPath, siteData);
-    var archiveName = resolved ? resolved.name : '';
-
-    if (!archiveName) {
-      var h1 = pageRoot.querySelector('h1');
-      if (h1) {
-        var clone = h1.cloneNode(true);
-        clone.querySelectorAll('i, span').forEach(function (el) { el.remove(); });
-        archiveName = clone.textContent.trim();
-      }
-    }
-
-    if (!archiveName) {
-      pageRoot.style.opacity = '1';
-      return;
-    }
-
-    var targetLower = archiveName.toLowerCase();
-    var matched = allPosts.filter(function (post) {
-      return Array.isArray(post[field]) && post[field].some(function (val) {
-        return String(val).toLowerCase() === targetLower;
-      });
-    });
-
-    var pinned = matched.filter(function (p) { return p.pin; });
-    var normal = matched.filter(function (p) { return !p.pin; });
-    var ordered = pinned.concat(normal);
-
-    var main = document.querySelector('#main-wrapper main');
-    if (!main) return;
-
+  function renderUnifiedFeedIntoMain(main, ordered, siteData, ctxKind, ctxName, currentPath, isHomeFeed) {
     var catUrlMap = buildArchiveUrlMap(siteData.categories);
     var tagUrlMap = buildArchiveUrlMap(siteData.tags);
 
@@ -652,6 +632,11 @@
 
     function getRequestedPage() {
       try {
+        var m = currentPath.match(/^\/page(\d+)$/);
+        if (m) {
+          var pn = parseInt(m[1], 10);
+          if (!isNaN(pn) && pn >= 1) return Math.min(pn, totalPages);
+        }
         var params = new URLSearchParams(window.location.search);
         var n = parseInt(params.get('page') || '1', 10);
         if (isNaN(n) || n < 1) return 1;
@@ -669,9 +654,11 @@
       link.href = post.url;
       link.className = 'post-preview row g-0 flex-md-row-reverse';
 
-      function recordArchiveClick() { saveArchiveContext(kind, archiveName, currentPath, post.url); }
-      link.addEventListener('click', recordArchiveClick);
-      link.addEventListener('auxclick', recordArchiveClick);
+      if (ctxKind && ctxName) {
+        function recordArchiveClick() { saveArchiveContext(ctxKind, ctxName, currentPath, post.url); }
+        link.addEventListener('click', recordArchiveClick);
+        link.addEventListener('auxclick', recordArchiveClick);
+      }
 
       var hasImage = !!(post.image && post.image.trim());
       if (hasImage) {
@@ -714,6 +701,15 @@
       return art;
     }
 
+    function pageHref(targetPage) {
+      var params = new URLSearchParams(window.location.search);
+      params.delete('page');
+      var basePath = isHomeFeed ? '/' : window.location.pathname;
+      if (targetPage > 1) params.set('page', String(targetPage));
+      var qs = params.toString();
+      return qs ? (basePath + '?' + qs) : basePath;
+    }
+
     function renderPage(pageNum, pushHistory) {
       main.innerHTML = '';
 
@@ -747,7 +743,7 @@
           el.innerHTML = iconHtml;
 
           if (!disabled) {
-            el.href = targetPage === 1 ? window.location.pathname : (window.location.pathname + '?page=' + targetPage);
+            el.href = pageHref(targetPage);
             el.addEventListener('click', function (e) {
               e.preventDefault();
               renderPage(targetPage, true);
@@ -791,15 +787,98 @@
       }
 
       if (pushHistory && window.history && window.history.pushState) {
-        var nextUrl = pageNum === 1 ? window.location.pathname : (window.location.pathname + '?page=' + pageNum);
-        window.history.pushState({ page: pageNum }, '', nextUrl);
+        window.history.pushState({ page: pageNum }, '', pageHref(pageNum));
       }
 
       syncFixedPaginationLayout();
     }
 
     renderPage(getRequestedPage(), false);
-    window.addEventListener('popstate', function () { renderPage(getRequestedPage(), false); });
+    if (!main.getAttribute('data-unified-pop')) {
+      main.setAttribute('data-unified-pop', '1');
+      window.addEventListener('popstate', function () { renderPage(getRequestedPage(), false); });
+    }
+  }
+
+  function renderUnifiedHomepageFeed(siteData, currentPath) {
+    var list = document.getElementById('post-list');
+    var main = document.querySelector('#main-wrapper main');
+    if (!list || !main || main.getAttribute('data-unified-home-rendered')) return;
+    main.setAttribute('data-unified-home-rendered', '1');
+
+    var allPosts = getPostsData().slice();
+    if (!allPosts.length) return;
+
+    var filterKind = null;
+    var filterVal = null;
+    try {
+      var qParams = new URLSearchParams(window.location.search);
+      if (qParams.get('category')) {
+        filterKind = 'categories';
+        filterVal = qParams.get('category');
+      } else if (qParams.get('tag')) {
+        filterKind = 'tags';
+        filterVal = qParams.get('tag');
+      }
+    } catch (e) {}
+
+    var filtered = allPosts.filter(function (item) {
+      if (!filterKind || !filterVal) return true;
+      var target = String(filterVal).toLowerCase();
+      return Array.isArray(item[filterKind]) && item[filterKind].some(function (v) {
+        return String(v).toLowerCase() === target;
+      });
+    });
+
+    filtered.sort(function (a, b) {
+      if (Boolean(a.pin) !== Boolean(b.pin)) return a.pin ? -1 : 1;
+      return (Number(b.dateTs) || 0) - (Number(a.dateTs) || 0);
+    });
+
+    renderUnifiedFeedIntoMain(main, filtered, siteData, filterKind, filterVal, currentPath, true);
+  }
+
+  function renderArchiveAsHomepage(siteData, currentPath) {
+    var pageCat = document.getElementById('page-category');
+    var pageTag = document.getElementById('page-tag');
+    var pageRoot = pageCat || pageTag;
+    if (!pageRoot || document.getElementById('post-list')) return;
+
+    var kind = pageTag ? 'tags' : 'categories';
+    var field = pageTag ? 'tags' : 'categories';
+    var allPosts = getPostsData();
+    var resolved = resolveArchiveFromPath(currentPath, siteData);
+    var archiveName = resolved ? resolved.name : '';
+
+    if (!archiveName) {
+      var h1 = pageRoot.querySelector('h1');
+      if (h1) {
+        var clone = h1.cloneNode(true);
+        clone.querySelectorAll('i, span').forEach(function (el) { el.remove(); });
+        archiveName = clone.textContent.trim();
+      }
+    }
+
+    if (!archiveName) {
+      pageRoot.style.opacity = '1';
+      return;
+    }
+
+    var targetLower = archiveName.toLowerCase();
+    var matched = allPosts.filter(function (post) {
+      return Array.isArray(post[field]) && post[field].some(function (val) {
+        return String(val).toLowerCase() === targetLower;
+      });
+    });
+
+    matched.sort(function (a, b) {
+      if (Boolean(a.pin) !== Boolean(b.pin)) return a.pin ? -1 : 1;
+      return (Number(b.dateTs) || 0) - (Number(a.dateTs) || 0);
+    });
+
+    var main = document.querySelector('#main-wrapper main');
+    if (!main) return;
+    renderUnifiedFeedIntoMain(main, matched, siteData, kind, archiveName, currentPath, false);
   }
 
   function buildSidebarAndPageUI() {
@@ -818,10 +897,9 @@
       var isHomeOrPaginated = currentPath === homePath || /^\/page\d+$/.test(currentPath);
       var isCategoryView = !!document.getElementById('page-category') || /^\/categories\/.+/.test(currentPath);
       var isTagView = !!document.getElementById('page-tag') || /^\/tags\/.+/.test(currentPath);
-      var isStudyHub = currentPath === '/flashcards' || currentPath === '/quizzes';
       var isPost = !!document.querySelector('article:not(.card-wrapper) header .post-meta');
 
-      if (isHomeOrPaginated || isCategoryView || isTagView || isStudyHub) document.body.classList.add('is-dashboard');
+      if (isHomeOrPaginated || isCategoryView || isTagView) document.body.classList.add('is-dashboard');
       else document.body.classList.remove('is-dashboard');
 
       if (isHomeOrPaginated) {
@@ -878,19 +956,45 @@
           return a;
         }
 
-        list.appendChild(makeCatRow('All', data.total || 0, data.homeUrl || '/', isHomeOrPaginated));
+        list.appendChild(makeCatRow('All', data.total || 0, data.homeUrl || '/', isHomeOrPaginated && !/[?&](category|tag)=/.test(window.location.search)));
 
+        var catSeen = {};
         var cats = Array.isArray(data.categories) ? data.categories.slice() : [];
+        cats.forEach(function (c) { catSeen[String(c.name).toLowerCase()] = true; });
+
+        var extraCounts = {};
+        var extraNames = {};
+        getPostsData().forEach(function (item) {
+          if (Array.isArray(item.categories)) {
+            item.categories.forEach(function (cn) {
+              var lc = String(cn).toLowerCase();
+              if (!catSeen[lc]) {
+                extraCounts[lc] = (extraCounts[lc] || 0) + 1;
+                if (!extraNames[lc]) extraNames[lc] = cn;
+              }
+            });
+          }
+        });
+        Object.keys(extraNames).forEach(function (lc) {
+          cats.push({ name: extraNames[lc], count: extraCounts[lc], url: '/?category=' + encodeURIComponent(extraNames[lc]) });
+        });
+
+        headerCount.textContent = '[' + cats.length + ']';
+
         cats.sort(function (a, b) {
           return String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base' });
         });
+
+        var activeQueryCat = '';
+        try { activeQueryCat = (new URLSearchParams(window.location.search).get('category') || '').toLowerCase(); } catch (err) {}
 
         if (cats.length) {
           cats.forEach(function (cat) {
             var catPath = normalizePath(cat.url);
             var isCatCtx = postCtx && postCtx.kind === 'categories' &&
               (postCtx.url === catPath || String(postCtx.name).toLowerCase() === String(cat.name).toLowerCase());
-            var isActive = currentPath === catPath || isCatCtx;
+            var isQueryCat = activeQueryCat && String(cat.name).toLowerCase() === activeQueryCat;
+            var isActive = currentPath === catPath || isCatCtx || isQueryCat;
             list.appendChild(makeCatRow(cat.name, cat.count, cat.url, isActive));
           });
         } else {
@@ -903,49 +1007,13 @@
         box.appendChild(header);
         box.appendChild(list);
         nav.appendChild(box);
-      }
 
-      if (nav && !document.getElementById('sidebar-study-nav')) {
-        var studyBox = document.createElement('div');
-        studyBox.id = 'sidebar-study-nav';
-        studyBox.setAttribute('aria-label', 'Study Modes');
-
-        var studyHeader = document.createElement('div');
-        studyHeader.className = 'sidebar-cat-header';
-        var studyTitle = document.createElement('span');
-        studyTitle.textContent = 'Practice';
-        studyHeader.appendChild(studyTitle);
-        studyBox.appendChild(studyHeader);
-
-        var studyLinks = document.createElement('div');
-        studyLinks.className = 'sidebar-study-links';
-
-        function makeStudyLink(label, count, url, iconClass, active) {
-          var a = document.createElement('a');
-          a.href = url;
-          a.className = 'sidebar-cat-item' + (active ? ' is-active' : '');
-          var left = document.createElement('span');
-          left.className = 'sidebar-cat-name';
-          var ic = document.createElement('i');
-          ic.className = iconClass + ' sidebar-study-icon';
-          left.appendChild(ic);
-          left.appendChild(document.createTextNode(label));
-
-          var cnt = document.createElement('span');
-          cnt.className = 'sidebar-cat-count';
-          cnt.textContent = '[' + count + ']';
-
-          a.appendChild(left);
-          a.appendChild(cnt);
-          return a;
+        if ('ResizeObserver' in window && !nav.getAttribute('data-cat-resize-obs')) {
+          nav.setAttribute('data-cat-resize-obs', '1');
+          try {
+            new ResizeObserver(function () { syncCategoryBoxHeight(); }).observe(nav);
+          } catch (err) {}
         }
-
-        var fcUrl = data.flashcardsUrl || '/flashcards/';
-        var qzUrl = data.quizzesUrl || '/quizzes/';
-        studyLinks.appendChild(makeStudyLink('Flashcards', data.flashcardsCount || 0, fcUrl, 'fas fa-layer-group fa-fw', /^\/flashcards/.test(currentPath)));
-        studyLinks.appendChild(makeStudyLink('Quizzes', data.quizzesCount || 0, qzUrl, 'fas fa-circle-question fa-fw', /^\/quizzes/.test(currentPath)));
-        studyBox.appendChild(studyLinks);
-        nav.appendChild(studyBox);
       }
 
       syncCategoryBoxHeight();
@@ -969,6 +1037,7 @@
         bottom.appendChild(whoami);
       }
 
+      if (isHomeOrPaginated) renderUnifiedHomepageFeed(data, currentPath);
       renderArchiveAsHomepage(data, currentPath);
       enhanceHomepageCards(data);
       syncFixedPaginationLayout();

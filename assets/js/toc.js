@@ -7,7 +7,7 @@
     });
     var popupLabel = document.querySelector('#toc-popup .header .label');
     if (popupLabel) {
-      popupLabel.textContent = '$ cat ~/.toc' + (headings.length ? '  [' + headings.length + ']' : '');
+      popupLabel.textContent = 'Terminal';
     }
   }
 
@@ -35,21 +35,56 @@
     });
   }
 
+  function createTerminalCommandBar(count) {
+    var cmd = document.createElement('div');
+    cmd.className = 'toc-terminal-cmd';
+
+    var left = document.createElement('span');
+    left.className = 'toc-terminal-cmd-left';
+
+    var user = document.createElement('span');
+    user.className = 'toc-cmd-user';
+    user.textContent = '0xCyNj4X@CyberSec';
+
+    var sep = document.createElement('span');
+    sep.className = 'toc-cmd-sep';
+    sep.textContent = ':~$ ';
+
+    var text = document.createElement('span');
+    text.className = 'toc-cmd-text';
+    text.textContent = 'cat ~/.toc';
+
+    left.appendChild(user);
+    left.appendChild(sep);
+    left.appendChild(text);
+
+    var cnt = document.createElement('span');
+    cnt.className = 'toc-cmd-count';
+    cnt.textContent = '[' + count + (count === 1 ? ' entry]' : ' entries]');
+
+    cmd.appendChild(left);
+    cmd.appendChild(cnt);
+    return cmd;
+  }
+
   function buildToc() {
     try {
       var selector = [
-        'article:not(.card-wrapper) .content h1:not([data-toc-skip])',
-        'article:not(.card-wrapper) .content h2:not([data-toc-skip])',
-        'article:not(.card-wrapper) .content h3:not([data-toc-skip])',
-        'article:not(.card-wrapper) .content h4:not([data-toc-skip])',
-        'article:not(.card-wrapper) .content h5:not([data-toc-skip])',
-        'article:not(.card-wrapper) .content h6:not([data-toc-skip])'
+        'article:not(.card-wrapper):not(.study-article) .content h1:not([data-toc-skip])',
+        'article:not(.card-wrapper):not(.study-article) .content h2:not([data-toc-skip])',
+        'article:not(.card-wrapper):not(.study-article) .content h3:not([data-toc-skip])',
+        'article:not(.card-wrapper):not(.study-article) .content h4:not([data-toc-skip])',
+        'article:not(.card-wrapper):not(.study-article) .content h5:not([data-toc-skip])',
+        'article:not(.card-wrapper):not(.study-article) .content h6:not([data-toc-skip])'
       ].join(', ');
 
-      headings = Array.prototype.slice.call(document.querySelectorAll(selector)).filter(function (h) {
-        return !h.closest('#post-inline-toc');
-      });
+      headings = Array.prototype.slice.call(document.querySelectorAll(selector));
       renameTocTitle();
+
+      /* Remove any inline TOC element if present from cache/earlier DOM */
+      var staleInline = document.getElementById('post-inline-toc');
+      if (staleInline) staleInline.remove();
+
       if (!headings.length) return;
 
       var minLevel = 6;
@@ -61,13 +96,18 @@
       function createList() {
         var ol = document.createElement('ol');
         ol.className = 'custom-toc-list';
-        var topIdx = 0;
+        var counters = [];
 
         headings.forEach(function (h, i) {
           if (!h.id) h.id = 'heading-' + i;
           var depth = Math.max(0, parseInt(h.tagName.substring(1), 10) - minLevel);
           var nextH = headings[i + 1];
           var nextDepth = nextH ? Math.max(0, parseInt(nextH.tagName.substring(1), 10) - minLevel) : 0;
+
+          while (counters.length <= depth) counters.push(0);
+          counters[depth] += 1;
+          counters = counters.slice(0, depth + 1);
+          var outlineNum = counters.join('.') + '.';
 
           var li = document.createElement('li');
           li.className = 'custom-toc-item' + (depth > 0 ? ' is-sub' : '') + (depth > 0 && nextDepth < depth ? ' is-last-sub' : '');
@@ -77,13 +117,10 @@
           a.href = '#' + h.id;
           a.className = 'custom-toc-link';
 
-          if (depth === 0) {
-            topIdx += 1;
-            var prefix = document.createElement('span');
-            prefix.className = 'custom-toc-cli-prefix';
-            prefix.textContent = (topIdx < 10 ? '0' + topIdx : String(topIdx)) + '.';
-            a.appendChild(prefix);
-          }
+          var prefix = document.createElement('span');
+          prefix.className = 'custom-toc-cli-prefix';
+          prefix.textContent = outlineNum;
+          a.appendChild(prefix);
 
           var labelSpan = document.createElement('span');
           labelSpan.className = 'custom-toc-text';
@@ -128,54 +165,7 @@
         return map;
       }
 
-      /* 1. Inline interactive TOC blended inside start of blog content (skip cards, search, study decks) */
-      var contentEl = document.querySelector('article:not(.card-wrapper):not(.term-search-card):not(.study-article) > .content');
-      if (contentEl && !document.getElementById('post-inline-toc')) {
-        var inlineNav = document.createElement('nav');
-        inlineNav.id = 'post-inline-toc';
-        inlineNav.setAttribute('aria-label', 'Table of Contents');
-
-        var toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'post-inline-toc-toggle';
-        toggleBtn.setAttribute('aria-expanded', 'true');
-
-        var titleWrap = document.createElement('span');
-        titleWrap.className = 'post-inline-toc-title-wrap';
-        var titleEl = document.createElement('span');
-        titleEl.className = 'post-inline-toc-title';
-        titleEl.textContent = 'Table of Contents';
-        titleWrap.appendChild(titleEl);
-
-        var rightWrap = document.createElement('span');
-        rightWrap.className = 'post-inline-toc-right';
-        var countPill = document.createElement('span');
-        countPill.textContent = '[' + headings.length + (headings.length === 1 ? ' section]' : ' sections]');
-        var chevron = document.createElement('span');
-        chevron.className = 'post-inline-toc-chevron';
-        chevron.textContent = '[-]';
-        rightWrap.appendChild(countPill);
-        rightWrap.appendChild(chevron);
-
-        toggleBtn.appendChild(titleWrap);
-        toggleBtn.appendChild(rightWrap);
-
-        var inlineBody = document.createElement('div');
-        inlineBody.className = 'post-inline-toc-body';
-        inlineBody.appendChild(createList());
-
-        toggleBtn.addEventListener('click', function () {
-          var collapsed = inlineNav.classList.toggle('is-collapsed');
-          toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-          chevron.textContent = collapsed ? '[+]' : '[-]';
-        });
-
-        inlineNav.appendChild(toggleBtn);
-        inlineNav.appendChild(inlineBody);
-        contentEl.insertBefore(inlineNav, contentEl.firstChild);
-      }
-
-      /* 2. Desktop floating terminal TOC popup */
+      /* Desktop floating terminal TOC popup (header matches codeblock terminal header) */
       if (!document.getElementById('custom-floating-toc')) {
         var container = document.createElement('div');
         container.id = 'custom-floating-toc';
@@ -191,9 +181,6 @@
         var header = document.createElement('div');
         header.className = 'toc-flyout-header';
 
-        var headerLeft = document.createElement('div');
-        headerLeft.className = 'toc-flyout-header-left';
-
         var dots = document.createElement('span');
         dots.className = 'toc-flyout-dots';
         dots.innerHTML =
@@ -203,20 +190,19 @@
 
         var title = document.createElement('span');
         title.className = 'toc-flyout-title';
-        title.textContent = '$ cat ~/.toc';
+        title.textContent = 'Terminal';
 
-        headerLeft.appendChild(dots);
-        headerLeft.appendChild(title);
+        var spacer = document.createElement('span');
+        spacer.className = 'toc-flyout-spacer';
+        spacer.setAttribute('aria-hidden', 'true');
 
-        var count = document.createElement('span');
-        count.className = 'toc-flyout-count';
-        count.textContent = '[' + headings.length + (headings.length === 1 ? ' entry]' : ' entries]');
-
-        header.appendChild(headerLeft);
-        header.appendChild(count);
+        header.appendChild(dots);
+        header.appendChild(title);
+        header.appendChild(spacer);
 
         var body = document.createElement('div');
         body.className = 'toc-flyout-body';
+        body.appendChild(createTerminalCommandBar(headings.length));
         body.appendChild(createList());
 
         flyout.appendChild(header);
@@ -235,11 +221,12 @@
         });
       }
 
-      /* 3. Mobile terminal TOC popup content */
+      /* Mobile terminal TOC popup content */
       var mobileToc = document.querySelector('#toc-popup-content');
       if (mobileToc) {
         if (!mobileToc.querySelector('.custom-toc-list')) {
           mobileToc.innerHTML = '';
+          mobileToc.appendChild(createTerminalCommandBar(headings.length));
           mobileToc.appendChild(createList());
         }
         if (!mobileToc.getAttribute('data-toc-close-bound')) {

@@ -1,38 +1,89 @@
 ---
 layout: default
 ---
-<article class="px-1 study-article" data-study-type="quiz">
-  <header class="study-hero">
-    <div class="study-hero-nav">
-      <a href="{{ '/quizzes/' | relative_url }}" class="study-back-link"><i class="fas fa-arrow-left fa-fw"></i> All Quizzes</a>
-      <span class="study-hero-badges">
-        {% assign qz_n = page.questions.size | default: 0 %}
-        <span class="study-hub-badge"><i class="fas fa-circle-question fa-fw"></i> {{ qz_n }} {% if qz_n == 1 %}question{% else %}questions{% endif %}</span>
-        <span class="study-hub-badge"><i class="fas fa-bullseye fa-fw"></i> Pass: {{ page.pass_score | default: 70 }}%</span>
-        {% assign t_limit = page.time_limit | default: 0 %}
-        <span class="study-hub-badge"><i class="far fa-clock fa-fw"></i> {% if t_limit > 0 %}{{ t_limit }} min{% else %}Untimed{% endif %}</span>
-      </span>
-    </div>
-    <h1 class="study-hero-title">{{ page.title }}</h1>
-    {% if page.description %}
-      <p class="post-desc study-hero-desc">{{ page.description }}</p>
+<article class="px-1 study-article" data-study-type="quiz" data-toc="false">
+  <header>
+    {% if page.categories.size > 0 %}
+      <div class="header-categories">
+        {% for cat in page.categories %}
+          {% assign cat_slug = cat | slugify | url_encode %}
+          {% assign cat_enc = cat | url_encode %}
+          {% assign has_cat_page = false %}
+          {% for sc in site.categories %}
+            {% if sc[0] == cat %}{% assign has_cat_page = true %}{% endif %}
+          {% endfor %}
+          <a href="{% if has_cat_page %}{{ '/categories/' | append: cat_slug | append: '/' | relative_url }}{% else %}{{ '/?category=' | append: cat_enc | relative_url }}{% endif %}" class="header-cat-pill">
+            <i class="far fa-folder-open fa-fw"></i> {{ cat }}
+          </a>
+        {% endfor %}
+      </div>
     {% endif %}
-    <div class="study-hero-meta">
-      <span><i class="far fa-calendar fa-fw"></i> {{ page.date | date: "%b %-d, %Y" }}</span>
-      {% if page.categories.size > 0 %}
-        <span class="study-hero-pills">
-          {% for cat in page.categories %}
-            <span class="study-hub-pill">{{ cat }}</span>
+
+    <h1 data-toc-skip>{{ page.title }}</h1>
+
+    {% if page.description %}
+      <p class="post-desc fw-light mb-4">{{ page.description }}</p>
+    {% endif %}
+
+    {% if page.tags.size > 0 %}
+      <div class="header-tags">
+        {% for tg in page.tags %}
+          {% assign tg_slug = tg | slugify | url_encode %}
+          {% assign tg_enc = tg | url_encode %}
+          {% assign has_tag_page = false %}
+          {% for st in site.tags %}
+            {% if st[0] == tg %}{% assign has_tag_page = true %}{% endif %}
           {% endfor %}
-        </span>
+          <a href="{% if has_tag_page %}{{ '/tags/' | append: tg_slug | append: '/' | relative_url }}{% else %}{{ '/?tag=' | append: tg_enc | relative_url }}{% endif %}" class="header-tag-pill">
+            #{{ tg }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="post-meta text-muted">
+      <span>
+        Posted
+        <time data-ts="{{ page.date | date: '%s' }}" data-df="ll" data-bs-toggle="tooltip" data-bs-placement="bottom">{{ page.date | date: "%b %-d, %Y" }}</time>
+      </span>
+      {% if page.last_modified_at %}
+        {% assign mod_ts = page.last_modified_at | date: '%s' | plus: 0 %}
+        {% assign pub_ts = page.date | date: '%s' | plus: 0 %}
+        {% if mod_ts > pub_ts %}
+          <span>
+            Updated
+            <time data-ts="{{ page.last_modified_at | date: '%s' }}" data-df="ll" data-bs-toggle="tooltip" data-bs-placement="bottom">{{ page.last_modified_at | date: "%b %-d, %Y" }}</time>
+          </span>
+        {% endif %}
       {% endif %}
-      {% if page.tags.size > 0 %}
-        <span class="study-hero-pills">
-          {% for tg in page.tags %}
-            <span class="study-hub-tag">#{{ tg }}</span>
-          {% endfor %}
-        </span>
+
+      {% assign img_src = page.image.path | default: page.image %}
+      {% if img_src %}
+        {% unless img_src contains '://' %}
+          {% assign img_src = img_src | relative_url %}
+        {% endunless %}
+        <div class="mt-3 mb-3">
+          <a href="{{ img_src }}" class="popup img-link preview-img shimmer"><img src="{{ img_src }}" alt="{{ page.image.alt | default: page.title | escape }}" loading="lazy"></a>
+        </div>
       {% endif %}
+
+      <div class="d-flex justify-content-between">
+        <span>
+          By
+          <em>
+            {% if site.social.links and site.social.links.size > 0 %}
+              <a href="{{ site.social.links[0] }}">{{ site.social.name | default: '0xCyNj4X' }}</a>
+            {% else %}
+              {{ site.social.name | default: '0xCyNj4X' }}
+            {% endif %}
+          </em>
+        </span>
+        <div>
+          <span class="readtime" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Estimated completion time">
+            <em>{{ page.duration | default: '3 min' }}</em> complete
+          </span>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -41,8 +92,6 @@ layout: default
       "kind": "quiz",
       "title": {{ page.title | jsonify | replace: '</', '<\/' }},
       "url": {{ page.url | relative_url | jsonify }},
-      "timeLimit": {{ page.time_limit | default: 0 | plus: 0 }},
-      "passScore": {{ page.pass_score | default: 70 | plus: 0 }},
       "questions": {% if page.questions %}{{ page.questions | jsonify | replace: '</', '<\/' }}{% else %}[]{% endif %}
     }
   </script>
@@ -51,9 +100,6 @@ layout: default
 
   {% assign stripped_content = content | strip %}
   {% if stripped_content != "" %}
-    <section class="study-notes-wrap">
-      <h2 class="study-notes-heading">Reference Notes</h2>
-      <div class="content study-notes">{{ content }}</div>
-    </section>
+    <div class="content study-notes">{{ content }}</div>
   {% endif %}
 </article>
