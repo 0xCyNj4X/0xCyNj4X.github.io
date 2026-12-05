@@ -574,13 +574,14 @@
       }
 
       breadcrumb.innerHTML =
-        '<a href="/" class="term-prompt-user">0xCyNj4X@SOC</a>' +
+        '<a href="/" class="term-prompt-user">0xCyNj4X@CyberSec</a>' +
         '<span class="term-prompt-sep">:</span>' +
         '<span class="term-prompt-path">~</span>' +
         '<span class="term-prompt-dollar">$</span>' +
         '<span class="term-prompt-cmd"></span>' +
         '<span class="term-cursor" aria-hidden="true"></span>';
 
+      breadcrumb.setAttribute('data-base-cmd', cmd);
       breadcrumb.querySelector('.term-prompt-cmd').textContent = cmd;
     } catch (e) {
       console.error('Terminal prompt error:', e);
@@ -789,8 +790,8 @@
     try {
       var titleEl = document.querySelector('#sidebar a.site-title');
       if (titleEl) {
-        titleEl.textContent = '0xCyNj4X';
-        titleEl.setAttribute('data-text', '0xCyNj4X');
+        titleEl.textContent = 'Joys K Mathew';
+        titleEl.setAttribute('data-text', 'Joys K Mathew');
         titleEl.classList.add('term-title-fx');
       }
 
@@ -899,7 +900,7 @@
         var whoami = document.createElement('a');
         whoami.id = 'sidebar-whoami';
         whoami.href = data.aboutUrl || '/about/';
-        whoami.setAttribute('title', 'About 0xCyNj4X');
+        whoami.setAttribute('title', 'About Joys K Mathew');
         if (currentPath === aboutPath) whoami.classList.add('is-active');
         whoami.innerHTML =
           '<span class="whoami-prompt">~$</span>' +

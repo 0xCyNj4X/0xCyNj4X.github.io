@@ -1,3 +1,39 @@
+/* Differentiated Post Hero Header Card (title, description, main image, meta) */
+article:not(.card-wrapper) > header {
+  background: linear-gradient(180deg, var(--t-surface) 0%, var(--t-bg) 100%);
+  border: 1.5px solid var(--t-accent-border);
+  border-top: 3px solid var(--t-accent);
+  border-radius: 10px;
+  padding: 1.35rem 1.5rem 1.1rem;
+  margin-top: 0.85rem !important;
+  margin-bottom: 1.75rem !important;
+  box-shadow: var(--t-img-shadow);
+}
+
+article:not(.card-wrapper) > header h1 {
+  margin-top: 0 !important;
+  padding-bottom: 0.35rem;
+}
+
+article:not(.card-wrapper) > header .post-desc {
+  margin-top: 0.55rem !important;
+  margin-bottom: 0.9rem !important;
+}
+
+article:not(.card-wrapper) > header .post-meta > .d-flex {
+  margin-top: 0.35rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--t-border);
+}
+
+@media (max-width: 575.98px) {
+  article:not(.card-wrapper) > header {
+    padding: 1rem 1rem 0.9rem;
+    margin-top: 0.65rem !important;
+    margin-bottom: 1.25rem !important;
+  }
+}
+
 /* Headings & text formatting inside posts */
 article header h1,
 h1.dynamic-title,
@@ -345,7 +381,7 @@ article:not(.card-wrapper) .content .table-wrapper > table thead th:not(:last-ch
 }
 
 article:not(.card-wrapper) .content .table-wrapper > table tbody tr {
-  border-bottom: 1px solid var(--t-border) !important;
+  border-bottom: 1px solid var(--t-tag-border) !important;
   transition: background-color 0.15s ease;
 }
 
@@ -364,11 +400,11 @@ article:not(.card-wrapper) .content .table-wrapper > table tbody tr:hover {
 article:not(.card-wrapper) .content .table-wrapper > table tbody td {
   color: var(--t-text) !important;
   padding: 0.55rem 1.15rem !important;
-  border-bottom: 1px solid var(--t-border) !important;
+  border-bottom: 1px solid var(--t-tag-border) !important;
 }
 
 article:not(.card-wrapper) .content .table-wrapper > table tbody td:not(:last-child) {
-  border-right: 1px solid var(--t-border) !important;
+  border-right: 1px solid var(--t-accent-border) !important;
 }
 
 article:not(.card-wrapper) .content .table-wrapper > table tbody tr:last-child td {
