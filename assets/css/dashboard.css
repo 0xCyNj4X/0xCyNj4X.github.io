@@ -96,6 +96,12 @@
   gap: 0.45rem !important;
 }
 
+@media (max-width: 575.98px) {
+  #post-list .card-wrapper .card-body {
+    padding: 0.85rem 0.9rem !important;
+  }
+}
+
 #post-list .card-wrapper .card-body .card-title {
   display: block !important;
   -webkit-line-clamp: unset !important;
@@ -234,7 +240,6 @@
   grid-column: 3;
   justify-self: end;
   justify-content: flex-end;
-  margin-left: auto;
   text-align: right;
 }
 
@@ -295,6 +300,42 @@
   transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
+@media (max-width: 575.98px) {
+  #post-list .card-wrapper .card-body .card-title {
+    font-size: 1.05rem !important;
+  }
+
+  #post-list .card-wrapper .post-meta .card-meta-primary {
+    font-size: 0.71rem !important;
+    gap: 0.35rem 0.25rem !important;
+    justify-content: space-between !important;
+  }
+
+  #post-list .card-meta-piece {
+    gap: 0.24rem;
+  }
+
+  #post-list .card-meta-piece i {
+    font-size: 0.7rem;
+    width: auto !important;
+  }
+
+  #post-list .card-meta-readtime {
+    margin: 0;
+  }
+
+  #post-list .card-meta-categories {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  #post-list .card-cat-pill,
+  #post-list .card-tag-pill {
+    font-size: 0.68rem;
+    padding: 0.08rem 0.36rem;
+  }
+}
+
 #post-list .card-wrapper:hover .card-cat-pill,
 #post-list .card-wrapper:hover .card-tag-pill {
   border-color: var(--t-accent-border);
@@ -333,6 +374,17 @@ nav[aria-label="Page Navigation"] {
   border-top: none !important;
   box-shadow: none !important;
   pointer-events: none !important;
+}
+
+@media (max-width: 575.98px) {
+  nav[aria-label="Page Navigation"] {
+    padding: 1.25rem 1rem 0.7rem !important;
+  }
+
+  body.has-fixed-pagination #main-wrapper,
+  body:has(nav[aria-label="Page Navigation"]) #main-wrapper {
+    padding-bottom: 4.75rem !important;
+  }
 }
 
 @media (min-width: 850px) {

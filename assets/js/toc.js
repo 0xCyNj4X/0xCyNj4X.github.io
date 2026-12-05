@@ -16,7 +16,10 @@
     }
 
     document.querySelectorAll('.custom-toc-link').forEach(function (link) {
-      link.classList.toggle('custom-toc-active', link.getAttribute('href') === '#' + currentId);
+      var active = link.getAttribute('href') === '#' + currentId;
+      link.classList.toggle('custom-toc-active', active);
+      var li = link.closest('li');
+      if (li) li.classList.toggle('is-active-li', active);
     });
 
     document.querySelectorAll('.toc-minimap-bar').forEach(function (bar) {
@@ -141,9 +144,26 @@
       }
 
       var mobileToc = document.querySelector('#toc-popup-content');
-      if (mobileToc && !mobileToc.querySelector('.custom-toc-list')) {
-        mobileToc.innerHTML = '';
-        mobileToc.appendChild(createList());
+      if (mobileToc) {
+        if (!mobileToc.querySelector('.custom-toc-list')) {
+          mobileToc.innerHTML = '';
+          mobileToc.appendChild(createList());
+        }
+        if (!mobileToc.getAttribute('data-toc-close-bound')) {
+          mobileToc.setAttribute('data-toc-close-bound', '1');
+          mobileToc.addEventListener('click', function (e) {
+            if (!e.target.closest('.custom-toc-link')) return;
+            var closeBtn = document.getElementById('toc-popup-close');
+            if (closeBtn) {
+              closeBtn.click();
+            } else {
+              var popup = document.getElementById('toc-popup');
+              if (popup && typeof popup.close === 'function' && popup.open) popup.close();
+              document.documentElement.classList.remove('overflow-hidden');
+              document.body.classList.remove('overflow-hidden');
+            }
+          });
+        }
       }
 
       updateActiveHeading();
