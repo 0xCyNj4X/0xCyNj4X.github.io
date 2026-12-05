@@ -18,10 +18,14 @@ module Jekyll
   end
 end
 
-Jekyll::Hooks.register :posts, :post_init do |post|
-  raw_slug = post.data["slug"]
-  next unless raw_slug.is_a?(String) && !raw_slug.empty?
-
-  normalized = raw_slug.tr("-", "_").gsub(/_+/, "_").gsub(/\A_+|_+\z/, "")
-  post.data["slug"] = normalized unless normalized.empty?
+Jekyll::Hooks.register [:posts, :documents], :post_init do |doc|
+  raw_slug = doc.data["slug"]
+  if raw_slug.is_a?(String) && !raw_slug.empty?
+    normalized = raw_slug.tr("-", "_").gsub(/_+/, "_").gsub(/\A_+|_+\z/, "")
+    doc.data["slug"] = normalized unless normalized.empty?
+  elsif doc.respond_to?(:collection) && %w[flashcards quizzes].include?(doc.collection.label)
+    base = doc.basename_without_ext.sub(/\A\d{4}-\d{2}-\d{2}-/, "")
+    normalized = Jekyll::Utils.slugify(base)
+    doc.data["slug"] = normalized unless normalized.nil? || normalized.empty?
+  end
 end

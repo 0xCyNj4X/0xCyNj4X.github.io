@@ -1,0 +1,52 @@
+---
+layout: default
+---
+<article class="px-1 study-article" data-study-type="flashcard">
+  <header class="study-hero">
+    <div class="study-hero-nav">
+      <a href="{{ '/flashcards/' | relative_url }}" class="study-back-link"><i class="fas fa-arrow-left fa-fw"></i> All Flashcards</a>
+      {% assign fc_n = page.cards.size | default: 0 %}
+      <span class="study-hub-badge"><i class="fas fa-layer-group fa-fw"></i> {{ fc_n }} {% if fc_n == 1 %}card{% else %}cards{% endif %}</span>
+    </div>
+    <h1 class="study-hero-title">{{ page.title }}</h1>
+    {% if page.description %}
+      <p class="post-desc study-hero-desc">{{ page.description }}</p>
+    {% endif %}
+    <div class="study-hero-meta">
+      <span><i class="far fa-calendar fa-fw"></i> {{ page.date | date: "%b %-d, %Y" }}</span>
+      {% if page.categories.size > 0 %}
+        <span class="study-hero-pills">
+          {% for cat in page.categories %}
+            <span class="study-hub-pill">{{ cat }}</span>
+          {% endfor %}
+        </span>
+      {% endif %}
+      {% if page.tags.size > 0 %}
+        <span class="study-hero-pills">
+          {% for tg in page.tags %}
+            <span class="study-hub-tag">#{{ tg }}</span>
+          {% endfor %}
+        </span>
+      {% endif %}
+    </div>
+  </header>
+
+  <script type="application/json" id="study-payload">
+    {
+      "kind": "flashcard",
+      "title": {{ page.title | jsonify | replace: '</', '<\/' }},
+      "url": {{ page.url | relative_url | jsonify }},
+      "cards": {% if page.cards %}{{ page.cards | jsonify | replace: '</', '<\/' }}{% else %}[]{% endif %}
+    }
+  </script>
+
+  <section id="study-player-root" class="study-player-root" aria-label="Interactive Flashcard Deck"></section>
+
+  {% assign stripped_content = content | strip %}
+  {% if stripped_content != "" %}
+    <section class="study-notes-wrap">
+      <h2 class="study-notes-heading">Study Notes</h2>
+      <div class="content study-notes">{{ content }}</div>
+    </section>
+  {% endif %}
+</article>

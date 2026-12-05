@@ -1,0 +1,48 @@
+---
+layout: default
+---
+<article class="px-1 study-hub">
+  <header class="study-hub-header">
+    <div class="study-hub-title-row">
+      <h1 class="study-hub-title">Quizzes</h1>
+      <span class="study-hub-count">[{{ site.quizzes.size }} {% if site.quizzes.size == 1 %}quiz{% else %}quizzes{% endif %}]</span>
+    </div>
+    <p class="study-hub-sub">Self-assessment drills with instant explanations, optional timers, pass thresholds, and score tracking.</p>
+  </header>
+
+  {% assign sorted_quizzes = site.quizzes | sort: 'date' | reverse %}
+  {% if sorted_quizzes.size > 0 %}
+    <div class="study-grid" id="study-quizzes-grid">
+      {% for quiz in sorted_quizzes %}
+        {% assign q_count = quiz.questions.size | default: 0 %}
+        {% assign pass_pct = quiz.pass_score | default: 70 %}
+        {% assign t_limit = quiz.time_limit | default: 0 %}
+        <a href="{{ quiz.url | relative_url }}" class="study-hub-card" data-study-kind="quiz" data-study-url="{{ quiz.url | relative_url }}" data-total-items="{{ q_count }}" data-pass-score="{{ pass_pct }}">
+          <div class="study-hub-card-top">
+            <span class="study-hub-badge"><i class="fas fa-circle-question fa-fw"></i> {{ q_count }} {% if q_count == 1 %}question{% else %}questions{% endif %}</span>
+            <span class="study-hub-progress" data-study-progress>Pass: {{ pass_pct }}%</span>
+          </div>
+          <h2 class="study-hub-card-title">{{ quiz.title }}</h2>
+          {% if quiz.description %}
+            <p class="study-hub-card-desc">{{ quiz.description }}</p>
+          {% endif %}
+          <div class="study-hub-card-footer">
+            <span class="study-hub-card-date"><i class="far fa-clock fa-fw"></i> {% if t_limit > 0 %}{{ t_limit }} min{% else %}Untimed{% endif %}</span>
+            {% if quiz.categories.size > 0 %}
+              <span class="study-hub-pill">{{ quiz.categories | first }}</span>
+            {% endif %}
+          </div>
+          {% if quiz.tags.size > 0 %}
+            <div class="study-hub-tags">
+              {% for tag in quiz.tags limit: 4 %}
+                <span class="study-hub-tag">#{{ tag }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="study-empty">No quizzes created yet. Add one in Pages CMS under <strong>Quizzes</strong>.</div>
+  {% endif %}
+</article>

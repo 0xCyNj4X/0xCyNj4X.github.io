@@ -113,10 +113,19 @@ content:
       - name: body
         label: Content
         type: rich-text
-        description: "Type / to insert a Spoiler snippet, or wrap inline text directly with %%hidden text%%."
+        description: "Type / to insert Checklists or Spoilers, or use [ ] Task, [x] Done, and %%hidden text%% directly."
         options:
           media: images
           snippets:
+            - label: Checklist Item
+              source: "[ ] Checklist item"
+            - label: Checklist Item (Checked)
+              source: "[x] Completed item"
+            - label: Checklist Block
+              source: |
+                [ ] First task to complete
+                [ ] Second task to verify
+                [x] Initial baseline complete
             - label: Inline Spoiler
               source: "%%hidden text%%"
             - label: Spoiler Block
@@ -124,6 +133,202 @@ content:
                 %%
                 Hidden content (supports multiple lines, paragraphs, lists, and images).
                 %%
+
+  - name: flashcards
+    label: Flashcards
+    type: collection
+    path: _flashcards
+    format: yaml-frontmatter
+    filename: "{year}-{month}-{day}-{fields.title}.md"
+    view:
+      fields: [title, date, categories]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Deck Title
+        type: string
+        required: true
+
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          time: true
+          format: "yyyy-MM-dd HH:mm:ss"
+
+      - name: categories
+        label: Categories
+        type: select
+        options:
+          multiple: true
+          creatable: true
+          max: 2
+          values:
+            - SOC Operations
+            - Network Security
+            - Incident Response
+            - Malware Analysis
+            - Testing
+
+      - name: tags
+        label: Tags
+        type: select
+        options:
+          multiple: true
+          creatable: true
+          values:
+            - SIEM
+            - Ports
+            - Protocols
+            - Phishing
+            - Blue Team
+            - Mitre ATT&CK
+
+      - name: description
+        label: Deck Summary
+        type: text
+        description: "Short overview shown on the Flashcards hub"
+
+      - name: cards
+        label: Flashcard Deck
+        type: object
+        list:
+          collapsible:
+            collapsed: false
+            summary: "{index}. {front}"
+        fields:
+          - name: front
+            label: Front (Question / Prompt)
+            type: text
+            required: true
+          - name: back
+            label: Back (Answer / Explanation)
+            type: text
+            required: true
+          - name: hint
+            label: Hint (Optional)
+            type: string
+
+      - name: body
+        label: Study Notes (Optional)
+        type: rich-text
+        description: "Optional reference notes shown below the interactive flashcard player (supports [ ] checklists and %%spoilers%%)."
+        options:
+          media: images
+          snippets:
+            - label: Checklist Item
+              source: "[ ] Study checklist item"
+            - label: Inline Spoiler
+              source: "%%hidden text%%"
+
+  - name: quizzes
+    label: Quizzes
+    type: collection
+    path: _quizzes
+    format: yaml-frontmatter
+    filename: "{year}-{month}-{day}-{fields.title}.md"
+    view:
+      fields: [title, date, categories, pass_score]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Quiz Title
+        type: string
+        required: true
+
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          time: true
+          format: "yyyy-MM-dd HH:mm:ss"
+
+      - name: categories
+        label: Categories
+        type: select
+        options:
+          multiple: true
+          creatable: true
+          max: 2
+          values:
+            - SOC Operations
+            - Network Security
+            - Incident Response
+            - Malware Analysis
+            - Testing
+
+      - name: tags
+        label: Tags
+        type: select
+        options:
+          multiple: true
+          creatable: true
+          values:
+            - SIEM
+            - Logs
+            - Phishing
+            - Blue Team
+            - DFIR
+
+      - name: description
+        label: Quiz Summary
+        type: text
+        description: "Short overview shown on the Quizzes hub"
+
+      - name: time_limit
+        label: Time Limit (Minutes, 0 = Untimed)
+        type: number
+        default: 0
+
+      - name: pass_score
+        label: Passing Score (%)
+        type: number
+        default: 70
+
+      - name: questions
+        label: Questions
+        type: object
+        list:
+          collapsible:
+            collapsed: false
+            summary: "{index}. {question}"
+        fields:
+          - name: question
+            label: Question Prompt
+            type: text
+            required: true
+          - name: options
+            label: Answer Choices (Add 2 to 6 choices)
+            type: string
+            list: true
+            required: true
+          - name: correct_index
+            label: "Correct Choice Number (1 = 1st choice, 2 = 2nd, ...)"
+            type: number
+            required: true
+            default: 1
+          - name: explanation
+            label: Answer Explanation
+            type: text
+            description: "Displayed immediately after the user answers"
+
+      - name: body
+        label: Reference Notes (Optional)
+        type: rich-text
+        description: "Optional notes displayed below the quiz runner (supports [ ] checklists and %%spoilers%%)."
+        options:
+          media: images
+          snippets:
+            - label: Checklist Item
+              source: "[ ] Study checklist item"
+            - label: Inline Spoiler
+              source: "%%hidden text%%"
 
   - name: about
     label: About Page
@@ -146,3 +351,10 @@ content:
         type: rich-text
         options:
           media: images
+          snippets:
+            - label: Checklist Item
+              source: "[ ] Checklist item"
+            - label: Checklist Block
+              source: |
+                [ ] Task one
+                [ ] Task two

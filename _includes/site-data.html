@@ -3,6 +3,10 @@
   "total": {{ site.posts.size }},
   "homeUrl": {{ '/' | relative_url | jsonify }},
   "aboutUrl": {{ '/about/' | relative_url | jsonify }},
+  "flashcardsUrl": {{ '/flashcards/' | relative_url | jsonify }},
+  "quizzesUrl": {{ '/quizzes/' | relative_url | jsonify }},
+  "flashcardsCount": {{ site.flashcards.size | default: 0 }},
+  "quizzesCount": {{ site.quizzes.size | default: 0 }},
   "categories": [
     {% for cat in site.categories %}
       {% capture cat_url %}/categories/{{ cat[0] | slugify | url_encode }}/{% endcapture %}

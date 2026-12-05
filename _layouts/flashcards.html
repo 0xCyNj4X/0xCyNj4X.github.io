@@ -1,0 +1,46 @@
+---
+layout: default
+---
+<article class="px-1 study-hub">
+  <header class="study-hub-header">
+    <div class="study-hub-title-row">
+      <h1 class="study-hub-title">Flashcards</h1>
+      <span class="study-hub-count">[{{ site.flashcards.size }} {% if site.flashcards.size == 1 %}deck{% else %}decks{% endif %}]</span>
+    </div>
+    <p class="study-hub-sub">Active recall decks for SOC triage, network protocols, threat hunting, and cybersecurity fundamentals.</p>
+  </header>
+
+  {% assign sorted_decks = site.flashcards | sort: 'date' | reverse %}
+  {% if sorted_decks.size > 0 %}
+    <div class="study-grid" id="study-flashcards-grid">
+      {% for deck in sorted_decks %}
+        {% assign card_count = deck.cards.size | default: 0 %}
+        <a href="{{ deck.url | relative_url }}" class="study-hub-card" data-study-kind="flashcard" data-study-url="{{ deck.url | relative_url }}" data-total-items="{{ card_count }}">
+          <div class="study-hub-card-top">
+            <span class="study-hub-badge"><i class="fas fa-layer-group fa-fw"></i> {{ card_count }} {% if card_count == 1 %}card{% else %}cards{% endif %}</span>
+            <span class="study-hub-progress" data-study-progress>Not started</span>
+          </div>
+          <h2 class="study-hub-card-title">{{ deck.title }}</h2>
+          {% if deck.description %}
+            <p class="study-hub-card-desc">{{ deck.description }}</p>
+          {% endif %}
+          <div class="study-hub-card-footer">
+            <span class="study-hub-card-date"><i class="far fa-calendar fa-fw"></i> {{ deck.date | date: "%b %-d, %Y" }}</span>
+            {% if deck.categories.size > 0 %}
+              <span class="study-hub-pill">{{ deck.categories | first }}</span>
+            {% endif %}
+          </div>
+          {% if deck.tags.size > 0 %}
+            <div class="study-hub-tags">
+              {% for tag in deck.tags limit: 4 %}
+                <span class="study-hub-tag">#{{ tag }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="study-empty">No flashcard decks created yet. Add one in Pages CMS under <strong>Flashcards</strong>.</div>
+  {% endif %}
+</article>

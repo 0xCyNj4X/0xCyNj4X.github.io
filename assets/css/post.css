@@ -226,8 +226,100 @@ article:not(.card-wrapper) .content ol > li::marker {
   font-family: 'JetBrains Mono', monospace;
 }
 
-article:not(.card-wrapper) .content input[type="checkbox"] {
-  accent-color: var(--t-accent);
+/* Interactive Green-Accented Checklists */
+article:not(.card-wrapper) .content ul.task-list,
+article:not(.card-wrapper) .content ul.term-checklist {
+  list-style: none !important;
+  padding-left: 0 !important;
+  margin: 1.15rem 0 !important;
+}
+
+article:not(.card-wrapper) .content li.task-list-item,
+article:not(.card-wrapper) .content li.term-checklist-item {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 0.7rem !important;
+  list-style: none !important;
+  padding: 0.45rem 0.7rem !important;
+  margin: 0.28rem 0 !important;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+article:not(.card-wrapper) .content li.task-list-item::before,
+article:not(.card-wrapper) .content li.term-checklist-item::before {
+  display: none !important;
+  content: none !important;
+}
+
+article:not(.card-wrapper) .content li.task-list-item:hover,
+article:not(.card-wrapper) .content li.term-checklist-item:hover {
+  background-color: var(--t-accent-soft);
+  border-color: var(--t-accent-border);
+}
+
+article:not(.card-wrapper) .content li.task-list-item > input[type="checkbox"],
+article:not(.card-wrapper) .content li.term-checklist-item > input.term-checklist-box {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  flex: 0 0 1.12rem !important;
+  width: 1.12rem !important;
+  height: 1.12rem !important;
+  margin: 0.26em 0 0 0 !important;
+  padding: 0 !important;
+  border: 1.5px solid var(--t-accent) !important;
+  border-radius: 4px !important;
+  background-color: var(--t-surface) !important;
+  position: relative !important;
+  cursor: pointer !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+article:not(.card-wrapper) .content li.task-list-item > input[type="checkbox"]:hover,
+article:not(.card-wrapper) .content li.term-checklist-item > input.term-checklist-box:hover {
+  box-shadow: 0 0 10px var(--t-accent-glow) !important;
+}
+
+article:not(.card-wrapper) .content li.task-list-item > input[type="checkbox"]:checked,
+article:not(.card-wrapper) .content li.term-checklist-item > input.term-checklist-box:checked {
+  background-color: var(--t-accent) !important;
+  border-color: var(--t-accent) !important;
+  box-shadow: 0 0 12px var(--t-accent-glow) !important;
+}
+
+article:not(.card-wrapper) .content li.task-list-item > input[type="checkbox"]:checked::after,
+article:not(.card-wrapper) .content li.term-checklist-item > input.term-checklist-box:checked::after {
+  content: "";
+  position: absolute;
+  left: 0.32rem;
+  top: 0.11rem;
+  width: 0.34rem;
+  height: 0.62rem;
+  border: solid var(--t-bg);
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(42deg);
+}
+
+article:not(.card-wrapper) .content li.term-checklist-item .term-checklist-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left !important;
+  color: var(--t-text);
+  transition: color 0.16s ease, opacity 0.16s ease;
+}
+
+article:not(.card-wrapper) .content li.term-checklist-item.is-checked .term-checklist-label,
+article:not(.card-wrapper) .content li.task-list-item:has(> input:checked) {
+  color: var(--t-text-muted);
+}
+
+article:not(.card-wrapper) .content li.term-checklist-item.is-checked .term-checklist-label {
+  color: var(--t-text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--t-accent-border);
 }
 
 /* Terminal-style code blocks: centered, numbered gutter, always labeled "Terminal" */
@@ -906,17 +998,18 @@ article:not(.card-wrapper) .content > :last-child {
   border-bottom: 1px dotted var(--t-accent-border);
   border-radius: 0;
   margin: 0 0 1.45rem 0;
-  padding: 0 0 0.85rem 0;
-  font-family: 'JetBrains Mono', monospace;
+  padding: 0 0 0.9rem 0;
+  font-family: inherit;
+  font-size: 1em;
 }
 
 .post-inline-toc-toggle {
   width: 100%;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.25rem 0 0.5rem 0;
+  padding: 0.15rem 0 0.55rem 0;
   background: transparent;
   border: none;
   color: var(--t-accent);
@@ -937,21 +1030,17 @@ article:not(.card-wrapper) .content > :last-child {
 .post-inline-toc-title-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
   min-width: 0;
 }
 
-.post-inline-toc-prompt {
-  color: var(--t-accent);
-  font-weight: 700;
-  font-size: 0.92rem;
-}
-
 .post-inline-toc-title {
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: var(--t-accent);
+  font-size: 2rem !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--t-accent) !important;
+  font-family: inherit !important;
 }
 
 .post-inline-toc-right {
@@ -959,7 +1048,7 @@ article:not(.card-wrapper) .content > :last-child {
   align-items: center;
   gap: 0.55rem;
   flex-shrink: 0;
-  font-size: 0.74rem;
+  font-size: 0.85rem;
   color: var(--t-text-muted);
 }
 
@@ -971,8 +1060,33 @@ article:not(.card-wrapper) .content > :last-child {
 }
 
 .post-inline-toc-body {
-  padding: 0.15rem 0 0 0;
+  padding: 0.25rem 0 0 0;
   overflow: visible;
+  font-size: 1em;
+  font-family: inherit;
+}
+
+.post-inline-toc-body .custom-toc-link {
+  font-size: 1em !important;
+  font-family: inherit !important;
+  line-height: 1.65 !important;
+}
+
+.post-inline-toc-body .custom-toc-cli-prefix {
+  min-width: 2.35rem;
+}
+
+.post-inline-toc-body .custom-toc-item.is-sub {
+  padding-left: calc(1.65rem + (var(--toc-depth, 1) - 1) * 1.45rem + 0.95rem);
+}
+
+.post-inline-toc-body .custom-toc-item.is-sub::before {
+  left: calc(1.65rem + (var(--toc-depth, 1) - 1) * 1.45rem);
+}
+
+.post-inline-toc-body .custom-toc-item.is-sub::after {
+  left: calc(1.65rem + (var(--toc-depth, 1) - 1) * 1.45rem);
+  top: 1.18em;
 }
 
 #post-inline-toc.is-collapsed .post-inline-toc-body {

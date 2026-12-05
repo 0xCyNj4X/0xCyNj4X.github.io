@@ -1,0 +1,59 @@
+---
+layout: default
+---
+<article class="px-1 study-article" data-study-type="quiz">
+  <header class="study-hero">
+    <div class="study-hero-nav">
+      <a href="{{ '/quizzes/' | relative_url }}" class="study-back-link"><i class="fas fa-arrow-left fa-fw"></i> All Quizzes</a>
+      <span class="study-hero-badges">
+        {% assign qz_n = page.questions.size | default: 0 %}
+        <span class="study-hub-badge"><i class="fas fa-circle-question fa-fw"></i> {{ qz_n }} {% if qz_n == 1 %}question{% else %}questions{% endif %}</span>
+        <span class="study-hub-badge"><i class="fas fa-bullseye fa-fw"></i> Pass: {{ page.pass_score | default: 70 }}%</span>
+        {% assign t_limit = page.time_limit | default: 0 %}
+        <span class="study-hub-badge"><i class="far fa-clock fa-fw"></i> {% if t_limit > 0 %}{{ t_limit }} min{% else %}Untimed{% endif %}</span>
+      </span>
+    </div>
+    <h1 class="study-hero-title">{{ page.title }}</h1>
+    {% if page.description %}
+      <p class="post-desc study-hero-desc">{{ page.description }}</p>
+    {% endif %}
+    <div class="study-hero-meta">
+      <span><i class="far fa-calendar fa-fw"></i> {{ page.date | date: "%b %-d, %Y" }}</span>
+      {% if page.categories.size > 0 %}
+        <span class="study-hero-pills">
+          {% for cat in page.categories %}
+            <span class="study-hub-pill">{{ cat }}</span>
+          {% endfor %}
+        </span>
+      {% endif %}
+      {% if page.tags.size > 0 %}
+        <span class="study-hero-pills">
+          {% for tg in page.tags %}
+            <span class="study-hub-tag">#{{ tg }}</span>
+          {% endfor %}
+        </span>
+      {% endif %}
+    </div>
+  </header>
+
+  <script type="application/json" id="study-payload">
+    {
+      "kind": "quiz",
+      "title": {{ page.title | jsonify | replace: '</', '<\/' }},
+      "url": {{ page.url | relative_url | jsonify }},
+      "timeLimit": {{ page.time_limit | default: 0 | plus: 0 }},
+      "passScore": {{ page.pass_score | default: 70 | plus: 0 }},
+      "questions": {% if page.questions %}{{ page.questions | jsonify | replace: '</', '<\/' }}{% else %}[]{% endif %}
+    }
+  </script>
+
+  <section id="study-quiz-root" class="study-player-root" aria-label="Interactive Quiz"></section>
+
+  {% assign stripped_content = content | strip %}
+  {% if stripped_content != "" %}
+    <section class="study-notes-wrap">
+      <h2 class="study-notes-heading">Reference Notes</h2>
+      <div class="content study-notes">{{ content }}</div>
+    </section>
+  {% endif %}
+</article>

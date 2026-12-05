@@ -562,6 +562,22 @@
         }
       } else if (currentPath === aboutPath) {
         cmd = 'whoami';
+      } else if (segments[0] === 'flashcards') {
+        if (segments.length >= 2) {
+          var deckH1 = document.querySelector('article.study-article .study-hero-title');
+          var deckTitle = deckH1 ? deckH1.textContent.trim() : decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
+          cmd = 'cat ~/flashcards/"' + deckTitle + '"';
+        } else {
+          cmd = 'ls ~/flashcards/';
+        }
+      } else if (segments[0] === 'quizzes') {
+        if (segments.length >= 2) {
+          var quizH1 = document.querySelector('article.study-article .study-hero-title');
+          var quizTitle = quizH1 ? quizH1.textContent.trim() : decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
+          cmd = 'cat ~/quizzes/"' + quizTitle + '"';
+        } else {
+          cmd = 'ls ~/quizzes/';
+        }
       } else if ((segments[0] === 'categories' || segments[0] === 'tags') && segments.length >= 2) {
         var resolved = resolveArchiveFromPath(currentPath, siteData);
         var label = resolved ? resolved.name : decodeURIComponent(segments[segments.length - 1]).replace(/[-_]+/g, ' ');
@@ -802,9 +818,10 @@
       var isHomeOrPaginated = currentPath === homePath || /^\/page\d+$/.test(currentPath);
       var isCategoryView = !!document.getElementById('page-category') || /^\/categories\/.+/.test(currentPath);
       var isTagView = !!document.getElementById('page-tag') || /^\/tags\/.+/.test(currentPath);
+      var isStudyHub = currentPath === '/flashcards' || currentPath === '/quizzes';
       var isPost = !!document.querySelector('article:not(.card-wrapper) header .post-meta');
 
-      if (isHomeOrPaginated || isCategoryView || isTagView) document.body.classList.add('is-dashboard');
+      if (isHomeOrPaginated || isCategoryView || isTagView || isStudyHub) document.body.classList.add('is-dashboard');
       else document.body.classList.remove('is-dashboard');
 
       if (isHomeOrPaginated) {
@@ -886,6 +903,49 @@
         box.appendChild(header);
         box.appendChild(list);
         nav.appendChild(box);
+      }
+
+      if (nav && !document.getElementById('sidebar-study-nav')) {
+        var studyBox = document.createElement('div');
+        studyBox.id = 'sidebar-study-nav';
+        studyBox.setAttribute('aria-label', 'Study Modes');
+
+        var studyHeader = document.createElement('div');
+        studyHeader.className = 'sidebar-cat-header';
+        var studyTitle = document.createElement('span');
+        studyTitle.textContent = 'Practice';
+        studyHeader.appendChild(studyTitle);
+        studyBox.appendChild(studyHeader);
+
+        var studyLinks = document.createElement('div');
+        studyLinks.className = 'sidebar-study-links';
+
+        function makeStudyLink(label, count, url, iconClass, active) {
+          var a = document.createElement('a');
+          a.href = url;
+          a.className = 'sidebar-cat-item' + (active ? ' is-active' : '');
+          var left = document.createElement('span');
+          left.className = 'sidebar-cat-name';
+          var ic = document.createElement('i');
+          ic.className = iconClass + ' sidebar-study-icon';
+          left.appendChild(ic);
+          left.appendChild(document.createTextNode(label));
+
+          var cnt = document.createElement('span');
+          cnt.className = 'sidebar-cat-count';
+          cnt.textContent = '[' + count + ']';
+
+          a.appendChild(left);
+          a.appendChild(cnt);
+          return a;
+        }
+
+        var fcUrl = data.flashcardsUrl || '/flashcards/';
+        var qzUrl = data.quizzesUrl || '/quizzes/';
+        studyLinks.appendChild(makeStudyLink('Flashcards', data.flashcardsCount || 0, fcUrl, 'fas fa-layer-group fa-fw', /^\/flashcards/.test(currentPath)));
+        studyLinks.appendChild(makeStudyLink('Quizzes', data.quizzesCount || 0, qzUrl, 'fas fa-circle-question fa-fw', /^\/quizzes/.test(currentPath)));
+        studyBox.appendChild(studyLinks);
+        nav.appendChild(studyBox);
       }
 
       syncCategoryBoxHeight();

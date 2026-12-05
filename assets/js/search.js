@@ -1,16 +1,9 @@
 (function () {
-  var activeFilter = 'all';
   var currentPage = 1;
   var lastQuery = '';
   var searchJsonCache = null;
   var searchJsonPromise = null;
-
-  var PAGE_SIZE_BY_FILTER = {
-    all: 6,
-    notes: 5,
-    categories: 12,
-    tags: 12
-  };
+  var PAGE_SIZE = 5;
 
   function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -95,6 +88,27 @@
     return tokens.every(function (t) { return lower.indexOf(t) !== -1; });
   }
 
+  function scorePostMatch(post, bodyContent, tokens) {
+    var titleLower = (post.title || '').toLowerCase();
+    var catsLower = (Array.isArray(post.categories) ? post.categories.join(' ') : '').toLowerCase();
+    var tagsLower = (Array.isArray(post.tags) ? post.tags.join(' ') : '').toLowerCase();
+    var descLower = (post.desc || '').toLowerCase();
+    var bodyLower = (bodyContent || '').toLowerCase();
+
+    var combined = titleLower + ' ' + catsLower + ' ' + tagsLower + ' ' + descLower + ' ' + bodyLower;
+    if (!tokens.every(function (t) { return combined.indexOf(t) !== -1; })) return -1;
+
+    var score = 0;
+    tokens.forEach(function (t) {
+      if (titleLower.indexOf(t) !== -1) score += 10;
+      if (catsLower.indexOf(t) !== -1) score += 7;
+      if (tagsLower.indexOf(t) !== -1) score += 6;
+      if (descLower.indexOf(t) !== -1) score += 4;
+      if (bodyLower.indexOf(t) !== -1) score += 1;
+    });
+    return score;
+  }
+
   function buildSnippet(post, bodyContent, tokens) {
     var base = (post.desc || '').trim();
     var body = (bodyContent || '').replace(/\s+/g, ' ').trim();
@@ -116,7 +130,7 @@
     return base || body.slice(0, 180);
   }
 
-  function updatePromptFindCommand(query, filter, shownCount) {
+  function updatePromptFindCommand(query, shownCount) {
     var breadcrumb = document.getElementById('breadcrumb');
     if (!breadcrumb) return;
     var cmdEl = breadcrumb.querySelector('.term-prompt-cmd');
@@ -135,11 +149,8 @@
       breadcrumb.setAttribute('data-base-cmd', cmdEl.textContent || 'ls ~/write-ups/');
     }
 
-    var scopePath = '~/write-ups/';
-    if (filter === 'categories') scopePath = '~/write-ups/categories/';
-    else if (filter === 'tags') scopePath = '~/write-ups/tags/';
     var safeQ = query.replace(/"/g, '');
-    cmdEl.textContent = 'find ' + scopePath + ' -iname "*' + safeQ + '*"';
+    cmdEl.textContent = 'find ~/write-ups/ -iname "*' + safeQ + '*"';
 
     if (!matchesEl) {
       matchesEl = document.createElement('span');
@@ -256,62 +267,6 @@
     return art;
   }
 
-  function renderArchiveCard(item, kind, regex) {
-    var art = document.createElement('article');
-    art.className = 'term-search-card term-search-card-' + kind;
-
-    var link = document.createElement('a');
-    link.href = item.url;
-    link.className = 'term-search-archive-link';
-
-    var left = document.createElement('div');
-    left.className = 'term-search-archive-title';
-    var icon = document.createElement('i');
-    icon.className = kind === 'category' ? 'far fa-folder-open fa-fw' : 'fas fa-hashtag fa-fw';
-    var nameSpan = document.createElement('span');
-    nameSpan.textContent = item.name || '';
-    if (regex) highlightTextNodes(nameSpan, regex);
-    left.appendChild(icon);
-    left.appendChild(nameSpan);
-
-    var count = document.createElement('span');
-    count.className = 'term-search-archive-count';
-    var n = Number(item.count) || 0;
-    count.textContent = n + (n === 1 ? ' note' : ' notes');
-
-    link.appendChild(left);
-    link.appendChild(count);
-    art.appendChild(link);
-    return art;
-  }
-
-  function renderGroupSection(label, totalKindCount, kindClass, cards) {
-    var sec = document.createElement('section');
-    sec.className = 'term-search-group term-search-group-' + kindClass;
-
-    var head = document.createElement('div');
-    head.className = 'term-search-group-header';
-
-    var title = document.createElement('span');
-    title.className = 'term-search-group-title';
-    title.textContent = '> ' + label;
-
-    var badge = document.createElement('span');
-    badge.className = 'term-search-group-count';
-    badge.textContent = '[' + totalKindCount + ']';
-
-    head.appendChild(title);
-    head.appendChild(badge);
-    sec.appendChild(head);
-
-    var listEl = document.createElement('div');
-    listEl.className = kindClass === 'notes' ? 'term-search-notes-list' : 'term-search-group-grid';
-    cards.forEach(function (card) { listEl.appendChild(card); });
-    sec.appendChild(listEl);
-
-    return sec;
-  }
-
   function enhanceSearch() {
     try {
       var searchBox = document.querySelector('#topbar search');
@@ -334,7 +289,6 @@
 
       function clearSearch(closeMobile) {
         input.value = '';
-        activeFilter = 'all';
         currentPage = 1;
         lastQuery = '';
         input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -359,12 +313,11 @@
         searchBox.appendChild(topClearBtn);
       }
 
-      var toolbar = document.getElementById('term-search-toolbar');
-      if (!toolbar) {
-        toolbar = document.createElement('div');
-        toolbar.id = 'term-search-toolbar';
-        toolbar.innerHTML = '<div id="term-search-tabs" role="tablist" aria-label="Filter search results"></div>';
-        results.parentNode.insertBefore(toolbar, results);
+      var mobileMeta = document.getElementById('term-search-mobile-meta');
+      if (!mobileMeta) {
+        mobileMeta = document.createElement('div');
+        mobileMeta.id = 'term-search-mobile-meta';
+        results.parentNode.insertBefore(mobileMeta, results);
       }
 
       var paginationNav = document.getElementById('term-search-pagination');
@@ -374,8 +327,6 @@
         paginationNav.setAttribute('aria-label', 'Search Page Navigation');
         wrapper.appendChild(paginationNav);
       }
-
-      var tabsBar = document.getElementById('term-search-tabs');
 
       function renderPagination(page, totalPages) {
         if (!paginationNav) return;
@@ -393,7 +344,6 @@
         var ul = document.createElement('ul');
         ul.className = 'pagination align-items-center mb-0';
 
-        /* Prev */
         var prevLi = document.createElement('li');
         prevLi.className = 'page-item' + (page <= 1 ? ' disabled' : '');
         var prevBtn = document.createElement('button');
@@ -412,7 +362,6 @@
         prevLi.appendChild(prevBtn);
         ul.appendChild(prevLi);
 
-        /* Current / Total */
         var idxLi = document.createElement('li');
         idxLi.className = 'page-index';
         idxLi.setAttribute('aria-current', 'page');
@@ -422,7 +371,6 @@
           '<span class="page-index-total">' + totalPages + '</span>';
         ul.appendChild(idxLi);
 
-        /* Next */
         var nextLi = document.createElement('li');
         nextLi.className = 'page-item' + (page >= totalPages ? ' disabled' : '');
         var nextBtn = document.createElement('button');
@@ -454,9 +402,9 @@
         if (searchBox) searchBox.classList.toggle('has-query', q.length > 0);
 
         if (!q) {
-          updatePromptFindCommand('', activeFilter, 0);
-          tabsBar.innerHTML = '';
-          tabsBar.classList.remove('is-visible');
+          updatePromptFindCommand('', 0);
+          mobileMeta.classList.remove('is-visible');
+          mobileMeta.innerHTML = '';
           results.innerHTML = '';
           renderPagination(1, 0);
           return;
@@ -468,144 +416,58 @@
 
         var tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
         var regex = makeHighlightRegex(tokens);
-        var siteData = readJsonScript('sidebar-categories-data', { categories: [], tags: [] });
         var postsData = readJsonScript('sidebar-posts-data', []);
         var bodyMap = searchJsonCache || {};
 
-        var matchedNotes = postsData.filter(function (post) {
+        var scored = [];
+        postsData.forEach(function (post) {
           var bodyText = bodyMap[normalizePath(post.url)] || '';
-          var combined = [
-            post.title || '',
-            post.desc || '',
-            Array.isArray(post.categories) ? post.categories.join(' ') : '',
-            Array.isArray(post.tags) ? post.tags.join(' ') : '',
-            bodyText
-          ].join(' ');
-          return matchesAllTokens(combined, tokens);
+          var score = scorePostMatch(post, bodyText, tokens);
+          if (score >= 0) {
+            scored.push({ post: post, bodyText: bodyText, score: score });
+          }
         });
 
-        var matchedCats = (Array.isArray(siteData.categories) ? siteData.categories : []).filter(function (cat) {
-          return matchesAllTokens(cat.name || '', tokens);
+        scored.sort(function (a, b) {
+          if (b.score !== a.score) return b.score - a.score;
+          return (Number(b.post.dateTs) || 0) - (Number(a.post.dateTs) || 0);
         });
 
-        var matchedTags = (Array.isArray(siteData.tags) ? siteData.tags : []).filter(function (tag) {
-          return matchesAllTokens(tag.name || '', tokens);
-        });
+        updatePromptFindCommand(q, scored.length);
 
-        var totalCount = matchedNotes.length + matchedCats.length + matchedTags.length;
-        var shownCount = activeFilter === 'notes'
-          ? matchedNotes.length
-          : (activeFilter === 'categories' ? matchedCats.length : (activeFilter === 'tags' ? matchedTags.length : totalCount));
-
-        updatePromptFindCommand(q, activeFilter, shownCount);
-
-        /* Render filter tabs + mobile match count */
-        var tabsDef = [
-          { key: 'all', label: 'All', count: totalCount },
-          { key: 'notes', label: 'Notes', count: matchedNotes.length },
-          { key: 'categories', label: 'Categories', count: matchedCats.length },
-          { key: 'tags', label: 'Tags', count: matchedTags.length }
-        ];
-
-        tabsBar.innerHTML = '';
-        tabsBar.classList.add('is-visible');
-
-        var tabsGroup = document.createElement('div');
-        tabsGroup.className = 'term-search-tabs-group';
-
-        tabsDef.forEach(function (t) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'term-search-tab' + (activeFilter === t.key ? ' is-active' : '');
-          btn.setAttribute('role', 'tab');
-          btn.setAttribute('aria-selected', activeFilter === t.key ? 'true' : 'false');
-
-          var pfx = document.createElement('span');
-          pfx.className = 'term-search-tab-prefix';
-          pfx.textContent = '>';
-          btn.appendChild(pfx);
-          btn.appendChild(document.createTextNode(t.label));
-
-          var cnt = document.createElement('span');
-          cnt.className = 'term-search-tab-count';
-          cnt.textContent = '[' + t.count + ']';
-          btn.appendChild(cnt);
-
-          btn.addEventListener('click', function () {
-            activeFilter = t.key;
-            currentPage = 1;
-            renderSearch();
-          });
-          tabsGroup.appendChild(btn);
-        });
-        tabsBar.appendChild(tabsGroup);
-
-        var mobileCount = document.createElement('span');
-        mobileCount.className = 'term-search-mobile-count';
-        mobileCount.textContent = shownCount + (shownCount === 1 ? ' match' : ' matches');
-        tabsBar.appendChild(mobileCount);
+        mobileMeta.innerHTML = '';
+        mobileMeta.classList.add('is-visible');
+        var mLeft = document.createElement('span');
+        mLeft.textContent = 'Search results';
+        var mRight = document.createElement('strong');
+        mRight.textContent = scored.length + (scored.length === 1 ? ' match' : ' matches');
+        mobileMeta.appendChild(mLeft);
+        mobileMeta.appendChild(mRight);
 
         results.innerHTML = '';
 
-        /* Build ordered item list for current filter and paginate */
-        var items = [];
-        if (activeFilter === 'all' || activeFilter === 'notes') {
-          matchedNotes.forEach(function (p) { items.push({ kind: 'notes', label: 'Notes', total: matchedNotes.length, data: p }); });
-        }
-        if (activeFilter === 'all' || activeFilter === 'categories') {
-          matchedCats.forEach(function (c) { items.push({ kind: 'categories', label: 'Categories', total: matchedCats.length, data: c }); });
-        }
-        if (activeFilter === 'all' || activeFilter === 'tags') {
-          matchedTags.forEach(function (tg) { items.push({ kind: 'tags', label: 'Tags', total: matchedTags.length, data: tg }); });
-        }
-
-        if (!items.length) {
-          var emptyMsg = activeFilter === 'all'
-            ? '> No notes, categories, or tags matched "' + q + '".'
-            : '> No ' + activeFilter + ' matched "' + q + '".';
+        if (!scored.length) {
           var emptyP = document.createElement('p');
           emptyP.className = 'term-search-empty';
-          emptyP.textContent = emptyMsg;
+          emptyP.textContent = '> No write-ups matched "' + q + '" across titles, descriptions, categories, tags, or content.';
           results.appendChild(emptyP);
           renderPagination(1, 0);
           return;
         }
 
-        var pageSize = PAGE_SIZE_BY_FILTER[activeFilter] || 6;
-        var totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+        var totalPages = Math.max(1, Math.ceil(scored.length / PAGE_SIZE));
         if (currentPage > totalPages) currentPage = totalPages;
         if (currentPage < 1) currentPage = 1;
 
-        var startIdx = (currentPage - 1) * pageSize;
-        var pageSlice = items.slice(startIdx, startIdx + pageSize);
+        var startIdx = (currentPage - 1) * PAGE_SIZE;
+        var pageSlice = scored.slice(startIdx, startIdx + PAGE_SIZE);
 
-        var grouped = { notes: [], categories: [], tags: [] };
-        pageSlice.forEach(function (entry) { grouped[entry.kind].push(entry.data); });
-
-        if (grouped.notes.length) {
-          results.appendChild(renderGroupSection(
-            'Notes',
-            matchedNotes.length,
-            'notes',
-            grouped.notes.map(function (p) { return renderNoteCard(p, bodyMap[normalizePath(p.url)], tokens, regex); })
-          ));
-        }
-        if (grouped.categories.length) {
-          results.appendChild(renderGroupSection(
-            'Categories',
-            matchedCats.length,
-            'categories',
-            grouped.categories.map(function (c) { return renderArchiveCard(c, 'category', regex); })
-          ));
-        }
-        if (grouped.tags.length) {
-          results.appendChild(renderGroupSection(
-            'Tags',
-            matchedTags.length,
-            'tags',
-            grouped.tags.map(function (tg) { return renderArchiveCard(tg, 'tag', regex); })
-          ));
-        }
+        var listWrap = document.createElement('div');
+        listWrap.className = 'term-search-notes-list';
+        pageSlice.forEach(function (entry) {
+          listWrap.appendChild(renderNoteCard(entry.post, entry.bodyText, tokens, regex));
+        });
+        results.appendChild(listWrap);
 
         renderPagination(currentPage, totalPages);
       }
@@ -620,10 +482,9 @@
       }
       if (cancelBtn) {
         cancelBtn.addEventListener('click', function () {
-          activeFilter = 'all';
           currentPage = 1;
           lastQuery = '';
-          setTimeout(function () { updatePromptFindCommand('', 'all', 0); renderSearch(); }, 0);
+          setTimeout(function () { updatePromptFindCommand('', 0); renderSearch(); }, 0);
         });
       }
 

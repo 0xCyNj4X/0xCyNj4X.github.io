@@ -166,8 +166,158 @@
           spoiler.classList.add('is-revealed');
         }
       });
+
+      initInteractiveChecklists(content);
     } catch (e) {
       console.error('Spoiler/underline render error:', e);
+    }
+  }
+
+  function initInteractiveChecklists(content) {
+    try {
+      if (!content || content.getAttribute('data-checklists-ready')) return;
+      content.setAttribute('data-checklists-ready', '1');
+
+      var CHECK_RE = /^\s*(?:[-*+]\s+)?(?:\\)?\[(\s?|[xX])(?:\\)?\]\s+([\s\S]+)$/;
+
+      /* A. Convert paragraph checklist lines ([ ] item / [x] item) into interactive .term-checklist */
+      Array.prototype.slice.call(content.querySelectorAll('p')).forEach(function (p) {
+        if (!p.isConnected || p.closest('#post-inline-toc, #post-study-root, pre, code')) return;
+        var rawText = getNonCodeText(p);
+        if (rawText.indexOf('[') === -1) return;
+
+        var parts = p.innerHTML.split(/<br\s*\/?>|\r?\n/);
+        var hasCheck = parts.some(function (part) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = part;
+          return CHECK_RE.test(tmp.textContent || '');
+        });
+        if (!hasCheck) return;
+
+        var frag = document.createDocumentFragment();
+        var activeUl = null;
+
+        parts.forEach(function (part) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = part;
+          var txt = (tmp.textContent || '').trim();
+          if (!txt) return;
+
+          var stripped = part.replace(/^\s*(?:[-*+]\s+)?(?:\\)?\[(\s?|[xX])(?:\\)?\]\s+/, function () {
+            return '';
+          });
+          var m = txt.match(CHECK_RE);
+          if (m) {
+            if (!activeUl) {
+              activeUl = document.createElement('ul');
+              activeUl.className = 'task-list term-checklist';
+              frag.appendChild(activeUl);
+            }
+            var li = document.createElement('li');
+            li.className = 'task-list-item term-checklist-item';
+            var box = document.createElement('input');
+            box.type = 'checkbox';
+            box.className = 'task-list-item-checkbox term-checklist-box';
+            box.checked = m[1].toLowerCase() === 'x';
+            var label = document.createElement('span');
+            label.className = 'term-checklist-label';
+            label.innerHTML = stripped.trim() || m[2];
+            li.appendChild(box);
+            li.appendChild(label);
+            activeUl.appendChild(li);
+          } else {
+            activeUl = null;
+            var subP = document.createElement('p');
+            subP.innerHTML = part;
+            frag.appendChild(subP);
+          }
+        });
+
+        if (frag.childNodes.length) {
+          p.parentNode.replaceChild(frag, p);
+        }
+      });
+
+      /* B. Convert regular <li> items starting with [ ] / [x] (e.g. Pages CMS bullet + [ ] text) */
+      Array.prototype.slice.call(content.querySelectorAll('li')).forEach(function (li) {
+        if (!li.isConnected || li.closest('#post-inline-toc, #post-study-root') || li.querySelector('input[type="checkbox"]')) return;
+        var m = (li.textContent || '').match(CHECK_RE);
+        if (!m) return;
+
+        var parentUl = li.parentElement;
+        if (parentUl && (parentUl.tagName === 'UL' || parentUl.tagName === 'OL')) {
+          parentUl.classList.add('task-list', 'term-checklist');
+        }
+        var strippedHtml = li.innerHTML.replace(/^\s*(?:<p[^>]*>\s*)?(?:[-*+]\s+)?(?:\\)?\[(\s?|[xX])(?:\\)?\]\s+/, function (_, __) {
+          return '';
+        }).replace(/<\/p>\s*$/i, '');
+
+        li.className = 'task-list-item term-checklist-item';
+        var box = document.createElement('input');
+        box.type = 'checkbox';
+        box.className = 'task-list-item-checkbox term-checklist-box';
+        box.checked = m[1].toLowerCase() === 'x';
+        var label = document.createElement('span');
+        label.className = 'term-checklist-label';
+        label.innerHTML = strippedHtml.trim() || m[2];
+        li.innerHTML = '';
+        li.appendChild(box);
+        li.appendChild(label);
+      });
+
+      /* C. Upgrade all Kramdown .task-list-item + wire persistent interactivity */
+      var storageKey = 'cynj4x-checklist:' + window.location.pathname;
+      var savedMap = {};
+      try {
+        var raw = localStorage.getItem(storageKey);
+        if (raw) savedMap = JSON.parse(raw) || {};
+      } catch (e) {}
+
+      var allBoxes = Array.prototype.slice.call(content.querySelectorAll('li.task-list-item > input[type="checkbox"], li.term-checklist-item > input.term-checklist-box'));
+      allBoxes.forEach(function (box, idx) {
+        var li = box.closest('li');
+        var ul = li ? li.closest('ul, ol') : null;
+        if (ul) ul.classList.add('task-list', 'term-checklist');
+        if (li) li.classList.add('term-checklist-item');
+
+        box.removeAttribute('disabled');
+        box.disabled = false;
+        box.classList.add('term-checklist-box');
+
+        if (li && !li.querySelector('.term-checklist-label')) {
+          var label = document.createElement('span');
+          label.className = 'term-checklist-label';
+          var node = box.nextSibling;
+          while (node) {
+            var next = node.nextSibling;
+            label.appendChild(node);
+            node = next;
+          }
+          li.appendChild(label);
+        }
+
+        if (Object.prototype.hasOwnProperty.call(savedMap, String(idx))) {
+          box.checked = Boolean(savedMap[String(idx)]);
+        }
+        if (li) li.classList.toggle('is-checked', box.checked);
+
+        function syncCheck(checked) {
+          box.checked = Boolean(checked);
+          if (li) li.classList.toggle('is-checked', box.checked);
+          savedMap[String(idx)] = box.checked;
+          try { localStorage.setItem(storageKey, JSON.stringify(savedMap)); } catch (err) {}
+        }
+
+        box.addEventListener('change', function () { syncCheck(box.checked); });
+        if (li) {
+          li.addEventListener('click', function (e) {
+            if (e.target === box || e.target.closest('a, button, .term-spoiler')) return;
+            syncCheck(!box.checked);
+          });
+        }
+      });
+    } catch (e) {
+      console.error('Checklist render error:', e);
     }
   }
 

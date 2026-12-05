@@ -182,6 +182,12 @@ collections:
   tabs:
     output: true
     sort_by: order
+  flashcards:
+    output: true
+    permalink: /flashcards/:title/
+  quizzes:
+    output: true
+    permalink: /quizzes/:title/
 
 defaults:
   - scope:
@@ -194,6 +200,18 @@ defaults:
       # DO NOT modify the following parameter unless you are confident enough
       # to update the code of all other post links in this project.
       permalink: /write-ups/:title/
+  - scope:
+      path: ""
+      type: flashcards
+    values:
+      layout: flashcard
+      permalink: /flashcards/:title/
+  - scope:
+      path: ""
+      type: quizzes
+    values:
+      layout: quiz
+      permalink: /quizzes/:title/
   - scope:
       path: _drafts
     values:

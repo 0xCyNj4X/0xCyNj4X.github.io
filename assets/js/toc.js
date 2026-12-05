@@ -128,8 +128,8 @@
         return map;
       }
 
-      /* 1. Inline interactive TOC blended inside start of blog content */
-      var contentEl = document.querySelector('article:not(.card-wrapper):not(.term-search-card) > .content');
+      /* 1. Inline interactive TOC blended inside start of blog content (skip cards, search, study decks) */
+      var contentEl = document.querySelector('article:not(.card-wrapper):not(.term-search-card):not(.study-article) > .content');
       if (contentEl && !document.getElementById('post-inline-toc')) {
         var inlineNav = document.createElement('nav');
         inlineNav.id = 'post-inline-toc';
@@ -142,13 +142,9 @@
 
         var titleWrap = document.createElement('span');
         titleWrap.className = 'post-inline-toc-title-wrap';
-        var promptEl = document.createElement('span');
-        promptEl.className = 'post-inline-toc-prompt';
-        promptEl.textContent = '#';
         var titleEl = document.createElement('span');
         titleEl.className = 'post-inline-toc-title';
         titleEl.textContent = 'Table of Contents';
-        titleWrap.appendChild(promptEl);
         titleWrap.appendChild(titleEl);
 
         var rightWrap = document.createElement('span');
