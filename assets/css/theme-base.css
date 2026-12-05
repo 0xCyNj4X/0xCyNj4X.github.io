@@ -30,6 +30,7 @@ html[data-bs-theme="dark"] {
   --t-card-hover-shadow: rgba(0, 0, 0, 0.5);
   --t-tag-bg: rgba(74, 222, 128, 0.06);
   --t-tag-border: rgba(74, 222, 128, 0.22);
+  --t-pin: #f87171;
   --t-whoami-bg-top: rgba(74, 222, 128, 0.18);
   --t-whoami-bg-bot: rgba(74, 222, 128, 0.08);
   --t-whoami-text: #86efac;
@@ -121,6 +122,7 @@ html[data-bs-theme="dark"] {
     --t-card-hover-shadow: rgba(15, 23, 20, 0.12);
     --t-tag-bg: rgba(21, 128, 61, 0.06);
     --t-tag-border: rgba(21, 128, 61, 0.24);
+    --t-pin: #dc2626;
     --t-whoami-bg-top: rgba(21, 128, 61, 0.15);
     --t-whoami-bg-bot: rgba(21, 128, 61, 0.07);
     --t-whoami-text: #14532d;
@@ -195,6 +197,7 @@ html[data-bs-theme="light"] {
   --t-card-hover-shadow: rgba(15, 23, 20, 0.12);
   --t-tag-bg: rgba(21, 128, 61, 0.06);
   --t-tag-border: rgba(21, 128, 61, 0.24);
+  --t-pin: #dc2626;
   --t-whoami-bg-top: rgba(21, 128, 61, 0.15);
   --t-whoami-bg-bot: rgba(21, 128, 61, 0.07);
   --t-whoami-text: #14532d;
