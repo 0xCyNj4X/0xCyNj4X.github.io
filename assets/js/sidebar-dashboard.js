@@ -110,21 +110,14 @@
     var itemsWrap = document.createElement('div');
     itemsWrap.className = 'card-meta-items';
 
-    /* Updated date if available, otherwise Created date */
+    /* Latest date (updated if newer, otherwise created) with plain calendar icon */
     var hasUpdated = !!(post.updated && String(post.updated).trim());
     var datePiece = document.createElement('span');
     datePiece.className = 'card-meta-piece';
 
     var dateIcon = document.createElement('i');
-    dateIcon.className = hasUpdated ? 'far fa-calendar-check fa-fw' : 'far fa-calendar fa-fw';
+    dateIcon.className = 'far fa-calendar fa-fw';
     datePiece.appendChild(dateIcon);
-
-    if (hasUpdated) {
-      var lbl = document.createElement('span');
-      lbl.className = 'card-meta-date-label';
-      lbl.textContent = 'Updated';
-      datePiece.appendChild(lbl);
-    }
 
     var timeEl = document.createElement('time');
     timeEl.className = 'card-meta-date-val';
@@ -146,16 +139,6 @@
     }
 
     primaryRow.appendChild(itemsWrap);
-
-    if (post.pin) {
-      var pinWrap = document.createElement('div');
-      pinWrap.className = 'pin ms-1';
-      var pinIcon = document.createElement('i');
-      pinIcon.className = 'fas fa-thumbtack fa-fw';
-      pinWrap.appendChild(pinIcon);
-      primaryRow.appendChild(pinWrap);
-    }
-
     meta.appendChild(primaryRow);
 
     if (Array.isArray(post.tags) && post.tags.length) {
@@ -207,6 +190,7 @@
       if (!post) return;
 
       card.setAttribute('data-meta-enhanced', '1');
+      if (post.pin) card.classList.add('is-pinned');
       var cardBody = card.querySelector('.card-body');
       if (!cardBody) return;
 
@@ -347,7 +331,7 @@
 
     function createPostCard(post) {
       var art = document.createElement('article');
-      art.className = 'card-wrapper card';
+      art.className = 'card-wrapper card' + (post.pin ? ' is-pinned' : '');
       art.setAttribute('data-meta-enhanced', '1');
       bindCardSpotlight(art);
 

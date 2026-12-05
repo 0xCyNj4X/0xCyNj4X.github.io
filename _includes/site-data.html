@@ -26,12 +26,12 @@
         {% assign img_src = img_src | relative_url %}
       {% endunless %}
     {% endif %}
-    {% assign post_desc = post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 200 %}
+    {% assign post_desc = post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 240 %}
     {% assign updated_fmt = "" %}
     {% if post.last_modified_at %}
-      {% assign mod_s = post.last_modified_at | date: "%s" %}
-      {% assign pub_s = post.date | date: "%s" %}
-      {% if mod_s != pub_s %}
+      {% assign mod_num = post.last_modified_at | date: "%s" | plus: 0 %}
+      {% assign pub_num = post.date | date: "%s" | plus: 0 %}
+      {% if mod_num > pub_num %}
         {% assign updated_fmt = post.last_modified_at | date: "%b %-d, %Y" %}
       {% endif %}
     {% endif %}
