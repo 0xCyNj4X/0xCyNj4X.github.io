@@ -69,8 +69,7 @@ Et amet quo repellendus laboris esse velit libero. Cupiditate minim quidem ullam
 
 Mollit expedita distinctio excepturi reprehenderit proident est officia. Voluptas veniam esse nihil minus proident maxime ut amet. Assumenda fugiat deleniti ut do ea tempor in.
 
-![Hello](/assets/img/posts/task11.jpeg)
-This is a caption
+/This is a caption
 
 ```bash
 sudo apt update
@@ -160,6 +159,6 @@ How had she been so wrong? All her instincts and intuition completely failed her
 
 \[ \] First task to complete  
 \[ \] Second task to verify  
-\[x\] Initial baseline complete
+\[ \] Initial baseline complete
 
 \[ \] Checklist item
